@@ -10,7 +10,7 @@ dataset of the test suite (`tests/testthat/test-example-dataset-A.R`).
 | `FTIR_image.png` | PerkinElmer Spotlight FTIR | chemical image, 2497 × 2497 px (≈ 2.0 µm/px) |
 | `FTIR_bruker.csv` | Bruker (Lumos) FTIR | 42 particles |
 | `FTIR_bruker_image.png` | Bruker (Lumos) FTIR | microscope mosaic, 2048 × 1838 px (OPUS BMP export, converted losslessly) |
-| `FTIR_bruker_image.txt` | Bruker (Lumos) FTIR | OPUS placement of the image: Bitmap values from OPUS; Map Origin X/Y estimated by fitting the image particles to the table (not read from OPUS, see the file) |
+| `FTIR_bruker_image.txt` | Bruker (Lumos) FTIR | OPUS placement of the image: Bitmap values from OPUS; Map Origin X/Y from the OPUS measurement-area annotation (see the file) |
 | `Raman_data.csv` | WITec Raman | 43 particles (all PET) |
 | `Raman_image_small.png` | WITec Raman | micrograph, 896 × 883 px |
 | `LDIR_data.xlsx` | Agilent 8700 LDIR | 40 particles (no coordinates) |
