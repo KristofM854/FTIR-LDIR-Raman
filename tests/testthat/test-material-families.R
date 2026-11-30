@@ -43,8 +43,9 @@ test_that("PC filter: PerkinElmer's own PET and Polycarbonate labels keep their 
   # ... but an epoxy polyester is not, however it is spaced
   expect_identical(fam(c("Epoxypolyester", "Epoxy polyester", "EPOXY POLYESTER",
                          "Epoxy-polyester", "Epoxy - polyester", "Hybrid epoxy polyester",
-                         "Epoxy polyester powder coating")),
-                   rep("Epoxy", 7))
+                         "Epoxy polyester powder coating", "Polyester epoxy hybrid",
+                         "Polyester-epoxy", "Polyesterepoxy")),
+                   rep("Epoxy", 10))
 })
 
 test_that("PC terms win over the generic polyester rule; PET, PETG, PBT unchanged", {
@@ -67,6 +68,54 @@ test_that("PC terms win over the generic polyester rule; PET, PETG, PBT unchange
   expect_false(any(fam(c("Polypropylene carbonate", "Calcium carbonate")) %in% c("PC", "PET")))
   expect_identical(score_tiered_agreement_vec("Poly(ester carbonate)", "Polycarbonate (PC)"),
                    "Family")
+})
+
+test_that("audit: rule order does not move a polymer into another family", {
+  # Urethanes are PU, whatever their polyol (were PET / PC / Other polymer)
+  expect_identical(
+    fam(c("Polyester urethane", "Polyester-based polyurethane", "Polyether urethane",
+          "Polycarbonate polyurethane", "Polyester polyurethane", "Thermoplastic polyurethane (TPU)")),
+    rep("PU", 6))
+  # ethyl urethane (ethyl carbamate) is a small molecule
+  expect_false(fam("Ethyl urethane") %in% "PU")
+  # German library names (were Other polymer, or PP for the glycol / oxide)
+  expect_identical(
+    fam(c("PolyEthylen", "Polypropylen", "Polystyrol", "Polyvinylchlorid", "Polyamid",
+          "Polycarbonat", "Polyurethan", "Polyethylenterephthalat", "Polymethylmethacrylat",
+          "Polyethylenglykol", "Polypropylenglykol")),
+    c("PE", "PP", "PS", "PVC", "PA", "PC", "PU", "PET", "PMMA", "Additive", "Additive"))
+  expect_identical(canonical_polymer_vec(c("PolyEthylen", "Polyamid", "Polycarbonat")),
+                   c("PE", "PA", "PC"))
+  expect_false(fam("Polypropylenoxid") %in% "PP")
+  # Polyamide not at the start of the name (was Mineral / Unknown)
+  expect_identical(fam(c("Glass fibre reinforced polyamide", "Recycled polyamide", "PA-6",
+                         "Polyphthalamide")), rep("PA", 4))
+  expect_identical(fam(c("Polyamide (naturally occurring)", "Polyamide-imide")),
+                   c("Protein", "Other polymer"))
+  # A glass-filled compound is not glass; glass is
+  expect_false(fam("Glass-filled PET") %in% "Mineral")
+  expect_identical(fam(c("Glass", "Glass fibre")), c("Mineral", "Mineral"))
+  # Chlorosulfonated polyethylene (CSM) is an elastomer, whichever word comes first
+  expect_identical(fam(c("Chlorosulfonated polyethylene", "Polyethylene, chlorosulfonated",
+                         "Hypalon")), rep("Rubber", 3))
+  # Spellings of one polymer share its family (Exact would otherwise be impossible)
+  expect_identical(fam(c("PAN", "Polyacrylonitrile", "Acrylic fibre")), rep("Acrylate", 3))
+  expect_identical(score_tiered_agreement_vec("PAN", "Polyacrylonitrile"), "Exact")
+  expect_identical(fam(c("PA-6", "Polyamide 6")), c("PA", "PA"))
+  expect_identical(fam(c("PET-G", "Glycol-modified PET", "PETG")), rep("PET", 3))
+  expect_identical(canonical_polymer_vec(c("PET-G", "Glycol-modified PET")), c("PETG", "PETG"))
+  expect_identical(fam(c("Epoxide resin", "Epoxy resin")), c("Epoxy", "Epoxy"))
+})
+
+test_that("audit: the vetoes see every '|' part of a name and of a library entry", {
+  expect_identical(
+    fam(c("TRADE X | POLYESTER | POLYURETHANE", "MAKROLON | POLYESTER | POLYCARBONATE",
+          "POWDER COATING | POLYESTER | EPOXY POLYESTER", "X | POLYCARBONATE | POLYURETHANE",
+          "PET | POLYESTER", "POLYESTER | CALCIUM CARBONATE")),
+    c("PU", "PC", "Epoxy", "PU", "PET", "PET"))
+  idx <- .prepare_library_index(data.frame(
+    library = "L60035", entry = "ACMEFLEX 90A | POLYESTER | POLYURETHANE ELASTOMER"))
+  expect_identical(fam("ACMEFLEX 90A", index = idx), "PU")
 })
 
 test_that("upper/lower case and bracket spelling do not change the family", {

@@ -57,20 +57,35 @@
   "BISPHENOL\\s*-?\\s*A\\s*CARBONATE"
 )
 
-# Epoxy polyester, written as one word, with a space or with a hyphen
-.epoxy_polyester <- "EPOXY\\s*-?\\s*POLYESTER"
+# Polyurethanes, also when named after their polyol ("Polyester urethane",
+# "Polyether urethane", "Polycarbonate polyurethane"): a urethane polymer is a
+# PU whatever its soft segment, so these win over the polyester and PC rules.
+# Ethyl urethane (ethyl carbamate, a small molecule) is not a PU.
+.pu_terms <- "POLYURETHAN|\\bPOLY\\w*\\W+(\\w+\\W+)?URETHANE"
+
+# Epoxy polyester (and the hybrids written the other way round, "polyester
+# epoxy"), as one word, with a space or with a hyphen
+.epoxy_polyester <- "EPOXY\\s*-?\\s*POLYESTER|POLYESTER\\s*-?\\s*EPOXY"
+
+# The generic polyester rule of PET and the PC rule, and the names that veto
+# them: a PC term, an epoxy polyester or a urethane (PET), a urethane (PC).
+.pet_generic_polyester <- paste0("^(?!.*(", .pc_terms, "|", .epoxy_polyester, "|", .pu_terms,
+                                 ")).*POLYESTER")
+.pc_rule <- paste0("^(?!.*(", .pu_terms, ")).*(", .pc_terms, ")")
 
 default_polymer_families <- list(
   # --- Synthetic polymers -----------------------------------------------------
   PET = c(
-    "^PET$", "^PETG$", "^PBT$",
+    "^PET$", "^PET\\s*-?\\s*G$", "^PBT$", "GLYCOL\\W*MODIFIED\\W*PET\\b",
     "\\b(POLY)?ETHYLENE\\s*TEREPH(?!.*AMIDE)",  # also catches the "terephtalate" typo
     "^POLY.*TEREPHT?HALATE",               # PBT and other terephthalate polyesters
     # Generic polyester, unless the name also has a PC term ("Poly(ester
     # carbonate)", "Polycarbonate polyester"): those go to PC below. A mineral
     # carbonate ("calcium carbonate filled") does not count as a PC term.
-    # Epoxy polyesters, however spelled, go to Epoxy below.
-    paste0("^(?!.*(", .pc_terms, "|", .epoxy_polyester, ")).*POLYESTER")
+    # Epoxy polyesters, however spelled, go to Epoxy below, polyester
+    # urethanes to PU. Also vetoed by another "|" part of the name
+    # (.family_context_veto).
+    .pet_generic_polyester
   ),
   PP = c(
     "^PP$", "^BOPP$", "^CPP$", "^POLYPRO$",
@@ -86,7 +101,7 @@ default_polymer_families <- list(
   ),
   PE = c(
     "^PE$", "^(HD|LD|LLD|MD|VLD|UHMW)PE$", "^PE[- ]?(HD|LD|LLD|MD|UHMW)$",
-    paste0("POLYETHYLENE(?!\\s*-\\s*CO\\b|\\s*:)", .poly_not_polyolefin),
+    paste0("^(?!.*CHLOROSULF).*POLYETHYLENE(?!\\s*-\\s*CO\\b|\\s*:)", .poly_not_polyolefin),
     "(HIGH|LOW|MEDIUM)[ .-]?DENSITY[ -]?POLYETHYLENE"
   ),
   ABS = c(
@@ -109,15 +124,19 @@ default_polymer_families <- list(
     "VINYL\\s*ACETATE\\s*:\\s*VINYL\\s*CHLORIDE"
   ),
   PA = c(
-    "^PA$", "^PA\\s?\\d", "\\bNYLON",
-    "^POLYAMIDE(?!.*(NATURAL|OCCURRING|IMIDE))",  # PA but NOT "naturally occurring"
+    "^PA$", "^PA\\s?-?\\s?\\d", "\\bNYLON",
+    # anywhere in the name ("Glass fibre reinforced polyamide"), but NOT the
+    # LDIR "Polyamide (naturally occurring)" (Protein) or polyamide-imide
+    "^(?!.*(NATURAL|OCCURRING|IMIDE)).*\\bPOLYAMIDE",
+    "POLYPHTHALAMIDE",
     "POLY\\s*CAPROLACTAM", "POLYLAURYLLACTAM", "POLYUNDECANOAMIDE",
     "POLYHEXAMETHYLENE\\s*(ADIPAMIDE|SEBACAMIDE|DODECANEDIAMIDE|NONANEDIAMIDE|AZELAMIDE)",
     "TEREPHTHALAMIDE", "PHENYLENE\\s*ISOPHT?HALAMIDE", "\\bARAMIDS?\\b"
   ),
   PC = c(
     "^PC$",
-    .pc_terms                              # incl. polyester carbonates (PEC)
+    # incl. polyester carbonates (PEC); polycarbonate urethanes are PU
+    .pc_rule
   ),
   PMMA = c(
     "^PMMA$", "^ACRYLIC$", "PLEXIGLAS", "PERSPEX",
@@ -126,7 +145,7 @@ default_polymer_families <- list(
   ),
   PU = c(
     "^PUR?$",
-    "POLYURETHAN",
+    .pu_terms,
     "POLYISOCYANATE", "DIISOCYANATE BASED", "POLYPHENYL ISOCYANATE"
   ),
   PTFE = c(
@@ -139,7 +158,7 @@ default_polymer_families <- list(
     "DELRIN"
   ),
   Epoxy = c(
-    "^EPOXY", "EPOXY\\s*RESIN", .epoxy_polyester, "ARALDITE",
+    "^EPOXY", "EPOXY\\s*RESIN", "EPOXIDE\\s*RESIN", .epoxy_polyester, "ARALDITE",
     "BISPHENOL\\s*-?\\s*A\\W*(CO\\W*)?EPICHLOR"
   ),
   Rubber = c(
@@ -152,7 +171,8 @@ default_polymer_families <- list(
     "BUTADIENE\\W*(CO\\W*)?(STYRENE|ACRYLONITRILE)",
     "ACRYLONITRILE\\W*(CO\\W*)?BUTADIENE",
     "ETHYLENE\\W*(CO\\W*)?PROPYLENE(?!.*GLYCOL)",
-    "\\bLATEX\\b", "ELASTOMER"
+    "\\bLATEX\\b", "ELASTOMER",
+    "CHLOROSULF\\w*\\W*POLYETHYLENE", "POLYETHYLENE\\W*CHLOROSULF", "HYPALON", "^CSM$"
   ),
   # --- Semi-synthetic -----------------------------------------------------------
   # Regenerated or derivatised cellulose: man-made fibres and films. Listed
@@ -175,7 +195,8 @@ default_polymer_families <- list(
     # are reagents, not particles of plastic.
     "^ACRYL(ATE|AMIDE)S?$", "^POLY.*ACRYL", "ACRYL.*(CO|TER)POLYMER",
     "(CO|TER)POLYMER.*ACRYL", "ACRYLATE BASED", "IONOMER",
-    "EUDRAGIT", "CARBOPOL", "ACRITAMER"
+    "EUDRAGIT", "CARBOPOL", "ACRITAMER",
+    "^PAN$", "ACRYLIC\\s*FIB(RE|ER)S?", "MODACRYLIC"     # polyacrylonitrile (fibres)
   ),
   # --- Natural / organic ------------------------------------------------------------
   Protein = c(
@@ -231,7 +252,7 @@ default_polymer_families <- list(
     "CALCIUM CARBONATE", "MAGNESIUM CARBONATE", "BASIC.*CARBONATE", "CARBONATE,? BASIC",
     "CALCITE", "ARAGONITE", "DOLOMITE", "MAGNESITE", "\\bCHALK\\b", "LIMESTONE",
     "QUARTZ", "\\bSILICA\\b", "SILICON\\s*(\\(?IV\\)?\\s*)?(DI)?OXIDE", "CRISTOBALITE",
-    "^GLASS", "KAOLIN", "\\bTALC\\b", "\\bMICA\\b", "MUSCOVITE", "BIOTITE",
+    "^GLASS(?!.*\\b(FILLED|REINFORCED|GF)\\b)", "KAOLIN", "\\bTALC\\b", "\\bMICA\\b", "MUSCOVITE", "BIOTITE",
     "(?<!HYPO)\\bCHLORITE\\b", "FELDSPAR", "ALBITE", "ORTHOCLASE", "MONTMORILLONITE",
     "BENTONITE", "ILLITE", "\\bCLAY\\b", "ZEOLITE", "(?<!ORTHO)SILICATE",
     "GYPSUM", "CALCIUM SULFATE", "BARIUM SULFATE", "BARYTE", "BARITE", "ANHYDRITE",
@@ -242,7 +263,7 @@ default_polymer_families <- list(
     paste0("^POLY(?!(SORBATE|OXYETHYLENE|GLYC|SACCHAR|GALACTURON|MYXIN|PHOSPH|",
            "SULFIDE|CHLORO(TER|BI)PHENYL|AMINE|ALKYLBENZENE|POX))"),
     "COPOLYMER", "TERPOLYMER", "\\bRESIN\\b",
-    "^(PVDF|PVDC|PVA|PVAC|PVB|PVOH|EVOH|PEEK|PPS|PSU|PES|PEI|PLA|PCL|PBS|PHB|PHA|PBAT|PAN|PVP|PPO|PPE|PEO|PDMS|PI)$",
+    "^(PVDF|PVDC|PVA|PVAC|PVB|PVOH|EVOH|PEEK|PPS|PSU|PES|PEI|PLA|PCL|PBS|PHB|PHA|PBAT|PVP|PPO|PPE|PEO|PDMS|PI)$",
     "SILICONE", "SILOXANE", "DIMETHICONE"
   )
 )
@@ -293,13 +314,36 @@ normalize_material_key <- function(x) {
   trimws(gsub("\\s+", " ", x))
 }
 
-# Form the family patterns are tested against: brackets dropped and "POLY ("
-# joined to its monomer, so "Poly(vinyl chloride)" reads "POLYVINYL CHLORIDE".
+# German polymer names (PerkinElmer libraries export e.g. "PolyEthylen"), as
+# whole words, and their English form. Without this they missed the English
+# rules: "Polyamid" fell into "Other polymer" (a Disagree against "Polyamide"),
+# "Polypropylenglykol" into PP.
+.german_polymer_words <- c(
+  POLYETHYLEN = "POLYETHYLENE", POLYPROPYLEN = "POLYPROPYLENE", POLYSTYROL = "POLYSTYRENE",
+  POLYAMID = "POLYAMIDE", POLYCARBONAT = "POLYCARBONATE", POLYURETHAN = "POLYURETHANE",
+  POLYVINYLCHLORID = "POLYVINYL CHLORIDE",
+  POLYETHYLENTEREPHTHALAT = "POLYETHYLENE TEREPHTHALATE",
+  POLYBUTYLENTEREPHTHALAT = "POLYBUTYLENE TEREPHTHALATE",
+  POLYMETHYLMETHACRYLAT = "POLYMETHYL METHACRYLATE",
+  POLYETHYLENGLYKOL = "POLYETHYLENE GLYCOL", POLYPROPYLENGLYKOL = "POLYPROPYLENE GLYCOL",
+  POLYETHYLENOXID = "POLYETHYLENE OXIDE", POLYPROPYLENOXID = "POLYPROPYLENE OXIDE",
+  POLYTETRAFLUORETHYLEN = "POLYTETRAFLUOROETHYLENE", POLYOXYMETHYLEN = "POLYOXYMETHYLENE",
+  POLYACRYLNITRIL = "POLYACRYLONITRILE",
+  TEREPHTHALAT = "TEREPHTHALATE", GLYKOL = "GLYCOL", OXID = "OXIDE", CHLORID = "CHLORIDE"
+)
+
+# Form the family patterns are tested against: brackets dropped, "POLY ("
+# joined to its monomer, so "Poly(vinyl chloride)" reads "POLYVINYL CHLORIDE",
+# and German polymer words in English.
 .flatten_for_rules <- function(x) {
   x <- normalize_material_key(x)
   x <- gsub("[][(){}]", " ", x)
   x <- trimws(gsub("\\s+", " ", x))
-  gsub("\\bPOLY\\s+(?=[A-Z])", "POLY", x, perl = TRUE)
+  x <- gsub("\\bPOLY\\s+(?=[A-Z])", "POLY", x, perl = TRUE)
+  for (w in names(.german_polymer_words))
+    x <- gsub(paste0("(?<![A-Z0-9])", w, "(?![A-Z0-9])"), .german_polymer_words[[w]], x,
+              perl = TRUE)
+  x
 }
 
 # Lookup key for the library index: only letters and digits survive, so case,
@@ -516,15 +560,40 @@ lookup_library_entry <- function(name, index = get_spectral_library_index()) {
 
 # ---- Family classification ----
 
-# One combined regex per family (patterns OR-ed), compiled lazily per family list.
+# Rules whose exclusions must see the whole name, not one "|" part of it: a
+# library entry or export lists synonyms as "A | B | C", and the parts are
+# classified together ("TRADE X | POLYESTER | POLYURETHANE" is a PU, not a
+# polyester). When any part matches `veto`, the family's `pattern` is dropped.
+.family_context_veto <- list(
+  PET = list(pattern = .pet_generic_polyester,
+             veto = paste(.pc_terms, .epoxy_polyester, .pu_terms, sep = "|")),
+  PC  = list(pattern = .pc_rule, veto = .pu_terms)
+)
+
+# One combined regex per family (patterns OR-ed), compiled lazily per family
+# list; attribute "veto": per family, the veto and the regex without the
+# vetoed pattern (NA when nothing is left).
 .family_regex <- function(families) {
-  vapply(families, function(p) paste0("(?:", p, ")", collapse = "|"), character(1))
+  rx <- function(p) if (length(p)) paste0("(?:", p, ")", collapse = "|") else NA_character_
+  out <- vapply(families, rx, character(1))
+  veto <- list()
+  for (f in intersect(names(.family_context_veto), names(families))) {
+    v <- .family_context_veto[[f]]
+    keep <- setdiff(families[[f]], v$pattern)
+    if (length(keep) < length(families[[f]])) veto[[f]] <- list(veto = v$veto, regex = rx(keep))
+  }
+  attr(out, "veto") <- veto
+  out
 }
 
 .first_family <- function(strings, fam_regex) {
   if (length(strings) == 0) return(NA_character_)
+  vetoes <- attr(fam_regex, "veto")
   for (fam in names(fam_regex)) {
-    if (any(grepl(fam_regex[[fam]], strings, ignore.case = TRUE, perl = TRUE)))
+    rx <- fam_regex[[fam]]
+    v <- vetoes[[fam]]
+    if (!is.null(v) && any(grepl(v$veto, strings, ignore.case = TRUE, perl = TRUE))) rx <- v$regex
+    if (!is.na(rx) && any(grepl(rx, strings, ignore.case = TRUE, perl = TRUE)))
       return(fam)
   }
   NA_character_
@@ -649,7 +718,7 @@ is_filler_pigment_pair <- function(fam_a, fam_b) {
 # commas as spaces). A name no pattern claims keeps its own flattened form.
 default_polymer_synonyms <- list(
   PET   = c("^PET$", "^POLYETHYLENE TEREPHT?H?ALATE$"),   # also "terephtalate"
-  PETG  = c("^PETG$", "^(GLYCOL MODIFIED|PET G)$"),
+  PETG  = c("^PETG$", "^(GLYCOL MODIFIED|PET G|GLYCOL MODIFIED PET)$"),
   PBT   = c("^PBT$", "^POLYBUTYLENE TEREPHT?H?ALATE$"),
   PE    = c("^PE$", "^POLYETHYLENE$"),
   HDPE  = c("^HDPE$", "^HIGH DENSITY POLYETHYLENE$"),

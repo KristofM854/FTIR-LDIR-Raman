@@ -607,7 +607,10 @@ do not matter (`POLY(ETHYLENE TEREPHTHALATE)` = `Polyethylene terephthalate` →
 
 Notable rules: polyethylene glycol, polyethyleneimine and PEG/PPG surfactants are
 **not** PE/PP; masterbatches count as their carrier polymer; acrylic *monomers*
-are not Acrylate.
+are not Acrylate; a name with a polycarbonate, epoxy or urethane term is PC,
+Epoxy or PU, never PET through "polyester" (also when the term is in another
+"|" part of the name); urethanes are PU whatever their polyol; German library
+names ("Polyamid", "Polystyrol", "PolyEthylen") are read as their English names.
 
 Every particle table carries both levels: `material_polymer` (the exact
 polymer, with spelling variants of the same polymer unified, e.g. PET; grades

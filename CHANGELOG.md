@@ -29,7 +29,26 @@ change results on existing data are marked **(results)**.
   filled"), PET, PETG, PBT and the terephthalates are unchanged.
 - **(results)** Material families: "Epoxy polyester" and "Epoxy-polyester"
   were PET (only "Epoxypolyester" in one word was excluded from the generic
-  polyester rule); every spacing now goes to Epoxy (`.epoxy_polyester`).
+  polyester rule); every spacing and both word orders ("Polyester epoxy
+  hybrid") now go to Epoxy (`.epoxy_polyester`).
+- **(results)** Material family audit (`R/08b_material_map.R`): rule order no
+  longer moves a polymer into another family.
+  - Urethanes are PU whatever their polyol: "Polyester urethane",
+    "Polyester-based polyurethane" (were PET), "Polycarbonate polyurethane"
+    (PC), "Polyether urethane" (Other polymer).
+  - German library names are read as English (`.german_polymer_words`):
+    "Polyamid", "Polystyrol", "Polycarbonat", ... were Other polymer (a
+    Disagree against the English name), "Polypropylenglykol" was PP.
+  - Polyamide anywhere in the name: "Glass fibre reinforced polyamide" was
+    Mineral; "PA-6" and "Polyphthalamide" are PA. A glass-filled or
+    reinforced compound is no longer Mineral.
+  - Chlorosulfonated polyethylene (CSM, Hypalon) is Rubber (was PE when the
+    modifier came first, Other polymer otherwise).
+  - "PAN" is Acrylate like "Polyacrylonitrile" (was Other polymer, so the
+    two never agreed); "Acrylic fibre", "Modacrylic" are Acrylate.
+  - "PET-G" and "Glycol-modified PET" are PET / PETG; "Epoxide resin" Epoxy.
+  - The polyester and PC exclusions see every "|" part of a name and every
+    synonym of a library entry ("TRADE X | POLYESTER | POLYURETHANE" was PET).
 
 ### Changed
 - Roadmap "PET vs PC": the PerkinElmer PET calls on the polycarbonate
