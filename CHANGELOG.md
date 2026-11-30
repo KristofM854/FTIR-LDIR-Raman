@@ -20,6 +20,14 @@ change results on existing data are marked **(results)**.
   `test-size-agreement.R`; the dataset A fingerprint gains the size
   agreement rows (all earlier values unchanged).
 
+### Fixed
+- **(results)** Material families: names with a polycarbonate term and
+  "polyester" ("Polyester carbonate", "Poly(ester carbonate)", "Polycarbonate
+  polyester", PET/PC blends) were PET through the generic polyester rule; PC
+  terms now win (shared `.pc_terms` in `R/08b_material_map.R`, also accepting
+  "Poly carbonate"). Plain polyester, filled polyester ("calcium carbonate
+  filled"), PET, PETG, PBT and the terephthalates are unchanged.
+
 ### Changed
 - Roadmap "PET vs PC": the PerkinElmer PET calls on the polycarbonate
   reference filter are the instrument's own labels ("PET", library spectrum
