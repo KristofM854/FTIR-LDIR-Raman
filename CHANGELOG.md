@@ -27,6 +27,9 @@ change results on existing data are marked **(results)**.
   terms now win (shared `.pc_terms` in `R/08b_material_map.R`, also accepting
   "Poly carbonate"). Plain polyester, filled polyester ("calcium carbonate
   filled"), PET, PETG, PBT and the terephthalates are unchanged.
+- **(results)** Material families: "Epoxy polyester" and "Epoxy-polyester"
+  were PET (only "Epoxypolyester" in one word was excluded from the generic
+  polyester rule); every spacing now goes to Epoxy (`.epoxy_polyester`).
 
 ### Changed
 - Roadmap "PET vs PC": the PerkinElmer PET calls on the polycarbonate

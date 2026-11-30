@@ -57,6 +57,9 @@
   "BISPHENOL\\s*-?\\s*A\\s*CARBONATE"
 )
 
+# Epoxy polyester, written as one word, with a space or with a hyphen
+.epoxy_polyester <- "EPOXY\\s*-?\\s*POLYESTER"
+
 default_polymer_families <- list(
   # --- Synthetic polymers -----------------------------------------------------
   PET = c(
@@ -66,7 +69,8 @@ default_polymer_families <- list(
     # Generic polyester, unless the name also has a PC term ("Poly(ester
     # carbonate)", "Polycarbonate polyester"): those go to PC below. A mineral
     # carbonate ("calcium carbonate filled") does not count as a PC term.
-    paste0("^(?!.*(", .pc_terms, ")).*(?<!EPOXY)POLYESTER")
+    # Epoxy polyesters, however spelled, go to Epoxy below.
+    paste0("^(?!.*(", .pc_terms, "|", .epoxy_polyester, ")).*POLYESTER")
   ),
   PP = c(
     "^PP$", "^BOPP$", "^CPP$", "^POLYPRO$",
@@ -135,7 +139,7 @@ default_polymer_families <- list(
     "DELRIN"
   ),
   Epoxy = c(
-    "^EPOXY", "EPOXY\\s*RESIN", "EPOXYPOLYESTER", "ARALDITE",
+    "^EPOXY", "EPOXY\\s*RESIN", .epoxy_polyester, "ARALDITE",
     "BISPHENOL\\s*-?\\s*A\\W*(CO\\W*)?EPICHLOR"
   ),
   Rubber = c(

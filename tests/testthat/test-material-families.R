@@ -40,8 +40,11 @@ test_that("PC filter: PerkinElmer's own PET and Polycarbonate labels keep their 
   expect_identical(score_tiered_agreement_vec("PET", "Polycarbonate (PC)"), "Disagree")
   # A plain "Polyester" label is counted as PET
   expect_identical(fam(c("Polyester", "POLYESTER", "polyester")), rep("PET", 3))
-  # ... but an epoxy polyester is not
-  expect_identical(fam("Epoxypolyester"), "Epoxy")
+  # ... but an epoxy polyester is not, however it is spaced
+  expect_identical(fam(c("Epoxypolyester", "Epoxy polyester", "EPOXY POLYESTER",
+                         "Epoxy-polyester", "Epoxy - polyester", "Hybrid epoxy polyester",
+                         "Epoxy polyester powder coating")),
+                   rep("Epoxy", 7))
 })
 
 test_that("PC terms win over the generic polyester rule; PET, PETG, PBT unchanged", {
