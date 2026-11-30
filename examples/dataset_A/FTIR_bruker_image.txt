@@ -1,0 +1,15 @@
+OPUS image placement (Bruker Lumos), dataset A (PET filter A, scan 260413)
+Block "Bitmap" values copied from the OPUS report of the measurement.
+PixelSizeX: 3.594501
+PixelSizeY: 3.594271
+Pos. X: 9940.860787
+Pos. Y: 2321.169819
+Size X: 2048
+Size Y: 1838
+Map Origin X and Y were NOT read from OPUS (not found in the report).
+They are estimated by fitting the particles visible in the image to the
+particle table at the OPUS pixel size (22 of 42 particles within 30 um,
+median distance 17.6 um). Replace them with the OPUS values
+(block "Data Parameters AB/Multiple") when available.
+Map Origin X: 37581.06
+Map Origin Y: 9564.82
