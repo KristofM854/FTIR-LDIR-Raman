@@ -29,6 +29,18 @@ change results on existing data are marked **(results)**.
   filled"), PET, PETG, PBT and the terephthalates are unchanged.
 
 ### Changed
+- **(results)** Dataset A uses the Bruker Lumos image
+  (`examples/dataset_A/FTIR_bruker_image.png`, placed from its OPUS values in
+  `FTIR_bruker_image.txt`; the map origin is an estimate fitted to the
+  particles): `run_example_A.R` and `validate_example_A.R` load it, and the
+  Bruker table is fitted to the image (close to identity). FTIR (Bruker) →
+  Raman +1.61°, scale 1.0020 (was +1.62°, 1.0021), the same 20 / 17 / 17
+  Bruker pairs with distances changed by ≤ 1.5 µm; the Bruker–PerkinElmer
+  positional error is now fitted (14.4 µm), so those pairs have `p_true`.
+  Only FTIR (Bruker) values of the regression fingerprint change. The
+  one-dialog input recognises a Bruker image in any format by the OPUS
+  placement `.txt` of the same name next to it (or a name matching the Bruker
+  table), not only as a 32-bit BMP.
 - Roadmap "PET vs PC": the PerkinElmer PET calls on the polycarbonate
   reference filter are the instrument's own labels ("PET", library spectrum
   "PET6"), not a misclassification by the family map; the map is unchanged.

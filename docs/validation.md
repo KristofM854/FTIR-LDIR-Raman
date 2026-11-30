@@ -26,7 +26,7 @@ Raman frame.)
 | Pair | rotation | scale | tier used |
 |---|---|---|---|
 | FTIR (PerkinElmer) → Raman | −178.69° | 0.9965 | landmarks (18 pairs; 0.33 expected by chance) |
-| FTIR (Bruker) → Raman | +1.62° | 1.0021 | landmarks (17; 0.28) |
+| FTIR (Bruker) → Raman | +1.61° | 1.0020 | landmarks (16; 0.28) |
 | LDIR → Raman | −178.45° | 1.0384 | landmarks (16; 0.32) |
 
 Without a transform no FTIR particle matches its Raman partner (0 pairs): the
@@ -34,6 +34,14 @@ instruments' frames differ by ~180° and millimetres of offset. ICP, on top of
 the landmark transform, leaves the matched pairs unchanged on this sparse
 filter but tightens them (PerkinElmer median distance 12.9 → 8.7 µm, Bruker
 19.0 → 15.8 µm, measured at the former 100 µm gate).
+
+The FTIR (Bruker) image (`FTIR_bruker_image.png`) is placed from its OPUS
+values (`FTIR_bruker_image.txt`: pixel size, stage position and size from
+OPUS; the map origin X/Y is an estimate fitted to the particles, not an OPUS
+value). The Bruker table is then fitted to its image, close to identity
+(x' = 0.9992 x + 3.1 µm, y' = 1.0006 y − 3.0 µm; 38 of 42 particles on an image
+spot); without the image the Bruker transform was +1.62°, 1.0021 with the
+same 20 pairs.
 
 The LDIR scale (+3.8%) reflects the LDIR overlay's scale calibration from the
 Excel areas; a < 5% size discrepancy is accepted for LDIR.
@@ -104,11 +112,11 @@ breaking near-ties. For the paper (Methods):
 | Pair | matched | distance median / p90 / max (µm) |
 |---|---|---|
 | FTIR (PerkinElmer)–Raman | 31 | 8.6 / 20.6 / 61.5 |
-| FTIR (Bruker)–Raman | 18 | 16.6 / 34.4 / 43.3 |
+| FTIR (Bruker)–Raman | 20 | 17.3 / 44.3 / 56.2 |
 | LDIR–Raman | 28 | 7.3 / 20.7 / 58.4 |
 | LDIR–FTIR (PerkinElmer) | 31 | 6.6 / 11.1 / 21.9 |
-| FTIR (Bruker)–FTIR (PerkinElmer) | 16 | 20.6 / 32.9 / 49.7 |
-| FTIR (Bruker)–LDIR | 14 | 16.9 / 27.7 / 42.1 |
+| FTIR (Bruker)–FTIR (PerkinElmer) | 17 | 20.4 / 40.6 / 55.0 |
+| FTIR (Bruker)–LDIR | 17 | 20.0 / 52.2 / 54.0 |
 
 (Maxima above the base gate are large particles: the gate widens to 0.15 ×
 their major axis.) Before the field-sample changes (gates 100 / 150 µm, all
@@ -131,7 +139,7 @@ n·(1 − e^(−ρπr²)).
 | Pair | observed | chance: rotation / shift / Poisson | chance share |
 |---|---|---|---|
 | FTIR (PerkinElmer)–Raman, 50 µm | 31 | 0.5 / 0.4 / 0.5 | ≤ 2% |
-| FTIR (Bruker)–Raman, 50 µm | 18 | 0.3 / 0.3 / 0.4 | ≤ 2% |
+| FTIR (Bruker)–Raman, 50 µm | 20 | 0.9 / 0.6 / 0.4 | ≤ 5% |
 | LDIR–Raman, 20 µm | 28 | 0.2 / 0.2 / 0.1 | ≤ 1% |
 
 The chance share is the largest null estimate over the observed count: an
@@ -141,8 +149,8 @@ re-estimated for denser samples -- every run now does (see Field samples).
 
 **Gate sensitivity** (alignment fixed), from half to twice the gate: FTIR
 (PerkinElmer) 30–32 pairs, LDIR 28–31 (≥ 96% of the baseline pairs kept at
-every gate); FTIR (Bruker) 14–21 (78% kept at half the gate: its pairs sit
-further apart, median 16.6 µm).
+every gate); FTIR (Bruker) 19–22 (95% kept at half the gate: its pairs sit
+further apart, median 17.3 µm).
 
 **Pair confidence and detection rates.** The positional-error fit also gives
 each pair its probability of being the true partner (`p_true`): the 2-D
@@ -152,7 +160,7 @@ the reference density implies (of the particles without a true partner, the
 share with a chance neighbour inside the fit window). The mixing weight of
 the fit is not used for this: where the error is not normal (large particles,
 whose centres differ between instruments) it counts distant true pairs as
-chance. On dataset A the expected wrong pairs, Σ(1 − p_true), are 0.25 / 0.35
+chance. On dataset A the expected wrong pairs, Σ(1 − p_true), are 0.25 / 0.48
 / 0.05 (FTIR PerkinElmer, FTIR Bruker, LDIR with Raman), below the chance
 estimate of 0.6 / 0.5 / 0.1 pairs; with the fitted weight they were 1.4 / 3.0
 / 1.0. The synthetic field sample (`test-pipeline-field.R`) checks that
@@ -192,7 +200,7 @@ Primary = family agreement, secondary = exact polymer.
 | Pair | matched | excluded (quality) | scored | Exact / Family / Filler / Unresolved / Disagree |
 |---|---|---|---|---|
 | FTIR (PerkinElmer)–Raman | 31 | 0 | 31 | 31 / 0 / 0 / 0 / 0 |
-| FTIR (Bruker)–Raman | 18 | 0 (16 FTIR particles below 0.70 not matched) | 18 | 18 / 0 / 0 / 0 / 0 |
+| FTIR (Bruker)–Raman | 20 | 0 (16 FTIR particles below 0.70 not matched) | 20 | 20 / 0 / 0 / 0 / 0 |
 | LDIR–Raman | 28 | 0 (8 LDIR particles below 0.85 not matched) | 28 | 28 / 0 / 0 / 0 / 0 |
 
 Triplets (Raman particles matched by FTIR PerkinElmer and LDIR): 28, all

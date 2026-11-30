@@ -29,6 +29,8 @@
 #   LDIR analyzed image  few colours on black (Clarity's particle colouring)
 #   BMP images      the header: Bruker Lumos 32-bit; WITec mosaics without a
 #                   resolution field (px/m 0); others by name or pairing
+#   Bruker image    also as PNG (the lossless copy of the Lumos BMP): an image
+#                   with an OPUS placement .txt of the same name next to it
 # =============================================================================
 
 INPUT_ROLE_LABELS <- c(ftir = "FTIR (PerkinElmer)", ftir_bruker = "FTIR (Bruker)",
@@ -358,6 +360,23 @@ assign_input_roles <- function(files, ask) {
       role[raw_i] <- "ldir"; why[raw_i] <- paste0("LDIR image of ", base(an))
       if (.file_stem(cls[[raw_i]]$path) != a_stem)
         cfg$ldir_processed_image_path <- cls[[an]]$path
+    }
+  }
+  # An OPUS placement file (recognised by its content) next to an image of the
+  # same name is that image's placement: the image is the Bruker one, whatever
+  # its format (the Lumos BMP is often kept as a lossless PNG) or file name
+  for (k in which(kind == "opus_placement")) {
+    pair <- im[stems[im] == stems[k] & dirname(vapply(im, function(i) cls[[i]]$path, "")) ==
+                 dirname(cls[[k]]$path)]
+    for (i in pair) if (is.na(role[i]) || identical(why[i], "file name")) {
+      role[i] <- "ftir_bruker"; why[i] <- paste0("OPUS placement ", base(k), " next to it")
+    }
+  }
+  # An image named like an FTIR table whose instrument is known belongs to it
+  for (i in im[is.na(role[im])]) {
+    j <- ft[stems[ft] == stems[i] & role[ft] %in% c("ftir", "ftir_bruker")]
+    if (length(j) == 1) {
+      role[i] <- role[j]; why[i] <- paste0("same name as the ", INPUT_ROLE_LABELS[[role[j]]], " table")
     }
   }
   # The WITec placement file's aspect ratio points at the Raman image
