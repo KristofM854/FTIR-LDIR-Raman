@@ -3,6 +3,15 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Entries that
 change results on existing data are marked **(results)**.
 
+## [Unreleased]
+
+### Changed
+- Roadmap "PET vs PC": the PerkinElmer PET calls on the polycarbonate
+  reference filter are the instrument's own labels ("PET", library spectrum
+  "PET6"), not a misclassification by the family map; the map is unchanged.
+  Tests pin the PerkinElmer "PET"/"Polycarbonate" labels and plain
+  "Polyester" -> PET (`test-material-families.R`).
+
 ## [1.0.0] — first archived release
 
 Pre-release audit and portability refactor (branch `audit/pre-release`).

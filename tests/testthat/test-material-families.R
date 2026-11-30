@@ -30,6 +30,20 @@ test_that("instrument names used so far keep their family", {
     c("Wool", "Polyamide (PA)", "Cellulose")), c("Family", "Disagree", "Family"))
 })
 
+test_that("PC filter: PerkinElmer's own PET and Polycarbonate labels keep their families", {
+  # Polycarbonate reference filter (Comparistic2026_PC_A, PerkinElmer): the
+  # 11 particles classified PET carry Group "PET" (library spectrum "PET6"),
+  # the rest "Polycarbonate" (spectra "PC1".."PC5"). The PET calls come from
+  # the instrument, not from the family map (docs/roadmap.md, "PET vs PC").
+  expect_identical(fam(c("PET", "Polycarbonate")), c("PET", "PC"))
+  expect_identical(canonical_polymer_vec(c("PET", "Polycarbonate")), c("PET", "PC"))
+  expect_identical(score_tiered_agreement_vec("PET", "Polycarbonate (PC)"), "Disagree")
+  # A plain "Polyester" label is counted as PET
+  expect_identical(fam(c("Polyester", "POLYESTER", "polyester")), rep("PET", 3))
+  # ... but an epoxy polyester is not
+  expect_identical(fam("Epoxypolyester"), "Epoxy")
+})
+
 test_that("upper/lower case and bracket spelling do not change the family", {
   expect_identical(
     fam(c("polyethylene", "POLYETHYLENE", "PolyEthylene", "Poly(ethylene)",
