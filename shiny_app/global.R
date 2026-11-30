@@ -120,6 +120,10 @@ source(file.path(.pipeline_r_dir, "08b_material_map.R"), local = TRUE)
 # Wilson intervals for agreement and detection rates (wilson_interval)
 source(file.path(.pipeline_r_dir, "rate_intervals.R"), local = TRUE)
 
+# Size agreement statistics and Bland-Altman plot (plot_size_agreement): the
+# report redraws the pipeline's plots from the run's matched tables
+source(file.path(.pipeline_r_dir, "size_agreement.R"), local = TRUE)
+
 # Dependency-free BMP reader (read_bmp_raster) -- lets load_image_raster()
 # handle instrument BMP exports even when magick is not installed.
 source(file.path(.pipeline_r_dir, "read_bmp.R"), local = TRUE)
@@ -4427,6 +4431,76 @@ summary_concordance_choices <- function(run_dir) {
   df
 }
 
+#' Size agreement of a run (07_diagnostics/size_agreement.csv, written by
+#' R/size_agreement.R); empty when the run has none.
+read_size_agreement <- function(run_dir) {
+  f <- file.path(run_dir %||% "", "07_diagnostics", "size_agreement.csv")
+  if (is.null(run_dir) || !file.exists(f)) return(data.frame())
+  utils::read.csv(f, stringsAsFactors = FALSE)
+}
+
+#' Report pages for the size agreement: a table per pair and metric (all
+#' sizes), Feret max by size class, and one Bland-Altman plot per pair.
+#' @param tbl_page Table page builder of report_agreement_pages()
+report_size_agreement_pages <- function(run_dir, tbl_page) {
+  sa <- read_size_agreement(run_dir)
+  if (!nrow(sa)) return(list())
+  f2 <- function(x) ifelse(is.finite(x), sprintf("%.2f", x), "-")
+  pair_lab <- paste(.role_label(sa$instrument_a), "/", .role_label(sa$instrument_b))
+  fmt <- function(d, lab) data.frame(
+    Pair = lab, n = d$n,
+    `GMR (95% CI)` = ifelse(is.finite(d$gmr), sprintf("%s (%s-%s)", f2(d$gmr),
+                            f2(d$gmr_ci_low), f2(d$gmr_ci_high)), "-"),
+    `95% LoA (ratio)` = ifelse(is.finite(d$gmr), sprintf("%s-%s", f2(d$loa_low_ratio),
+                               f2(d$loa_high_ratio)), "-"),
+    `Prop. bias slope (95% CI; p)` = ifelse(is.finite(d$prop_slope),
+      sprintf("%s (%s to %s; %s)", f2(d$prop_slope), f2(d$prop_slope_ci_low),
+              f2(d$prop_slope_ci_high), format.pval(d$prop_slope_p, digits = 2)), "-"),
+    `CCC log (95% CI)` = ifelse(is.finite(d$ccc_log), sprintf("%s (%s-%s)", f2(d$ccc_log),
+                                f2(d$ccc_ci_low), f2(d$ccc_ci_high)), "-"),
+    check.names = FALSE, stringsAsFactors = FALSE)
+  lim <- sa$max_size_ratio[1]
+  cap <- paste0(
+    "Primary pairs only. Bland-Altman on log(size first / size second): geometric mean ",
+    "ratio (GMR) with 95% CI, 95% limits of agreement back-transformed to ratios; ",
+    "proportional bias: slope of the log ratio on the mean of the log sizes; Lin's ",
+    "concordance correlation coefficient on log sizes (bootstrap 95% CI). ",
+    if (is.finite(lim)) sprintf(paste0("Pairs whose Feret max differ by more than a factor ",
+                                       "%g are not matched, so the limits of agreement are ",
+                                       "truncated by that limit."), lim) else "")
+  pages <- list()
+  for (metric in c("feret_max", "ce_diameter")) {
+    k <- sa$metric == metric & sa$size_class == "all sizes"
+    if (!any(k)) next
+    pages <- c(pages, list(tbl_page(fmt(sa[k, ], pair_lab[k]),
+      sprintf("Size Agreement - %s", if (metric == "feret_max") "Feret Max"
+              else "Circle-Equivalent Diameter"), cap)))
+  }
+  k <- sa$metric == "feret_max" & sa$size_class != "all sizes"
+  if (any(k)) {
+    d <- fmt(sa[k, ], pair_lab[k])
+    d <- cbind(d[1], `Size class (um)` = sa$size_class[k], d[-1])
+    pages <- c(pages, list(tbl_page(d, "Size Agreement - Feret Max by Size Class",
+      paste0("As above, per size class of the geometric mean of the pair's two Feret max. ",
+             "Statistics need at least 3 pairs."))))
+  }
+  for (stem in unique(sa$pair)) {
+    f <- file.path(run_dir, "05_matches", paste0("matched_", stem, ".csv"))
+    if (!file.exists(f)) next
+    st <- sa[sa$pair == stem & sa$metric == "feret_max" & sa$size_class == "all sizes", ,
+             drop = FALSE]
+    g <- tryCatch(plot_size_agreement(
+      size_pairs_from_matched(utils::read.csv(f, stringsAsFactors = FALSE)), st,
+      .role_label(c(st$instrument_a[1], st$instrument_b[1]))), error = function(e) NULL)
+    if (is.null(g)) next
+    g$labels$title <- g$labels$subtitle   # report_figure_page() shows it as the subtitle
+    pages <- c(pages, list(report_figure_page(g,
+      sprintf("Size Agreement - %s vs %s", .role_label(st$instrument_a[1]),
+              .role_label(st$instrument_b[1])), caption = g$labels$caption)))
+  }
+  pages
+}
+
 report_agreement_pages <- function(run_dir) {
   main <- list(); appendix <- list()
   .tbl_page <- function(df, title, caption = NULL)
@@ -4482,6 +4556,7 @@ report_agreement_pages <- function(run_dir) {
              "Dist.: pair distance (um). Family agreement: over the scored, resolved pairs, ",
              "with the 95% interval; then over the pairs very likely true (p_true); 'not ",
              "determined' when too few anchors fixed the alignment (pairs not scored)."))))
+  main <- c(main, report_size_agreement_pages(run_dir, .tbl_page))
   ps <- plot_partner_status(summary_partner_status_counts(run_dir, passing_only = TRUE))
   if (!is.null(ps)) main <- c(main, list(report_full_figure_page(ps, "Why Particles Are Not Matched",
     paste0("For each instrument's particles above its quality cutoff: what the partner ",

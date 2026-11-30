@@ -753,6 +753,26 @@ run_pipeline <- function(config, report = TRUE) {
     log_message("  Added ", length(ldir_diag), " LDIR diagnostic plots")
   }
 
+  # Every match of the run, and their matched tables for the pairs whose
+  # alignment is determined (detection rates, size agreement)
+  .all_matches <- c(
+    lapply(pairs, function(p) p$match),
+    list(ldir_ftir_perkin = ldir_results$ldir_ftir_match,
+         ftir_bruker_ftir_perkin = bruker_perkin_match,
+         ftir_bruker_ldir = bruker_ldir_match))
+  .all_matches <- .all_matches[!vapply(.all_matches, is.null, logical(1))]
+  .det_matches <- lapply(.all_matches[vapply(names(.all_matches), function(nm)
+    !isFALSE(pairs[[nm]]$determined), logical(1))], function(x) x$matched)
+
+  # Size agreement of the primary pairs (07_diagnostics/size_agreement.csv,
+  # written below) with one Bland-Altman plot per pair among the diagnostics
+  .size_agreement <- tryCatch(size_agreement(.det_matches, config), error = function(e) {
+    log_message("  Size agreement failed: ", conditionMessage(e), level = "WARN")
+    data.frame()
+  })
+  if (nrow(.size_agreement))
+    diagnostics <- c(diagnostics, size_agreement_plots(.det_matches, .size_agreement))
+
   # ---------------------------------------------------------------------------
   # 14. Export
   # ---------------------------------------------------------------------------
@@ -786,6 +806,13 @@ run_pipeline <- function(config, report = TRUE) {
   # Use stage-based output directories for remaining exports
   .export_dirs <- get_output_dirs(config$output_dir)
 
+  if (nrow(.size_agreement)) {
+    write.csv(.size_agreement, file.path(.export_dirs$diagnostics, "size_agreement.csv"),
+              row.names = FALSE)
+    log_message("  Wrote size_agreement.csv (Bland-Altman on log size ratios, Lin's CCC)")
+    log_size_agreement(.size_agreement)
+  }
+
   # One line per aligned instrument: how it was put into the shared frame
   # (viewer Summary "Alignment check", report)
   .al <- alignment_summary_table(pairs, ref$name)
@@ -812,12 +839,6 @@ run_pipeline <- function(config, report = TRUE) {
   }
 
   # Chance pairs of every match of the run (07_diagnostics/chance_pairs.csv)
-  .all_matches <- c(
-    lapply(pairs, function(p) p$match),
-    list(ldir_ftir_perkin = ldir_results$ldir_ftir_match,
-         ftir_bruker_ftir_perkin = bruker_perkin_match,
-         ftir_bruker_ldir = bruker_ldir_match))
-  .all_matches <- .all_matches[!vapply(.all_matches, is.null, logical(1))]
   if (length(.all_matches)) {
     .chance <- do.call(rbind, lapply(names(.all_matches), function(nm) {
       ms <- .all_matches[[nm]]$match_stats
@@ -833,9 +854,6 @@ run_pipeline <- function(config, report = TRUE) {
     log_message("  Wrote chance_pairs.csv")
 
     # Detection rates by size, every pair both ways (07_diagnostics/detection_rates.csv).
-    # Pairs through an alignment that is not determined are left out.
-    .det_matches <- lapply(.all_matches[vapply(names(.all_matches), function(nm)
-      !isFALSE(pairs[[nm]]$determined), logical(1))], function(x) x$matched)
     .det_gates <- lapply(.all_matches[names(.det_matches)], function(x) x$match_stats$chance_gate_um)
     .detection <- detection_rates(.aligned, .det_matches, config, gates = .det_gates)
     if (nrow(.detection)) {

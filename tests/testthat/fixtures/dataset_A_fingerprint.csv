@@ -902,6 +902,342 @@
 "partner_status","raman|ldir|not_found",3
 "partner_status","raman|ldir|outside_area",2
 "partner_status","raman|ldir|partner_below_cutoff",2
+"size_agreement","ftir_bruker_ftir_perkin|ce_diameter|100-200:ccc_ci_high",0.269120205305691
+"size_agreement","ftir_bruker_ftir_perkin|ce_diameter|100-200:ccc_ci_low",0.00881739269463842
+"size_agreement","ftir_bruker_ftir_perkin|ce_diameter|100-200:ccc_log",0.125517242956988
+"size_agreement","ftir_bruker_ftir_perkin|ce_diameter|100-200:gmr",0.578399210287924
+"size_agreement","ftir_bruker_ftir_perkin|ce_diameter|100-200:loa_high_ratio",0.825712127966608
+"size_agreement","ftir_bruker_ftir_perkin|ce_diameter|100-200:loa_low_ratio",0.405160146170486
+"size_agreement","ftir_bruker_ftir_perkin|ce_diameter|all sizes:ccc_ci_high",0.620443373009609
+"size_agreement","ftir_bruker_ftir_perkin|ce_diameter|all sizes:ccc_ci_low",0.245906192278111
+"size_agreement","ftir_bruker_ftir_perkin|ce_diameter|all sizes:ccc_log",0.467433008449748
+"size_agreement","ftir_bruker_ftir_perkin|ce_diameter|all sizes:gmr",0.567275408258398
+"size_agreement","ftir_bruker_ftir_perkin|ce_diameter|all sizes:loa_high_ratio",0.939101633172952
+"size_agreement","ftir_bruker_ftir_perkin|ce_diameter|all sizes:loa_low_ratio",0.342669395353364
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|100-200:ccc_ci_high",0.36762940974778
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|100-200:ccc_ci_low",0.0205955041646688
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|100-200:ccc_log",0.180634881407416
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|100-200:gmr",0.680415470537832
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|100-200:loa_high_ratio",0.926213988585096
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|100-200:loa_low_ratio",0.499846923338369
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|50-100:ccc_ci_high",0.126610030467362
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|50-100:ccc_ci_low",-0.111982842565857
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|50-100:ccc_log",-0.0567663426951377
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|50-100:gmr",0.522933169706571
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|50-100:loa_high_ratio",1.07199843077092
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|50-100:loa_low_ratio",0.255092817423908
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|>200:ccc_ci_high",0.181551018369446
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|>200:ccc_ci_low",-0.00877216049064187
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|>200:ccc_log",0.155898058005029
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|>200:gmr",0.606681845876901
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|>200:loa_high_ratio",0.704352049926429
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|>200:loa_low_ratio",0.522555250822439
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|all sizes:ccc_ci_high",0.719695924203571
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|all sizes:ccc_ci_low",0.391418264182916
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|all sizes:ccc_log",0.587231198157496
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|all sizes:gmr",0.622519167350746
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|all sizes:loa_high_ratio",0.968410271147633
+"size_agreement","ftir_bruker_ftir_perkin|feret_max|all sizes:loa_low_ratio",0.400171420383446
+"size_agreement","ftir_bruker_ldir|ce_diameter|100-200:ccc_ci_high",0.219844698037284
+"size_agreement","ftir_bruker_ldir|ce_diameter|100-200:ccc_ci_low",-0.0345518552059655
+"size_agreement","ftir_bruker_ldir|ce_diameter|100-200:ccc_log",0.0724970620377709
+"size_agreement","ftir_bruker_ldir|ce_diameter|100-200:gmr",0.563636288425931
+"size_agreement","ftir_bruker_ldir|ce_diameter|100-200:loa_high_ratio",0.878178237985483
+"size_agreement","ftir_bruker_ldir|ce_diameter|100-200:loa_low_ratio",0.361755566113005
+"size_agreement","ftir_bruker_ldir|ce_diameter|all sizes:ccc_ci_high",0.627268478902182
+"size_agreement","ftir_bruker_ldir|ce_diameter|all sizes:ccc_ci_low",0.208526173591961
+"size_agreement","ftir_bruker_ldir|ce_diameter|all sizes:ccc_log",0.463443708871146
+"size_agreement","ftir_bruker_ldir|ce_diameter|all sizes:gmr",0.567872042751405
+"size_agreement","ftir_bruker_ldir|ce_diameter|all sizes:loa_high_ratio",1.01888009515035
+"size_agreement","ftir_bruker_ldir|ce_diameter|all sizes:loa_low_ratio",0.316503049253375
+"size_agreement","ftir_bruker_ldir|feret_max|100-200:ccc_ci_high",0.244125686168553
+"size_agreement","ftir_bruker_ldir|feret_max|100-200:ccc_ci_low",0.0184847433489981
+"size_agreement","ftir_bruker_ldir|feret_max|100-200:ccc_log",0.118070150719053
+"size_agreement","ftir_bruker_ldir|feret_max|100-200:gmr",0.697292266226057
+"size_agreement","ftir_bruker_ldir|feret_max|100-200:loa_high_ratio",0.933809335109889
+"size_agreement","ftir_bruker_ldir|feret_max|100-200:loa_low_ratio",0.520680706711347
+"size_agreement","ftir_bruker_ldir|feret_max|50-100:ccc_ci_high",0.648533160434932
+"size_agreement","ftir_bruker_ldir|feret_max|50-100:ccc_ci_low",-0.282166410475959
+"size_agreement","ftir_bruker_ldir|feret_max|50-100:ccc_log",-0.190270313743097
+"size_agreement","ftir_bruker_ldir|feret_max|50-100:gmr",0.640018904297617
+"size_agreement","ftir_bruker_ldir|feret_max|50-100:loa_high_ratio",1.60606923165877
+"size_agreement","ftir_bruker_ldir|feret_max|50-100:loa_low_ratio",0.25504765908208
+"size_agreement","ftir_bruker_ldir|feret_max|all sizes:ccc_ci_high",0.829948639335801
+"size_agreement","ftir_bruker_ldir|feret_max|all sizes:ccc_ci_low",0.434295197018329
+"size_agreement","ftir_bruker_ldir|feret_max|all sizes:ccc_log",0.675964047472754
+"size_agreement","ftir_bruker_ldir|feret_max|all sizes:gmr",0.676867456970497
+"size_agreement","ftir_bruker_ldir|feret_max|all sizes:loa_high_ratio",1.08080480135287
+"size_agreement","ftir_bruker_ldir|feret_max|all sizes:loa_low_ratio",0.423896668234849
+"size_agreement","ftir_bruker_raman|ce_diameter|100-200:ccc_ci_high",0.0848864898973494
+"size_agreement","ftir_bruker_raman|ce_diameter|100-200:ccc_ci_low",-0.0440081949757374
+"size_agreement","ftir_bruker_raman|ce_diameter|100-200:ccc_log",0.0196819032946233
+"size_agreement","ftir_bruker_raman|ce_diameter|100-200:gmr",0.612236263998809
+"size_agreement","ftir_bruker_raman|ce_diameter|100-200:loa_high_ratio",0.926213531063419
+"size_agreement","ftir_bruker_raman|ce_diameter|100-200:loa_low_ratio",0.404694198890465
+"size_agreement","ftir_bruker_raman|ce_diameter|20-50:ccc_ci_high",0
+"size_agreement","ftir_bruker_raman|ce_diameter|20-50:ccc_ci_low",-0.78763457269654
+"size_agreement","ftir_bruker_raman|ce_diameter|20-50:ccc_log",-0.395601664883983
+"size_agreement","ftir_bruker_raman|ce_diameter|20-50:gmr",0.664655328357054
+"size_agreement","ftir_bruker_raman|ce_diameter|20-50:loa_high_ratio",2.31589598640782
+"size_agreement","ftir_bruker_raman|ce_diameter|20-50:loa_low_ratio",0.190754121992606
+"size_agreement","ftir_bruker_raman|ce_diameter|50-100:ccc_ci_high",0.820815102262151
+"size_agreement","ftir_bruker_raman|ce_diameter|50-100:ccc_ci_low",-0.145908257820442
+"size_agreement","ftir_bruker_raman|ce_diameter|50-100:ccc_log",0.767128849804167
+"size_agreement","ftir_bruker_raman|ce_diameter|50-100:gmr",0.830362360355928
+"size_agreement","ftir_bruker_raman|ce_diameter|50-100:loa_high_ratio",1.04267520008965
+"size_agreement","ftir_bruker_raman|ce_diameter|50-100:loa_low_ratio",0.6612813361597
+"size_agreement","ftir_bruker_raman|ce_diameter|all sizes:ccc_ci_high",0.742042743842872
+"size_agreement","ftir_bruker_raman|ce_diameter|all sizes:ccc_ci_low",0.338596522405643
+"size_agreement","ftir_bruker_raman|ce_diameter|all sizes:ccc_log",0.621765754977983
+"size_agreement","ftir_bruker_raman|ce_diameter|all sizes:gmr",0.708436234605863
+"size_agreement","ftir_bruker_raman|ce_diameter|all sizes:loa_high_ratio",1.62732017723042
+"size_agreement","ftir_bruker_raman|ce_diameter|all sizes:loa_low_ratio",0.308410050784659
+"size_agreement","ftir_bruker_raman|feret_max|100-200:ccc_ci_high",0.432739934501626
+"size_agreement","ftir_bruker_raman|feret_max|100-200:ccc_ci_low",0.0376367746762759
+"size_agreement","ftir_bruker_raman|feret_max|100-200:ccc_log",0.230174832980618
+"size_agreement","ftir_bruker_raman|feret_max|100-200:gmr",0.725414863457761
+"size_agreement","ftir_bruker_raman|feret_max|100-200:loa_high_ratio",1.00400419720009
+"size_agreement","ftir_bruker_raman|feret_max|100-200:loa_low_ratio",0.524128012206474
+"size_agreement","ftir_bruker_raman|feret_max|50-100:ccc_ci_high",0.482209453223741
+"size_agreement","ftir_bruker_raman|feret_max|50-100:ccc_ci_low",-0.286152340538659
+"size_agreement","ftir_bruker_raman|feret_max|50-100:ccc_log",-0.243236988787805
+"size_agreement","ftir_bruker_raman|feret_max|50-100:gmr",0.655220551414281
+"size_agreement","ftir_bruker_raman|feret_max|50-100:loa_high_ratio",1.67178109790269
+"size_agreement","ftir_bruker_raman|feret_max|50-100:loa_low_ratio",0.256800349958631
+"size_agreement","ftir_bruker_raman|feret_max|all sizes:ccc_ci_high",0.824624529214569
+"size_agreement","ftir_bruker_raman|feret_max|all sizes:ccc_ci_low",0.400444370838342
+"size_agreement","ftir_bruker_raman|feret_max|all sizes:ccc_log",0.658301041126096
+"size_agreement","ftir_bruker_raman|feret_max|all sizes:gmr",0.714200593279657
+"size_agreement","ftir_bruker_raman|feret_max|all sizes:loa_high_ratio",1.40310014826251
+"size_agreement","ftir_bruker_raman|feret_max|all sizes:loa_low_ratio",0.363539614811288
+"size_agreement","ftir_perkin_raman|ce_diameter|100-200:ccc_ci_high",0.69818375842958
+"size_agreement","ftir_perkin_raman|ce_diameter|100-200:ccc_ci_low",0.3072975669405
+"size_agreement","ftir_perkin_raman|ce_diameter|100-200:ccc_log",0.545876006636232
+"size_agreement","ftir_perkin_raman|ce_diameter|100-200:gmr",1.24053784546931
+"size_agreement","ftir_perkin_raman|ce_diameter|100-200:loa_high_ratio",1.49342807002391
+"size_agreement","ftir_perkin_raman|ce_diameter|100-200:loa_low_ratio",1.03047088569656
+"size_agreement","ftir_perkin_raman|ce_diameter|20-50:ccc_ci_high",0.832718724534571
+"size_agreement","ftir_perkin_raman|ce_diameter|20-50:ccc_ci_low",0.290494120546183
+"size_agreement","ftir_perkin_raman|ce_diameter|20-50:ccc_log",0.68018064002304
+"size_agreement","ftir_perkin_raman|ce_diameter|20-50:gmr",1.20224072507227
+"size_agreement","ftir_perkin_raman|ce_diameter|20-50:loa_high_ratio",1.50804043143223
+"size_agreement","ftir_perkin_raman|ce_diameter|20-50:loa_low_ratio",0.958450934667304
+"size_agreement","ftir_perkin_raman|ce_diameter|50-100:ccc_ci_high",0.603300028808382
+"size_agreement","ftir_perkin_raman|ce_diameter|50-100:ccc_ci_low",0.0756361163357295
+"size_agreement","ftir_perkin_raman|ce_diameter|50-100:ccc_log",0.48856913173062
+"size_agreement","ftir_perkin_raman|ce_diameter|50-100:gmr",1.19839994429811
+"size_agreement","ftir_perkin_raman|ce_diameter|50-100:loa_high_ratio",1.49068404596194
+"size_agreement","ftir_perkin_raman|ce_diameter|50-100:loa_low_ratio",0.963425100298135
+"size_agreement","ftir_perkin_raman|ce_diameter|all sizes:ccc_ci_high",0.966053328126012
+"size_agreement","ftir_perkin_raman|ce_diameter|all sizes:ccc_ci_low",0.901371516831505
+"size_agreement","ftir_perkin_raman|ce_diameter|all sizes:ccc_log",0.94467109720669
+"size_agreement","ftir_perkin_raman|ce_diameter|all sizes:gmr",1.22280532150067
+"size_agreement","ftir_perkin_raman|ce_diameter|all sizes:loa_high_ratio",1.48389892311656
+"size_agreement","ftir_perkin_raman|ce_diameter|all sizes:loa_low_ratio",1.00765141816396
+"size_agreement","ftir_perkin_raman|feret_max|100-200:ccc_ci_high",0.852678350866764
+"size_agreement","ftir_perkin_raman|feret_max|100-200:ccc_ci_low",0.589481662166018
+"size_agreement","ftir_perkin_raman|feret_max|100-200:ccc_log",0.770770902257831
+"size_agreement","ftir_perkin_raman|feret_max|100-200:gmr",1.15427945968082
+"size_agreement","ftir_perkin_raman|feret_max|100-200:loa_high_ratio",1.32910805868759
+"size_agreement","ftir_perkin_raman|feret_max|100-200:loa_low_ratio",1.00244751533346
+"size_agreement","ftir_perkin_raman|feret_max|20-50:ccc_ci_high",0.896912377161257
+"size_agreement","ftir_perkin_raman|feret_max|20-50:ccc_ci_low",-0.737326941089546
+"size_agreement","ftir_perkin_raman|feret_max|20-50:ccc_log",0.649791970724065
+"size_agreement","ftir_perkin_raman|feret_max|20-50:gmr",1.08700903395154
+"size_agreement","ftir_perkin_raman|feret_max|20-50:loa_high_ratio",1.44983255898334
+"size_agreement","ftir_perkin_raman|feret_max|20-50:loa_low_ratio",0.814982828583195
+"size_agreement","ftir_perkin_raman|feret_max|50-100:ccc_ci_high",0.482586398503484
+"size_agreement","ftir_perkin_raman|feret_max|50-100:ccc_ci_low",-0.408096232221368
+"size_agreement","ftir_perkin_raman|feret_max|50-100:ccc_log",0.256582740382325
+"size_agreement","ftir_perkin_raman|feret_max|50-100:gmr",1.22357049932059
+"size_agreement","ftir_perkin_raman|feret_max|50-100:loa_high_ratio",1.71309248416256
+"size_agreement","ftir_perkin_raman|feret_max|50-100:loa_low_ratio",0.873931081157883
+"size_agreement","ftir_perkin_raman|feret_max|>200:ccc_ci_high",0.874886746215299
+"size_agreement","ftir_perkin_raman|feret_max|>200:ccc_ci_low",0.0741607714900757
+"size_agreement","ftir_perkin_raman|feret_max|>200:ccc_log",0.42068699341853
+"size_agreement","ftir_perkin_raman|feret_max|>200:gmr",1.17813644317098
+"size_agreement","ftir_perkin_raman|feret_max|>200:loa_high_ratio",1.69000998396776
+"size_agreement","ftir_perkin_raman|feret_max|>200:loa_low_ratio",0.821300165025561
+"size_agreement","ftir_perkin_raman|feret_max|all sizes:ccc_ci_high",0.977797258108489
+"size_agreement","ftir_perkin_raman|feret_max|all sizes:ccc_ci_low",0.9019188470548
+"size_agreement","ftir_perkin_raman|feret_max|all sizes:ccc_log",0.952240963489099
+"size_agreement","ftir_perkin_raman|feret_max|all sizes:gmr",1.16676682012772
+"size_agreement","ftir_perkin_raman|feret_max|all sizes:loa_high_ratio",1.55025492474869
+"size_agreement","ftir_perkin_raman|feret_max|all sizes:loa_low_ratio",0.878142549859438
+"size_agreement","ldir_ftir_perkin|ce_diameter|100-200:ccc_ci_high",0.960883213351269
+"size_agreement","ldir_ftir_perkin|ce_diameter|100-200:ccc_ci_low",0.610489620325159
+"size_agreement","ldir_ftir_perkin|ce_diameter|100-200:ccc_log",0.89899374497697
+"size_agreement","ldir_ftir_perkin|ce_diameter|100-200:gmr",0.96282875252647
+"size_agreement","ldir_ftir_perkin|ce_diameter|100-200:loa_high_ratio",1.067436216612
+"size_agreement","ldir_ftir_perkin|ce_diameter|100-200:loa_low_ratio",0.868472693978912
+"size_agreement","ldir_ftir_perkin|ce_diameter|20-50:ccc_ci_high",0.923688160572146
+"size_agreement","ldir_ftir_perkin|ce_diameter|20-50:ccc_ci_low",0.289647104610391
+"size_agreement","ldir_ftir_perkin|ce_diameter|20-50:ccc_log",0.786727512260342
+"size_agreement","ldir_ftir_perkin|ce_diameter|20-50:gmr",0.994409649259307
+"size_agreement","ldir_ftir_perkin|ce_diameter|20-50:loa_high_ratio",1.42124035298976
+"size_agreement","ldir_ftir_perkin|ce_diameter|20-50:loa_low_ratio",0.695765883975813
+"size_agreement","ldir_ftir_perkin|ce_diameter|50-100:ccc_ci_high",0.956168747698748
+"size_agreement","ldir_ftir_perkin|ce_diameter|50-100:ccc_ci_low",-0.496644487668733
+"size_agreement","ldir_ftir_perkin|ce_diameter|50-100:ccc_log",-0.1244847960379
+"size_agreement","ldir_ftir_perkin|ce_diameter|50-100:gmr",1.14159489814969
+"size_agreement","ldir_ftir_perkin|ce_diameter|50-100:loa_high_ratio",2.26021809606231
+"size_agreement","ldir_ftir_perkin|ce_diameter|50-100:loa_low_ratio",0.576598742285917
+"size_agreement","ldir_ftir_perkin|ce_diameter|>200:ccc_ci_high",0.934913653531808
+"size_agreement","ldir_ftir_perkin|ce_diameter|>200:ccc_ci_low",-0.201605182218592
+"size_agreement","ldir_ftir_perkin|ce_diameter|>200:ccc_log",0.816421963128386
+"size_agreement","ldir_ftir_perkin|ce_diameter|>200:gmr",0.961304903184832
+"size_agreement","ldir_ftir_perkin|ce_diameter|>200:loa_high_ratio",1.01042998268738
+"size_agreement","ldir_ftir_perkin|ce_diameter|>200:loa_low_ratio",0.91456818653521
+"size_agreement","ldir_ftir_perkin|ce_diameter|all sizes:ccc_ci_high",0.994028017845505
+"size_agreement","ldir_ftir_perkin|ce_diameter|all sizes:ccc_ci_low",0.869556676331174
+"size_agreement","ldir_ftir_perkin|ce_diameter|all sizes:ccc_log",0.957097387911307
+"size_agreement","ldir_ftir_perkin|ce_diameter|all sizes:gmr",1.01108113698586
+"size_agreement","ldir_ftir_perkin|ce_diameter|all sizes:loa_high_ratio",1.49189109070762
+"size_agreement","ldir_ftir_perkin|ce_diameter|all sizes:loa_low_ratio",0.685227676427603
+"size_agreement","ldir_ftir_perkin|feret_max|100-200:ccc_ci_high",0.936446360237645
+"size_agreement","ldir_ftir_perkin|feret_max|100-200:ccc_ci_low",0.42014912669116
+"size_agreement","ldir_ftir_perkin|feret_max|100-200:ccc_log",0.825211116867974
+"size_agreement","ldir_ftir_perkin|feret_max|100-200:gmr",0.90863543599677
+"size_agreement","ldir_ftir_perkin|feret_max|100-200:loa_high_ratio",1.09237467608777
+"size_agreement","ldir_ftir_perkin|feret_max|100-200:loa_low_ratio",0.755801442144292
+"size_agreement","ldir_ftir_perkin|feret_max|20-50:ccc_ci_high",0.640090842008571
+"size_agreement","ldir_ftir_perkin|feret_max|20-50:ccc_ci_low",-0.890601748563743
+"size_agreement","ldir_ftir_perkin|feret_max|20-50:ccc_log",0.132955926918258
+"size_agreement","ldir_ftir_perkin|feret_max|20-50:gmr",1.0266386517815
+"size_agreement","ldir_ftir_perkin|feret_max|20-50:loa_high_ratio",1.57224909075812
+"size_agreement","ldir_ftir_perkin|feret_max|20-50:loa_low_ratio",0.670368917703442
+"size_agreement","ldir_ftir_perkin|feret_max|50-100:ccc_ci_high",0.587313897077634
+"size_agreement","ldir_ftir_perkin|feret_max|50-100:ccc_ci_low",-0.8252456644813
+"size_agreement","ldir_ftir_perkin|feret_max|50-100:ccc_log",-0.413492384063615
+"size_agreement","ldir_ftir_perkin|feret_max|50-100:gmr",0.997132172887075
+"size_agreement","ldir_ftir_perkin|feret_max|50-100:loa_high_ratio",2.19074124206821
+"size_agreement","ldir_ftir_perkin|feret_max|50-100:loa_low_ratio",0.45385212598994
+"size_agreement","ldir_ftir_perkin|feret_max|>200:ccc_ci_high",0.953674042782002
+"size_agreement","ldir_ftir_perkin|feret_max|>200:ccc_ci_low",0.375174231832912
+"size_agreement","ldir_ftir_perkin|feret_max|>200:ccc_log",0.856857286010114
+"size_agreement","ldir_ftir_perkin|feret_max|>200:gmr",0.8980204251143
+"size_agreement","ldir_ftir_perkin|feret_max|>200:loa_high_ratio",1.05279122672585
+"size_agreement","ldir_ftir_perkin|feret_max|>200:loa_low_ratio",0.766002473662772
+"size_agreement","ldir_ftir_perkin|feret_max|all sizes:ccc_ci_high",0.983879381515596
+"size_agreement","ldir_ftir_perkin|feret_max|all sizes:ccc_ci_low",0.885219590471188
+"size_agreement","ldir_ftir_perkin|feret_max|all sizes:ccc_log",0.950660251245073
+"size_agreement","ldir_ftir_perkin|feret_max|all sizes:gmr",0.934673897226378
+"size_agreement","ldir_ftir_perkin|feret_max|all sizes:loa_high_ratio",1.40278189503644
+"size_agreement","ldir_ftir_perkin|feret_max|all sizes:loa_low_ratio",0.622773431313533
+"size_agreement","ldir_raman|ce_diameter|100-200:ccc_ci_high",0.71408399822437
+"size_agreement","ldir_raman|ce_diameter|100-200:ccc_ci_low",0.188742980539858
+"size_agreement","ldir_raman|ce_diameter|100-200:ccc_log",0.518246408947618
+"size_agreement","ldir_raman|ce_diameter|100-200:gmr",1.19400851017137
+"size_agreement","ldir_raman|ce_diameter|100-200:loa_high_ratio",1.42953320744092
+"size_agreement","ldir_raman|ce_diameter|100-200:loa_low_ratio",0.997288006281298
+"size_agreement","ldir_raman|ce_diameter|20-50:ccc_ci_high",0.882937039986141
+"size_agreement","ldir_raman|ce_diameter|20-50:ccc_ci_low",0.108189741123584
+"size_agreement","ldir_raman|ce_diameter|20-50:ccc_log",0.636880740370659
+"size_agreement","ldir_raman|ce_diameter|20-50:gmr",1.19146929163838
+"size_agreement","ldir_raman|ce_diameter|20-50:loa_high_ratio",1.47303298288579
+"size_agreement","ldir_raman|ce_diameter|20-50:loa_low_ratio",0.963725245402282
+"size_agreement","ldir_raman|ce_diameter|50-100:ccc_ci_high",0.529959937741354
+"size_agreement","ldir_raman|ce_diameter|50-100:ccc_ci_low",-0.281992176979134
+"size_agreement","ldir_raman|ce_diameter|50-100:ccc_log",-0.127127693791987
+"size_agreement","ldir_raman|ce_diameter|50-100:gmr",1.37154070433371
+"size_agreement","ldir_raman|ce_diameter|50-100:loa_high_ratio",2.68106078380034
+"size_agreement","ldir_raman|ce_diameter|50-100:loa_low_ratio",0.701634187113716
+"size_agreement","ldir_raman|ce_diameter|all sizes:ccc_ci_high",0.97035046602765
+"size_agreement","ldir_raman|ce_diameter|all sizes:ccc_ci_low",0.7826345377427
+"size_agreement","ldir_raman|ce_diameter|all sizes:ccc_log",0.910686319228574
+"size_agreement","ldir_raman|ce_diameter|all sizes:gmr",1.23510438698594
+"size_agreement","ldir_raman|ce_diameter|all sizes:loa_high_ratio",1.80409829508435
+"size_agreement","ldir_raman|ce_diameter|all sizes:loa_low_ratio",0.845565261553883
+"size_agreement","ldir_raman|feret_max|100-200:ccc_ci_high",0.972143349875591
+"size_agreement","ldir_raman|feret_max|100-200:ccc_ci_low",0.833523363359408
+"size_agreement","ldir_raman|feret_max|100-200:ccc_log",0.950046701357021
+"size_agreement","ldir_raman|feret_max|100-200:gmr",1.03161889567242
+"size_agreement","ldir_raman|feret_max|100-200:loa_high_ratio",1.16756831060809
+"size_agreement","ldir_raman|feret_max|100-200:loa_low_ratio",0.911499169889353
+"size_agreement","ldir_raman|feret_max|20-50:ccc_ci_high",0.809593684810951
+"size_agreement","ldir_raman|feret_max|20-50:ccc_ci_low",0
+"size_agreement","ldir_raman|feret_max|20-50:ccc_log",0.699842469012537
+"size_agreement","ldir_raman|feret_max|20-50:gmr",1.09665032929761
+"size_agreement","ldir_raman|feret_max|20-50:loa_high_ratio",1.30968141463019
+"size_agreement","ldir_raman|feret_max|20-50:loa_low_ratio",0.918270604831142
+"size_agreement","ldir_raman|feret_max|50-100:ccc_ci_high",0.781643008587377
+"size_agreement","ldir_raman|feret_max|50-100:ccc_ci_low",-0.431851017315774
+"size_agreement","ldir_raman|feret_max|50-100:ccc_log",-0.201144413074971
+"size_agreement","ldir_raman|feret_max|50-100:gmr",1.20861824250199
+"size_agreement","ldir_raman|feret_max|50-100:loa_high_ratio",2.41427928240016
+"size_agreement","ldir_raman|feret_max|50-100:loa_low_ratio",0.605049327456588
+"size_agreement","ldir_raman|feret_max|>200:ccc_ci_high",0.984160177649553
+"size_agreement","ldir_raman|feret_max|>200:ccc_ci_low",0.039991512748875
+"size_agreement","ldir_raman|feret_max|>200:ccc_log",0.495885539403314
+"size_agreement","ldir_raman|feret_max|>200:gmr",1.07724954859078
+"size_agreement","ldir_raman|feret_max|>200:loa_high_ratio",1.64103896878013
+"size_agreement","ldir_raman|feret_max|>200:loa_low_ratio",0.707153585025265
+"size_agreement","ldir_raman|feret_max|all sizes:ccc_ci_high",0.99376891147685
+"size_agreement","ldir_raman|feret_max|all sizes:ccc_ci_low",0.85569696703145
+"size_agreement","ldir_raman|feret_max|all sizes:ccc_log",0.944388044622242
+"size_agreement","ldir_raman|feret_max|all sizes:gmr",1.09063836700277
+"size_agreement","ldir_raman|feret_max|all sizes:loa_high_ratio",1.64746693194015
+"size_agreement","ldir_raman|feret_max|all sizes:loa_low_ratio",0.722012699931803
+"size_agreement_n","ftir_bruker_ftir_perkin|ce_diameter|100-200:n",13
+"size_agreement_n","ftir_bruker_ftir_perkin|ce_diameter|20-50:n",2
+"size_agreement_n","ftir_bruker_ftir_perkin|ce_diameter|50-100:n",2
+"size_agreement_n","ftir_bruker_ftir_perkin|ce_diameter|>200:n",0
+"size_agreement_n","ftir_bruker_ftir_perkin|ce_diameter|all sizes:n",17
+"size_agreement_n","ftir_bruker_ftir_perkin|feret_max|100-200:n",9
+"size_agreement_n","ftir_bruker_ftir_perkin|feret_max|20-50:n",0
+"size_agreement_n","ftir_bruker_ftir_perkin|feret_max|50-100:n",4
+"size_agreement_n","ftir_bruker_ftir_perkin|feret_max|>200:n",4
+"size_agreement_n","ftir_bruker_ftir_perkin|feret_max|all sizes:n",17
+"size_agreement_n","ftir_bruker_ldir|ce_diameter|100-200:n",13
+"size_agreement_n","ftir_bruker_ldir|ce_diameter|20-50:n",2
+"size_agreement_n","ftir_bruker_ldir|ce_diameter|50-100:n",2
+"size_agreement_n","ftir_bruker_ldir|ce_diameter|>200:n",0
+"size_agreement_n","ftir_bruker_ldir|ce_diameter|all sizes:n",17
+"size_agreement_n","ftir_bruker_ldir|feret_max|100-200:n",11
+"size_agreement_n","ftir_bruker_ldir|feret_max|20-50:n",0
+"size_agreement_n","ftir_bruker_ldir|feret_max|50-100:n",4
+"size_agreement_n","ftir_bruker_ldir|feret_max|>200:n",2
+"size_agreement_n","ftir_bruker_ldir|feret_max|all sizes:n",17
+"size_agreement_n","ftir_bruker_raman|ce_diameter|100-200:n",12
+"size_agreement_n","ftir_bruker_raman|ce_diameter|20-50:n",3
+"size_agreement_n","ftir_bruker_raman|ce_diameter|50-100:n",4
+"size_agreement_n","ftir_bruker_raman|ce_diameter|>200:n",0
+"size_agreement_n","ftir_bruker_raman|ce_diameter|all sizes:n",20
+"size_agreement_n","ftir_bruker_raman|feret_max|100-200:n",13
+"size_agreement_n","ftir_bruker_raman|feret_max|20-50:n",1
+"size_agreement_n","ftir_bruker_raman|feret_max|50-100:n",4
+"size_agreement_n","ftir_bruker_raman|feret_max|>200:n",2
+"size_agreement_n","ftir_bruker_raman|feret_max|all sizes:n",20
+"size_agreement_n","ftir_perkin_raman|ce_diameter|100-200:n",19
+"size_agreement_n","ftir_perkin_raman|ce_diameter|20-50:n",6
+"size_agreement_n","ftir_perkin_raman|ce_diameter|50-100:n",7
+"size_agreement_n","ftir_perkin_raman|ce_diameter|>200:n",1
+"size_agreement_n","ftir_perkin_raman|ce_diameter|all sizes:n",33
+"size_agreement_n","ftir_perkin_raman|feret_max|100-200:n",11
+"size_agreement_n","ftir_perkin_raman|feret_max|20-50:n",4
+"size_agreement_n","ftir_perkin_raman|feret_max|50-100:n",6
+"size_agreement_n","ftir_perkin_raman|feret_max|>200:n",12
+"size_agreement_n","ftir_perkin_raman|feret_max|all sizes:n",33
+"size_agreement_n","ldir_ftir_perkin|ce_diameter|100-200:n",13
+"size_agreement_n","ldir_ftir_perkin|ce_diameter|20-50:n",5
+"size_agreement_n","ldir_ftir_perkin|ce_diameter|50-100:n",8
+"size_agreement_n","ldir_ftir_perkin|ce_diameter|>200:n",5
+"size_agreement_n","ldir_ftir_perkin|ce_diameter|all sizes:n",31
+"size_agreement_n","ldir_ftir_perkin|feret_max|100-200:n",9
+"size_agreement_n","ldir_ftir_perkin|feret_max|20-50:n",3
+"size_agreement_n","ldir_ftir_perkin|feret_max|50-100:n",7
+"size_agreement_n","ldir_ftir_perkin|feret_max|>200:n",12
+"size_agreement_n","ldir_ftir_perkin|feret_max|all sizes:n",31
+"size_agreement_n","ldir_raman|ce_diameter|100-200:n",17
+"size_agreement_n","ldir_raman|ce_diameter|20-50:n",5
+"size_agreement_n","ldir_raman|ce_diameter|50-100:n",8
+"size_agreement_n","ldir_raman|ce_diameter|>200:n",1
+"size_agreement_n","ldir_raman|ce_diameter|all sizes:n",31
+"size_agreement_n","ldir_raman|feret_max|100-200:n",11
+"size_agreement_n","ldir_raman|feret_max|20-50:n",3
+"size_agreement_n","ldir_raman|feret_max|50-100:n",7
+"size_agreement_n","ldir_raman|feret_max|>200:n",10
+"size_agreement_n","ldir_raman|feret_max|all sizes:n",31
 "transform","transform_params_ftir_bruker_raman:rotation_deg",1.6249
 "transform","transform_params_ftir_bruker_raman:scale",1.002126
 "transform","transform_params_ftir_bruker_raman:tx",-24.9788

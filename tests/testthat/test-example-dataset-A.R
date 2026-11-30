@@ -41,7 +41,8 @@ test_that("the example dataset reproduces the reference results", {
            # statistics and the LDIR join (AUDIT M-16)
            p_true = 0.005, n_additional = 0, chance = 0.11, detection = 0,
            detection_pct = 0.2, partner_status = 0, alignment = 0,
-           alignment_log10p = 0.5, ldir_position = 0.05)
+           alignment_log10p = 0.5, ldir_position = 0.05,
+           size_agreement_n = 0, size_agreement = 1e-3)
   bad <- m[abs(m$value.ref - m$value.got) > tol[m$kind], ]
   expect(nrow(bad) == 0,
          paste0(nrow(bad), " value(s) differ from the reference:\n",

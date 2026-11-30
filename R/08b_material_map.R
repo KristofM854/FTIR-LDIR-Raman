@@ -50,13 +50,23 @@
   "TETRAHYDRO|TERTAHYDRO|HEXACHLOR|ENDOMETHYLENE|DIMETHACRYLATE|CARBONATE|SULFIDE))"
 )
 
+# Names of polycarbonates, including the polyester carbonates (PEC). Shared by
+# the PC family and the exclusion in the generic polyester rule of PET.
+.pc_terms <- paste0(
+  "POLY\\s*-?\\s*CARBONATE|POLY\\s*-?\\s*ESTER\\s*-?\\s*CARBONATE|",
+  "BISPHENOL\\s*-?\\s*A\\s*CARBONATE"
+)
+
 default_polymer_families <- list(
   # --- Synthetic polymers -----------------------------------------------------
   PET = c(
     "^PET$", "^PETG$", "^PBT$",
     "\\b(POLY)?ETHYLENE\\s*TEREPH(?!.*AMIDE)",  # also catches the "terephtalate" typo
     "^POLY.*TEREPHT?HALATE",               # PBT and other terephthalate polyesters
-    "(?<!EPOXY)POLYESTER"
+    # Generic polyester, unless the name also has a PC term ("Poly(ester
+    # carbonate)", "Polycarbonate polyester"): those go to PC below. A mineral
+    # carbonate ("calcium carbonate filled") does not count as a PC term.
+    paste0("^(?!.*(", .pc_terms, ")).*(?<!EPOXY)POLYESTER")
   ),
   PP = c(
     "^PP$", "^BOPP$", "^CPP$", "^POLYPRO$",
@@ -103,8 +113,7 @@ default_polymer_families <- list(
   ),
   PC = c(
     "^PC$",
-    "POLYCARBONATE",
-    "BISPHENOL\\s*-?\\s*A\\s*CARBONATE"
+    .pc_terms                              # incl. polyester carbonates (PEC)
   ),
   PMMA = c(
     "^PMMA$", "^ACRYLIC$", "PLEXIGLAS", "PERSPEX",
