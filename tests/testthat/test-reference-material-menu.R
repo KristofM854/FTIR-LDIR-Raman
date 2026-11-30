@@ -48,7 +48,9 @@ test_that("the list covers the synthetic and semi-synthetic families", {
   # missing here would be unreachable from the menu.
   env <- .load_ref_picker()
   codes <- vapply(env$.REFERENCE_MATERIALS, `[`, character(1), 1L)
-  expect_setequal(codes, c(env$synthetic_families, env$semi_synthetic_families))
+  # ("Mixed" -- blends and lumped classes -- is not a reference material)
+  expect_setequal(codes, setdiff(c(env$synthetic_families, env$semi_synthetic_families),
+                                 env$mixed_family))
   expect_false(anyDuplicated(codes) > 0)
   # Each entry is a code plus a human-readable label.
   expect_true(all(vapply(env$.REFERENCE_MATERIALS, length, integer(1)) == 2L))

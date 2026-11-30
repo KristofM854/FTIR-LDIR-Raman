@@ -54,8 +54,10 @@ test_that("PC terms win over the generic polyester rule; PET, PETG, PBT unchange
   expect_identical(
     fam(c("Polyester carbonate", "Poly(ester carbonate)", "POLY(ESTER CARBONATE)",
           "Polyestercarbonate", "Polyester-carbonate", "Polycarbonate polyester",
-          "Polyester / polycarbonate blend", "Poly carbonate")),
-    rep("PC", 8))
+          "Poly carbonate")),
+    rep("PC", 7))
+  # ... a blend of the two is neither (see the Mixed test)
+  expect_identical(fam("Polyester / polycarbonate blend"), "Mixed")
   # A mineral carbonate is not a PC term: a filled polyester stays PET
   expect_identical(fam("Polyester, calcium carbonate filled"), "PET")
   expect_identical(fam(c("Unsaturated polyester", "Polyester resin")), c("PET", "PET"))
@@ -105,6 +107,46 @@ test_that("audit: rule order does not move a polymer into another family", {
   expect_identical(fam(c("PET-G", "Glycol-modified PET", "PETG")), rep("PET", 3))
   expect_identical(canonical_polymer_vec(c("PET-G", "Glycol-modified PET")), c("PETG", "PETG"))
   expect_identical(fam(c("Epoxide resin", "Epoxy resin")), c("Epoxy", "Epoxy"))
+})
+
+test_that("chlorinated PE is PE family in every spelling, one exact polymer CPE", {
+  x <- c("Chlorinated polyethylene", "Polyethylene (chlorinated)", "Polyethylene, chlorinated", "CPE")
+  expect_identical(fam(x), rep("PE", 4))
+  expect_identical(canonical_polymer_vec(x), rep("CPE", 4))
+  expect_identical(score_tiered_agreement_vec("Polyethylene (chlorinated)", "Chlorinated polyethylene"),
+                   "Exact")
+  expect_identical(score_tiered_agreement_vec("Polyethylene (chlorinated)", "PE"), "Family")
+  expect_identical(fam("Chlorinated paraffin"), "Additive")
+})
+
+test_that("PBAT is its own polymer in Other polymer, not PET", {
+  x <- c("PBAT", "Polybutylene adipate terephthalate", "Poly(butylene adipate-co-terephthalate)")
+  expect_identical(fam(x), rep("Other polymer", 3))
+  expect_identical(canonical_polymer_vec(x), rep("PBAT", 3))
+  expect_identical(score_tiered_agreement_vec(c("PBAT", "PBAT"), c(x[2], "PET")),
+                   c("Exact", "Disagree"))
+  expect_identical(fam(c("Polybutylene terephthalate", "PBT")), c("PET", "PET"))
+})
+
+test_that("blends and lumped classes are Mixed and scored Unresolved", {
+  x <- c("Polyethylene/polypropylene blend", "PE/PP", "PP + PE",
+         "Acrylates/Polyurethane/Varnish", "Cotton/polyester")
+  expect_identical(fam(x), rep("Mixed", 5))
+  expect_identical(classify_category_vec("Mixed"), "Synthetic")
+  # the name is kept as the exact polymer
+  expect_identical(canonical_polymer_vec("Polyethylene/polypropylene blend"),
+                   "POLYETHYLENE POLYPROPYLENE BLEND")
+  expect_identical(score_tiered_agreement_vec(
+    c("PE/PP", "Acrylates/Polyurethane/Varnish", "Acrylates/Polyurethane/Varnish", "PE/PP"),
+    c("PP", "PMMA", "Talc", "PE/PP")),
+    c("Unresolved", "Unresolved", "Unresolved", "Exact"))
+  expect_false(family_agrees("Mixed", "Mixed"))
+  # copolymers are one polymer; a plastic with a filler or pigment is the plastic
+  expect_identical(
+    fam(c("Polypropylene/polyethylene copolymer", "Vinyl chloride/vinyl acetate copolymer",
+          "STYRENE/ACRYLONITRILE COPOLYMER", "Acrylonitrile/Butadiene/Styrene", "Nylon 6/6",
+          "COLOR MASTERBATCH POLYETHYLENE + 30% RED PIGMENT #1", "Polyethylene/polyethylene glycol")),
+    c("PP", "PVC", "ABS", "ABS", "PA", "PE", "Additive"))
 })
 
 test_that("audit: the vetoes see every '|' part of a name and of a library entry", {

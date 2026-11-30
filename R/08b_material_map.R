@@ -45,7 +45,7 @@
 # other polyether surfactants, polyethyleneimine, and the "POLY(ETHYLENE
 # ADIPATE)"-type polyesters. Used as a negative lookahead after PE / PP.
 .poly_not_polyolefin <- paste0(
-  "(?!.*(GLYCOL|OXIDE\\b|IMINE|ETHER|ETHOXYL|TEREPH|NAPHTH|CHLORINAT|CHLOROSUL|",
+  "(?!.*(GLYCOL|OXIDE\\b|IMINE|ETHER|ETHOXYL|TEREPH|NAPHTH|CHLOROSUL|",
   "ADIPATE|AZELATE|FUMARATE|MALEATE|PHTHALATE|SUCCINATE|SEBACATE|GLUTARATE|",
   "TETRAHYDRO|TERTAHYDRO|HEXACHLOR|ENDOMETHYLENE|DIMETHACRYLATE|CARBONATE|SULFIDE))"
 )
@@ -78,7 +78,9 @@ default_polymer_families <- list(
   PET = c(
     "^PET$", "^PET\\s*-?\\s*G$", "^PBT$", "GLYCOL\\W*MODIFIED\\W*PET\\b",
     "\\b(POLY)?ETHYLENE\\s*TEREPH(?!.*AMIDE)",  # also catches the "terephtalate" typo
-    "^POLY.*TEREPHT?HALATE",               # PBT and other terephthalate polyesters
+    # PBT and other terephthalate polyesters, but not the adipate
+    # co-terephthalates (PBAT: its own polymer, family Other polymer)
+    "^POLY(?!.*ADIPATE).*TEREPHT?HALATE",
     # Generic polyester, unless the name also has a PC term ("Poly(ester
     # carbonate)", "Polycarbonate polyester"): those go to PC below. A mineral
     # carbonate ("calcium carbonate filled") does not count as a PC term.
@@ -101,6 +103,7 @@ default_polymer_families <- list(
   ),
   PE = c(
     "^PE$", "^(HD|LD|LLD|MD|VLD|UHMW)PE$", "^PE[- ]?(HD|LD|LLD|MD|UHMW)$",
+    "^CPE$",                               # chlorinated PE (every spelling is PE family)
     paste0("^(?!.*CHLOROSULF).*POLYETHYLENE(?!\\s*-\\s*CO\\b|\\s*:)", .poly_not_polyolefin),
     "(HIGH|LOW|MEDIUM)[ .-]?DENSITY[ -]?POLYETHYLENE"
   ),
@@ -273,7 +276,8 @@ default_polymer_families <- list(
 
 synthetic_families    <- c("PET", "PP", "PE", "PS", "PVC", "PA", "PC",
                            "PMMA", "PU", "PTFE", "ABS", "Rubber",
-                           "EVA", "POM", "Epoxy", "Acrylate", "Other polymer")
+                           "EVA", "POM", "Epoxy", "Acrylate", "Other polymer",
+                           "Mixed")
 # Regenerated cellulose (rayon, viscose, cellulose acetate) only; native
 # cellulose is natural. Acrylic polymers, polyacrylonitrile included, are
 # synthetic.
@@ -294,6 +298,34 @@ material_category_levels <- c("Synthetic", "Semi-synthetic", "Natural/Organic",
 # unidentified name, which stays "Unknown").
 .inorganic_library_ids <- c("L60019")
 
+
+# ---- Blends and lumped classes ("Mixed") ----
+# A name joining materials of two or more families ("Polyethylene/polypropylene
+# blend", "PE/PP", LDIR's class "Acrylates/Polyurethane/Varnish") does not
+# identify one family: picking the first family the rules reach would assert
+# a polymer the instrument did not. Such a name gets the family "Mixed"
+# (category Synthetic, as one component at least is a plastic); a pair with it
+# is Unresolved, and Exact only against the same name. Copolymers are one
+# polymer ("Vinyl chloride/vinyl acetate copolymer"), and a plastic with a
+# filler, pigment or additive is the plastic ("Polyethylene + 30% pigment").
+mixed_family <- "Mixed"
+.blend_separator <- "\\s*(/|\\+|&|\\bAND\\b)\\s*"
+.copolymer_word  <- "COPOLYMER|TERPOLYMER|\\bCO\\b"
+.blend_component_families <- function() c(setdiff(synthetic_families, mixed_family),
+                                         semi_synthetic_families, natural_families)
+
+#' Is a flattened name a blend of two or more material families (one a plastic)?
+.is_blend <- function(flat, fam_regex) {
+  if (!grepl(.blend_separator, flat, perl = TRUE) ||
+      grepl(.copolymer_word, flat, perl = TRUE)) return(FALSE)
+  seg <- trimws(strsplit(flat, .blend_separator, perl = TRUE)[[1]])
+  seg <- sub("\\s*\\bBLENDS?\\b\\s*", " ", seg[nzchar(seg)], perl = TRUE)
+  if (length(seg) < 2) return(FALSE)
+  fams <- unique(vapply(trimws(seg), .first_family, character(1), fam_regex = fam_regex,
+                        USE.NAMES = FALSE))
+  fams <- fams[fams %in% .blend_component_families()]
+  length(fams) >= 2 && any(fams %in% c(synthetic_families, semi_synthetic_families))
+}
 
 # ---- Name normalisation ----
 
@@ -622,12 +654,14 @@ classify_family <- function(name, families = default_polymer_families,
 
 .classify_one <- function(name, families, fam_regex, index) {
   key <- normalize_material_key(name)
-  all_fams <- c(names(families), "Inorganic", "Other compound")
+  all_fams <- c(names(families), "Inorganic", "Other compound", mixed_family)
   same <- all_fams[toupper(all_fams) == key]
   if (length(same) > 0) return(same[[1]])
 
   parts <- trimws(strsplit(name, "|", fixed = TRUE)[[1]])
-  fam <- .first_family(.flatten_for_rules(parts[nzchar(parts)]), fam_regex)
+  flat <- .flatten_for_rules(parts[nzchar(parts)])
+  if (any(vapply(flat, .is_blend, logical(1), fam_regex = fam_regex))) return(mixed_family)
+  fam <- .first_family(flat, fam_regex)
   if (!is.na(fam)) return(fam)
 
   hit <- lookup_library_entry(name, index)
@@ -724,7 +758,7 @@ default_polymer_synonyms <- list(
   HDPE  = c("^HDPE$", "^HIGH DENSITY POLYETHYLENE$"),
   LDPE  = c("^LDPE$", "^LOW DENSITY POLYETHYLENE$"),
   LLDPE = c("^LLDPE$", "^LINEAR LOW DENSITY POLYETHYLENE$"),
-  CPE   = c("^CPE$", "^CHLORINATED POLYETHYLENE$"),
+  CPE   = c("^CPE$", "^CHLORINATED POLYETHYLENE$", "^POLYETHYLENE CHLORINATED$"),
   PP    = c("^PP$", "^POLYPRO$", "^POLYPROPYLENE$"),
   PS    = c("^PS$", "^POLYSTYRENE$"),
   PVC   = c("^PVC$", "^POLYVINYL CHLORIDE$"),
@@ -742,7 +776,8 @@ default_polymer_synonyms <- list(
   POM   = c("^POM$", "^POLYOXYMETHYLENE$", "^POLYACETAL$"),
   PAN   = c("^PAN$", "^POLYACRYLONITRILE$"),
   PVA   = c("^PVA$", "^PVOH$", "^POLYVINYL ALCOHOL$"),
-  PLA   = c("^PLA$", "^POLYLACTIC ACID$", "^POLYLACTIDE$")
+  PLA   = c("^PLA$", "^POLYLACTIC ACID$", "^POLYLACTIDE$"),
+  PBAT  = c("^PBAT$", "^POLYBUTYLENE ADIPATE (CO )?TEREPHTHALATE$")
 )
 
 # Labels meaning "no identification": such a particle has no material to
@@ -817,7 +852,7 @@ annotate_materials <- function(df) {
 # identifications the same: "Unknown" (no rule recognises the name), the
 # "Other polymer" catch-all (two different unlisted polymers both land there)
 # and "Other compound" (a reference chemical: a drug, solvent, oil, reagent).
-unresolved_families <- c("Unknown", "Other polymer", other_compound_families)
+unresolved_families <- c("Unknown", "Other polymer", other_compound_families, mixed_family)
 
 #' Do two family labels agree? (Same family, and a family that resolves.)
 family_agrees <- function(fam_a, fam_b) {
@@ -835,7 +870,8 @@ family_agrees <- function(fam_a, fam_b) {
 #'                    a confirmation of the polymer
 #'   Unresolved     — the comparison cannot be made from the names: either
 #'                    name is not recognised by any family rule, either is a
-#'                    reference chemical ("Other compound"), or both fall
+#'                    reference chemical ("Other compound"), either is a
+#'                    blend or lumped class ("Mixed"), or both fall
 #'                    into the "Other polymer" catch-all as different
 #'                    polymers. Needs human inspection; not an agreement and
 #'                    not a disagreement. "Other compound": the Raman
@@ -869,6 +905,7 @@ score_tiered_agreement_vec <- function(names_a, names_b,
   result[is_filler_pigment_pair(fam_a, fam_b)] <- "Filler/pigment"
   unresolved <- fam_a == "Unknown" | fam_b == "Unknown" |
                 fam_a %in% other_compound_families | fam_b %in% other_compound_families |
+                fam_a == mixed_family | fam_b == mixed_family |
                 (fam_a == "Other polymer" & fam_b == "Other polymer")
   result[unresolved] <- "Unresolved"
   result[family_agrees(fam_a, fam_b)] <- "Family"

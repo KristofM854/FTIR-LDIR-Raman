@@ -116,9 +116,10 @@ test_that("a bracketed qualifier keeps a material apart from the plain polymer",
   b <- c("Polyamide (PA)", "PA", "PE", "PC", "Polyamide", "PET")
   expect_equal(canonical_polymer_vec(a),
                c("POLYAMIDE NATURALLY OCCURRING", "POLYAMIDE NATURALLY OCCURRING",
-                 "POLYETHYLENE CHLORINATED", "PC", "PA", "PET"))
+                 "CPE", "PC", "PA", "PET"))
+  # Chlorinated PE is its own polymer (CPE) in the PE family: Family, not Exact
   expect_equal(score_tiered_agreement_vec(a, b),
-               c("Disagree", "Disagree", "Disagree", "Exact", "Exact", "Exact"))
+               c("Disagree", "Disagree", "Family", "Exact", "Exact", "Exact"))
   # The same polymer name in two families is never Exact
   expect_false(any(score_tiered_agreement_vec("Paraffin (PE)", "PE") == "Exact"))
 })

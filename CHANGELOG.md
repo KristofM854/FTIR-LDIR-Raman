@@ -49,6 +49,16 @@ change results on existing data are marked **(results)**.
   - "PET-G" and "Glycol-modified PET" are PET / PETG; "Epoxide resin" Epoxy.
   - The polyester and PC exclusions see every "|" part of a name and every
     synonym of a library entry ("TRADE X | POLYESTER | POLYURETHANE" was PET).
+- **(results)** Chlorinated PE is PE family in every spelling: LDIR's
+  "Polyethylene (chlorinated)" was Other polymer (against PE: Disagree, now
+  Family); "CPE" was Unknown. All spellings are the exact polymer CPE.
+- **(results)** PBAT is its own exact polymer (family Other polymer):
+  "Polybutylene adipate terephthalate" was PET.
+- **(results)** New family "Mixed" (category Synthetic): blends of two material
+  families ("Polyethylene/polypropylene blend", "PE/PP", was PP) and LDIR's
+  lumped class "Acrylates/Polyurethane/Varnish" (was PU). A pair with a Mixed
+  side is Unresolved, Exact only against the same name; the name is kept as
+  the exact polymer. Copolymers and filled or pigmented plastics are unchanged.
 
 ### Changed
 - Roadmap "PET vs PC": the PerkinElmer PET calls on the polycarbonate

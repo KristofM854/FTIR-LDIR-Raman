@@ -598,7 +598,7 @@ do not matter (`POLY(ETHYLENE TEREPHTHALATE)` = `Polyethylene terephthalate` →
 
 | Category | Families |
 |---|---|
-| Synthetic | PE, PP, PET (incl. PBT/polyester), PS, PVC, PA, PC, PMMA, PU, PTFE, ABS (incl. SAN/ASA), EVA, POM, Epoxy, Rubber, Acrylate (acrylic polymers incl. polyacrylonitrile), Other polymer |
+| Synthetic | PE, PP, PET (incl. PBT/polyester), PS, PVC, PA, PC, PMMA, PU, PTFE, ABS (incl. SAN/ASA), EVA, POM, Epoxy, Rubber, Acrylate (acrylic polymers incl. polyacrylonitrile), Other polymer (incl. PBAT), Mixed (blends of two families such as "PE/PP", and lumped classes such as LDIR's "Acrylates/Polyurethane/Varnish") |
 | Semi-synthetic | Regenerated cellulose (rayon, viscose, lyocell, cellulose acetate and other cellulose derivatives) |
 | Natural/Organic | Cellulose (native: "Cellulose", LDIR "Cellulosic", cotton), Protein (incl. LDIR "Polyamide (naturally occurring)"), Chitin, Natural |
 | Additive/Pigment | Additive (PEG/surfactants, plasticisers, antioxidants, slip agents, flame retardants), Pigment (TiO₂, iron oxides, organic pigments, dyes) |
@@ -610,7 +610,9 @@ Notable rules: polyethylene glycol, polyethyleneimine and PEG/PPG surfactants ar
 are not Acrylate; a name with a polycarbonate, epoxy or urethane term is PC,
 Epoxy or PU, never PET through "polyester" (also when the term is in another
 "|" part of the name); urethanes are PU whatever their polyol; German library
-names ("Polyamid", "Polystyrol", "PolyEthylen") are read as their English names.
+names ("Polyamid", "Polystyrol", "PolyEthylen") are read as their English names;
+chlorinated PE in every spelling is PE family (exact polymer CPE); PBAT is its own
+polymer, not PET.
 
 Every particle table carries both levels: `material_polymer` (the exact
 polymer, with spelling variants of the same polymer unified, e.g. PET; grades
@@ -625,7 +627,8 @@ Raman sees the TiO₂ or CaCO₃ compounded into a particle whose polymer FTIR
 identifies), *Unresolved* (a name no family rule recognises, a reference
 chemical on either side — "Other compound": the Raman libraries hold almost
 no natural-fibre references, so natural particles take a chemical's spectrum —
-or two different polymers in the "Other polymer" catch-all; flagged for
+a blend or lumped class ("Mixed") on either side, unless both sides give the
+same one, or two different polymers in the "Other polymer" catch-all; flagged for
 inspection) or
 *Disagree*. **Primary agreement = family hit (Exact + Family); secondary =
 exact polymer.** Rates are over resolved pairs; filler/pigment pairs are not a
