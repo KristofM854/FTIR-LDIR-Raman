@@ -17,19 +17,20 @@
 "alignment","ftir_bruker:determined",1
 "alignment","ftir_perkin:determined",1
 "alignment","ldir:determined",1
-"alignment_log10p","ftir_bruker:pose_p",-18.7958800173441
+"alignment_log10p","ftir_bruker:pose_p",-17.0177287669604
 "alignment_log10p","ftir_perkin:pose_p",-19.0555173278498
 "alignment_log10p","ldir:pose_p",-15.6382721639824
 "chance","ftir_bruker_ftir_perkin:alignment_determined",1
 "chance","ftir_bruker_ftir_perkin:chance_pairs_expected",0.4
 "chance","ftir_bruker_ftir_perkin:gate_um",50
+"chance","ftir_bruker_ftir_perkin:position_sigma_um",14.4
 "chance","ftir_bruker_ldir:alignment_determined",1
 "chance","ftir_bruker_ldir:chance_pairs_expected",0.3
 "chance","ftir_bruker_ldir:gate_um",50
 "chance","ftir_bruker_raman:alignment_determined",1
 "chance","ftir_bruker_raman:chance_pairs_expected",0.5
 "chance","ftir_bruker_raman:gate_um",50
-"chance","ftir_bruker_raman:position_sigma_um",12.3
+"chance","ftir_bruker_raman:position_sigma_um",11.8
 "chance","ftir_perkin_raman:alignment_determined",1
 "chance","ftir_perkin_raman:chance_pairs_expected",0.6
 "chance","ftir_perkin_raman:gate_um",50
@@ -138,14 +139,14 @@
 "detection","ftir_perkin|ftir_bruker|all|20-50:n_base",3
 "detection","ftir_perkin|ftir_bruker|all|20-50:n_detected",0
 "detection","ftir_perkin|ftir_bruker|all|20-50:n_found",0
-"detection","ftir_perkin|ftir_bruker|all|50-100:n_base",5
-"detection","ftir_perkin|ftir_bruker|all|50-100:n_detected",3
+"detection","ftir_perkin|ftir_bruker|all|50-100:n_base",6
+"detection","ftir_perkin|ftir_bruker|all|50-100:n_detected",4
 "detection","ftir_perkin|ftir_bruker|all|50-100:n_found",2
-"detection","ftir_perkin|ftir_bruker|all|>200:n_base",12
+"detection","ftir_perkin|ftir_bruker|all|>200:n_base",13
 "detection","ftir_perkin|ftir_bruker|all|>200:n_detected",9
 "detection","ftir_perkin|ftir_bruker|all|>200:n_found",9
-"detection","ftir_perkin|ftir_bruker|all|all sizes:n_base",31
-"detection","ftir_perkin|ftir_bruker|all|all sizes:n_detected",23
+"detection","ftir_perkin|ftir_bruker|all|all sizes:n_base",33
+"detection","ftir_perkin|ftir_bruker|all|all sizes:n_detected",24
 "detection","ftir_perkin|ftir_bruker|all|all sizes:n_found",17
 "detection","ftir_perkin|ftir_bruker|plastics|100-200:n_base",11
 "detection","ftir_perkin|ftir_bruker|plastics|100-200:n_detected",11
@@ -153,14 +154,14 @@
 "detection","ftir_perkin|ftir_bruker|plastics|20-50:n_base",3
 "detection","ftir_perkin|ftir_bruker|plastics|20-50:n_detected",0
 "detection","ftir_perkin|ftir_bruker|plastics|20-50:n_found",0
-"detection","ftir_perkin|ftir_bruker|plastics|50-100:n_base",5
-"detection","ftir_perkin|ftir_bruker|plastics|50-100:n_detected",3
+"detection","ftir_perkin|ftir_bruker|plastics|50-100:n_base",6
+"detection","ftir_perkin|ftir_bruker|plastics|50-100:n_detected",4
 "detection","ftir_perkin|ftir_bruker|plastics|50-100:n_found",2
-"detection","ftir_perkin|ftir_bruker|plastics|>200:n_base",12
+"detection","ftir_perkin|ftir_bruker|plastics|>200:n_base",13
 "detection","ftir_perkin|ftir_bruker|plastics|>200:n_detected",9
 "detection","ftir_perkin|ftir_bruker|plastics|>200:n_found",9
-"detection","ftir_perkin|ftir_bruker|plastics|all sizes:n_base",31
-"detection","ftir_perkin|ftir_bruker|plastics|all sizes:n_detected",23
+"detection","ftir_perkin|ftir_bruker|plastics|all sizes:n_base",33
+"detection","ftir_perkin|ftir_bruker|plastics|all sizes:n_detected",24
 "detection","ftir_perkin|ftir_bruker|plastics|all sizes:n_found",17
 "detection","ftir_perkin|ldir|all|100-200:n_base",11
 "detection","ftir_perkin|ldir|all|100-200:n_detected",11
@@ -222,35 +223,35 @@
 "detection","ftir_perkin|raman|plastics|all sizes:n_base",33
 "detection","ftir_perkin|raman|plastics|all sizes:n_detected",33
 "detection","ftir_perkin|raman|plastics|all sizes:n_found",33
-"detection","ldir|ftir_bruker|all|100-200:n_base",11
+"detection","ldir|ftir_bruker|all|100-200:n_base",13
 "detection","ldir|ftir_bruker|all|100-200:n_detected",10
 "detection","ldir|ftir_bruker|all|100-200:n_found",5
 "detection","ldir|ftir_bruker|all|20-50:n_base",3
 "detection","ldir|ftir_bruker|all|20-50:n_detected",0
 "detection","ldir|ftir_bruker|all|20-50:n_found",0
-"detection","ldir|ftir_bruker|all|50-100:n_base",5
-"detection","ldir|ftir_bruker|all|50-100:n_detected",3
+"detection","ldir|ftir_bruker|all|50-100:n_base",6
+"detection","ldir|ftir_bruker|all|50-100:n_detected",4
 "detection","ldir|ftir_bruker|all|50-100:n_found",3
 "detection","ldir|ftir_bruker|all|>200:n_base",10
 "detection","ldir|ftir_bruker|all|>200:n_detected",9
 "detection","ldir|ftir_bruker|all|>200:n_found",9
-"detection","ldir|ftir_bruker|all|all sizes:n_base",29
-"detection","ldir|ftir_bruker|all|all sizes:n_detected",22
+"detection","ldir|ftir_bruker|all|all sizes:n_base",32
+"detection","ldir|ftir_bruker|all|all sizes:n_detected",23
 "detection","ldir|ftir_bruker|all|all sizes:n_found",17
-"detection","ldir|ftir_bruker|plastics|100-200:n_base",11
+"detection","ldir|ftir_bruker|plastics|100-200:n_base",13
 "detection","ldir|ftir_bruker|plastics|100-200:n_detected",10
 "detection","ldir|ftir_bruker|plastics|100-200:n_found",5
 "detection","ldir|ftir_bruker|plastics|20-50:n_base",3
 "detection","ldir|ftir_bruker|plastics|20-50:n_detected",0
 "detection","ldir|ftir_bruker|plastics|20-50:n_found",0
-"detection","ldir|ftir_bruker|plastics|50-100:n_base",5
-"detection","ldir|ftir_bruker|plastics|50-100:n_detected",3
+"detection","ldir|ftir_bruker|plastics|50-100:n_base",6
+"detection","ldir|ftir_bruker|plastics|50-100:n_detected",4
 "detection","ldir|ftir_bruker|plastics|50-100:n_found",3
 "detection","ldir|ftir_bruker|plastics|>200:n_base",10
 "detection","ldir|ftir_bruker|plastics|>200:n_detected",9
 "detection","ldir|ftir_bruker|plastics|>200:n_found",9
-"detection","ldir|ftir_bruker|plastics|all sizes:n_base",29
-"detection","ldir|ftir_bruker|plastics|all sizes:n_detected",22
+"detection","ldir|ftir_bruker|plastics|all sizes:n_base",32
+"detection","ldir|ftir_bruker|plastics|all sizes:n_detected",23
 "detection","ldir|ftir_bruker|plastics|all sizes:n_found",17
 "detection","ldir|ftir_perkin|all|100-200:n_base",13
 "detection","ldir|ftir_perkin|all|100-200:n_detected",12
@@ -312,35 +313,35 @@
 "detection","ldir|raman|plastics|all sizes:n_base",32
 "detection","ldir|raman|plastics|all sizes:n_detected",31
 "detection","ldir|raman|plastics|all sizes:n_found",31
-"detection","raman|ftir_bruker|all|100-200:n_base",11
+"detection","raman|ftir_bruker|all|100-200:n_base",12
 "detection","raman|ftir_bruker|all|100-200:n_detected",10
 "detection","raman|ftir_bruker|all|100-200:n_found",6
 "detection","raman|ftir_bruker|all|20-50:n_base",7
 "detection","raman|ftir_bruker|all|20-50:n_detected",2
 "detection","raman|ftir_bruker|all|20-50:n_found",1
-"detection","raman|ftir_bruker|all|50-100:n_base",6
-"detection","raman|ftir_bruker|all|50-100:n_detected",4
+"detection","raman|ftir_bruker|all|50-100:n_base",8
+"detection","raman|ftir_bruker|all|50-100:n_detected",5
 "detection","raman|ftir_bruker|all|50-100:n_found",3
 "detection","raman|ftir_bruker|all|>200:n_base",11
 "detection","raman|ftir_bruker|all|>200:n_detected",11
 "detection","raman|ftir_bruker|all|>200:n_found",10
-"detection","raman|ftir_bruker|all|all sizes:n_base",35
-"detection","raman|ftir_bruker|all|all sizes:n_detected",27
+"detection","raman|ftir_bruker|all|all sizes:n_base",38
+"detection","raman|ftir_bruker|all|all sizes:n_detected",28
 "detection","raman|ftir_bruker|all|all sizes:n_found",20
-"detection","raman|ftir_bruker|plastics|100-200:n_base",11
+"detection","raman|ftir_bruker|plastics|100-200:n_base",12
 "detection","raman|ftir_bruker|plastics|100-200:n_detected",10
 "detection","raman|ftir_bruker|plastics|100-200:n_found",6
 "detection","raman|ftir_bruker|plastics|20-50:n_base",7
 "detection","raman|ftir_bruker|plastics|20-50:n_detected",2
 "detection","raman|ftir_bruker|plastics|20-50:n_found",1
-"detection","raman|ftir_bruker|plastics|50-100:n_base",6
-"detection","raman|ftir_bruker|plastics|50-100:n_detected",4
+"detection","raman|ftir_bruker|plastics|50-100:n_base",8
+"detection","raman|ftir_bruker|plastics|50-100:n_detected",5
 "detection","raman|ftir_bruker|plastics|50-100:n_found",3
 "detection","raman|ftir_bruker|plastics|>200:n_base",11
 "detection","raman|ftir_bruker|plastics|>200:n_detected",11
 "detection","raman|ftir_bruker|plastics|>200:n_found",10
-"detection","raman|ftir_bruker|plastics|all sizes:n_base",35
-"detection","raman|ftir_bruker|plastics|all sizes:n_detected",27
+"detection","raman|ftir_bruker|plastics|all sizes:n_base",38
+"detection","raman|ftir_bruker|plastics|all sizes:n_detected",28
 "detection","raman|ftir_bruker|plastics|all sizes:n_found",20
 "detection","raman|ftir_perkin|all|100-200:n_base",12
 "detection","raman|ftir_perkin|all|100-200:n_detected",12
@@ -402,18 +403,36 @@
 "detection","raman|ldir|plastics|all sizes:n_base",37
 "detection","raman|ldir|plastics|all sizes:n_detected",33
 "detection","raman|ldir|plastics|all sizes:n_found",31
-"detection_pct","ftir_bruker|raman|all|100-200:rate_true_pct",92.3
-"detection_pct","ftir_bruker|raman|all|20-50:rate_true_pct",20
+"detection_pct","ftir_bruker|ftir_perkin|all|100-200:rate_true_pct",73.1
+"detection_pct","ftir_bruker|ftir_perkin|all|20-50:rate_true_pct",24.8
+"detection_pct","ftir_bruker|ftir_perkin|all|50-100:rate_true_pct",99.8
+"detection_pct","ftir_bruker|ftir_perkin|all|>200:rate_true_pct",98.9
+"detection_pct","ftir_bruker|ftir_perkin|all|all sizes:rate_true_pct",70.5
+"detection_pct","ftir_bruker|ftir_perkin|plastics|100-200:rate_true_pct",73.1
+"detection_pct","ftir_bruker|ftir_perkin|plastics|20-50:rate_true_pct",24.8
+"detection_pct","ftir_bruker|ftir_perkin|plastics|50-100:rate_true_pct",99.8
+"detection_pct","ftir_bruker|ftir_perkin|plastics|>200:rate_true_pct",98.9
+"detection_pct","ftir_bruker|ftir_perkin|plastics|all sizes:rate_true_pct",70.5
+"detection_pct","ftir_bruker|raman|all|100-200:rate_true_pct",92.2
+"detection_pct","ftir_bruker|raman|all|20-50:rate_true_pct",17.9
 "detection_pct","ftir_bruker|raman|all|50-100:rate_true_pct",99.9
 "detection_pct","ftir_bruker|raman|all|>200:rate_true_pct",49.3
-"detection_pct","ftir_bruker|raman|all|all sizes:rate_true_pct",78.5
-"detection_pct","ftir_bruker|raman|plastics|100-200:rate_true_pct",92.3
-"detection_pct","ftir_bruker|raman|plastics|20-50:rate_true_pct",20
+"detection_pct","ftir_bruker|raman|all|all sizes:rate_true_pct",78.1
+"detection_pct","ftir_bruker|raman|plastics|100-200:rate_true_pct",92.2
+"detection_pct","ftir_bruker|raman|plastics|20-50:rate_true_pct",17.9
 "detection_pct","ftir_bruker|raman|plastics|50-100:rate_true_pct",99.9
 "detection_pct","ftir_bruker|raman|plastics|>200:rate_true_pct",49.3
-"detection_pct","ftir_bruker|raman|plastics|all sizes:rate_true_pct",78.5
+"detection_pct","ftir_bruker|raman|plastics|all sizes:rate_true_pct",78.1
+"detection_pct","ftir_perkin|ftir_bruker|all|100-200:rate_true_pct",54.4
 "detection_pct","ftir_perkin|ftir_bruker|all|20-50:rate_true_pct",0
+"detection_pct","ftir_perkin|ftir_bruker|all|50-100:rate_true_pct",33.3
+"detection_pct","ftir_perkin|ftir_bruker|all|>200:rate_true_pct",68.8
+"detection_pct","ftir_perkin|ftir_bruker|all|all sizes:rate_true_pct",51.3
+"detection_pct","ftir_perkin|ftir_bruker|plastics|100-200:rate_true_pct",54.4
 "detection_pct","ftir_perkin|ftir_bruker|plastics|20-50:rate_true_pct",0
+"detection_pct","ftir_perkin|ftir_bruker|plastics|50-100:rate_true_pct",33.3
+"detection_pct","ftir_perkin|ftir_bruker|plastics|>200:rate_true_pct",68.8
+"detection_pct","ftir_perkin|ftir_bruker|plastics|all sizes:rate_true_pct",51.3
 "detection_pct","ftir_perkin|ldir|all|100-200:rate_true_pct",81.8
 "detection_pct","ftir_perkin|ldir|all|20-50:rate_true_pct",100
 "detection_pct","ftir_perkin|ldir|all|50-100:rate_true_pct",99.6
@@ -456,16 +475,16 @@
 "detection_pct","ldir|raman|plastics|50-100:rate_true_pct",100
 "detection_pct","ldir|raman|plastics|>200:rate_true_pct",99.2
 "detection_pct","ldir|raman|plastics|all sizes:rate_true_pct",96.6
-"detection_pct","raman|ftir_bruker|all|100-200:rate_true_pct",52.7
+"detection_pct","raman|ftir_bruker|all|100-200:rate_true_pct",47.6
 "detection_pct","raman|ftir_bruker|all|20-50:rate_true_pct",14.3
-"detection_pct","raman|ftir_bruker|all|50-100:rate_true_pct",49.9
-"detection_pct","raman|ftir_bruker|all|>200:rate_true_pct",89.4
-"detection_pct","raman|ftir_bruker|all|all sizes:rate_true_pct",56.1
-"detection_pct","raman|ftir_bruker|plastics|100-200:rate_true_pct",52.7
+"detection_pct","raman|ftir_bruker|all|50-100:rate_true_pct",37.5
+"detection_pct","raman|ftir_bruker|all|>200:rate_true_pct",89.2
+"detection_pct","raman|ftir_bruker|all|all sizes:rate_true_pct",51.4
+"detection_pct","raman|ftir_bruker|plastics|100-200:rate_true_pct",47.6
 "detection_pct","raman|ftir_bruker|plastics|20-50:rate_true_pct",14.3
-"detection_pct","raman|ftir_bruker|plastics|50-100:rate_true_pct",49.9
-"detection_pct","raman|ftir_bruker|plastics|>200:rate_true_pct",89.4
-"detection_pct","raman|ftir_bruker|plastics|all sizes:rate_true_pct",56.1
+"detection_pct","raman|ftir_bruker|plastics|50-100:rate_true_pct",37.5
+"detection_pct","raman|ftir_bruker|plastics|>200:rate_true_pct",89.2
+"detection_pct","raman|ftir_bruker|plastics|all sizes:rate_true_pct",51.4
 "detection_pct","raman|ftir_perkin|all|100-200:rate_true_pct",100
 "detection_pct","raman|ftir_perkin|all|20-50:rate_true_pct",66.7
 "detection_pct","raman|ftir_perkin|all|50-100:rate_true_pct",100
@@ -591,26 +610,43 @@
 "n_rows","05_matches/unmatched_ftir_bruker_vs_raman.csv",5
 "n_rows","05_matches/unmatched_ldir_vs_raman.csv",1
 "n_rows","05_matches/unmatched_raman_vs_ftir_perkin.csv",5
-"p_true","matched_ftir_bruker_raman.csv|MP_0|93",0.9994
-"p_true","matched_ftir_bruker_raman.csv|MP_11|82",0.9981
-"p_true","matched_ftir_bruker_raman.csv|MP_15|3",0.9988
-"p_true","matched_ftir_bruker_raman.csv|MP_18|23",0.9993
-"p_true","matched_ftir_bruker_raman.csv|MP_20|8",0.8012
-"p_true","matched_ftir_bruker_raman.csv|MP_21|57",0.986
-"p_true","matched_ftir_bruker_raman.csv|MP_24|31",0.9994
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_0|MP_32",0.9992
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_11|MP_21",0.9868
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_15|MP_18",0.9928
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_18|MP_12",0.9978
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_20|MP_15",0.9923
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_24|MP_14",0.9992
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_26|MP_10",0.9889
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_28|MP_9",0.997
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_32|MP_8",0.9986
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_34|MP_6",0.9989
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_36|MP_4",0.9956
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_37|MP_3",0.999
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_39|MP_1",0.9896
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_41|MP_0",0.9972
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_5|MP_29",0.9989
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_6|MP_26",0.9978
+"p_true","matched_ftir_bruker_ftir_perkin.csv|MP_8|MP_24",0.9987
+"p_true","matched_ftir_bruker_raman.csv|MP_0|93",0.9995
+"p_true","matched_ftir_bruker_raman.csv|MP_11|82",0.9983
+"p_true","matched_ftir_bruker_raman.csv|MP_15|3",0.9989
+"p_true","matched_ftir_bruker_raman.csv|MP_18|23",0.9994
+"p_true","matched_ftir_bruker_raman.csv|MP_20|8",0.7168
+"p_true","matched_ftir_bruker_raman.csv|MP_21|57",0.9865
+"p_true","matched_ftir_bruker_raman.csv|MP_24|31",0.9995
 "p_true","matched_ftir_bruker_raman.csv|MP_27|1",0.9993
-"p_true","matched_ftir_bruker_raman.csv|MP_28|92",0.9983
-"p_true","matched_ftir_bruker_raman.csv|MP_29|72",0.9986
-"p_true","matched_ftir_bruker_raman.csv|MP_32|97",0.9893
-"p_true","matched_ftir_bruker_raman.csv|MP_34|22",0.9994
-"p_true","matched_ftir_bruker_raman.csv|MP_36|87",0.9975
-"p_true","matched_ftir_bruker_raman.csv|MP_37|38",0.9989
-"p_true","matched_ftir_bruker_raman.csv|MP_39|80",0.9862
-"p_true","matched_ftir_bruker_raman.csv|MP_41|95",0.9978
-"p_true","matched_ftir_bruker_raman.csv|MP_4|42",0.8892
-"p_true","matched_ftir_bruker_raman.csv|MP_5|68",0.9994
+"p_true","matched_ftir_bruker_raman.csv|MP_28|92",0.9986
+"p_true","matched_ftir_bruker_raman.csv|MP_29|72",0.9987
+"p_true","matched_ftir_bruker_raman.csv|MP_32|97",0.9891
+"p_true","matched_ftir_bruker_raman.csv|MP_34|22",0.9995
+"p_true","matched_ftir_bruker_raman.csv|MP_36|87",0.9976
+"p_true","matched_ftir_bruker_raman.csv|MP_37|38",0.999
+"p_true","matched_ftir_bruker_raman.csv|MP_39|80",0.9853
+"p_true","matched_ftir_bruker_raman.csv|MP_41|95",0.9977
+"p_true","matched_ftir_bruker_raman.csv|MP_4|42",0.8661
+"p_true","matched_ftir_bruker_raman.csv|MP_5|68",0.9995
 "p_true","matched_ftir_bruker_raman.csv|MP_6|2",0.9989
-"p_true","matched_ftir_bruker_raman.csv|MP_8|81",0.9942
+"p_true","matched_ftir_bruker_raman.csv|MP_8|81",0.9947
 "p_true","matched_ftir_perkin_raman.csv|MP_0|95",0.9999
 "p_true","matched_ftir_perkin_raman.csv|MP_10|1",0.9899
 "p_true","matched_ftir_perkin_raman.csv|MP_11|41",0.9999
@@ -706,60 +742,60 @@
 "p_true","matched_ldir_raman.csv|A7|81",0.9905
 "p_true","matched_ldir_raman.csv|A8|74",0.9998
 "p_true","matched_ldir_raman.csv|A9|3",0.9997
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_0|MP_32",2.54464670156356
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_11|MP_21",34.9675889386019
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_15|MP_18",30.8806283409108
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_18|MP_12",20.4610293477581
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_20|MP_15",30.5164584001034
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_24|MP_14",1.46620489079146
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_26|MP_10",54.2032780190393
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_28|MP_9",24.8583340636422
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_32|MP_8",15.2931154603746
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_34|MP_6",11.5038203671699
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_36|MP_4",27.1548323991688
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_37|MP_3",9.95393399187003
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_39|MP_1",49.7020844512319
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_41|MP_0",23.2956217475268
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_5|MP_29",11.9325575945313
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_6|MP_26",20.7671838633071
-"pair","matched_ftir_bruker_ftir_perkin.csv|MP_8|MP_24",15.3662509265492
-"pair","matched_ftir_bruker_ldir.csv|MP_0|A15",5.89872952481448
-"pair","matched_ftir_bruker_ldir.csv|MP_11|A3",42.1350945856535
-"pair","matched_ftir_bruker_ldir.csv|MP_15|A9",16.8411901511432
-"pair","matched_ftir_bruker_ldir.csv|MP_18|A10",25.3902152246184
-"pair","matched_ftir_bruker_ldir.csv|MP_20|A22",28.2343972964525
-"pair","matched_ftir_bruker_ldir.csv|MP_21|A5",53.051448755289
-"pair","matched_ftir_bruker_ldir.csv|MP_26|A1",53.1746960701637
-"pair","matched_ftir_bruker_ldir.csv|MP_28|A17",16.8943029672629
-"pair","matched_ftir_bruker_ldir.csv|MP_32|A13",15.8006107075444
-"pair","matched_ftir_bruker_ldir.csv|MP_34|A24",4.51254548306735
-"pair","matched_ftir_bruker_ldir.csv|MP_36|A23",21.0624967989563
-"pair","matched_ftir_bruker_ldir.csv|MP_37|A30",26.5741966305964
-"pair","matched_ftir_bruker_ldir.csv|MP_39|A4",51.4514303314494
-"pair","matched_ftir_bruker_ldir.csv|MP_41|A12",16.1655394109434
-"pair","matched_ftir_bruker_ldir.csv|MP_5|A18",8.13184739192325
-"pair","matched_ftir_bruker_ldir.csv|MP_6|A6",20.3425267438147
-"pair","matched_ftir_bruker_ldir.csv|MP_8|A7",9.28760931074476
-"pair","matched_ftir_bruker_raman.csv|MP_0|93",5.40213663400984
-"pair","matched_ftir_bruker_raman.csv|MP_11|82",20.0524721797218
-"pair","matched_ftir_bruker_raman.csv|MP_15|3",15.8271199675002
-"pair","matched_ftir_bruker_raman.csv|MP_18|23",9.03006927843496
-"pair","matched_ftir_bruker_raman.csv|MP_20|8",43.3250122450373
-"pair","matched_ftir_bruker_raman.csv|MP_21|57",56.8131498826861
-"pair","matched_ftir_bruker_raman.csv|MP_24|31",6.1975018341371
-"pair","matched_ftir_bruker_raman.csv|MP_27|1",10.7209048948299
-"pair","matched_ftir_bruker_raman.csv|MP_28|92",19.1266168758295
-"pair","matched_ftir_bruker_raman.csv|MP_29|72",17.4422360892492
-"pair","matched_ftir_bruker_raman.csv|MP_32|97",51.4653645239495
-"pair","matched_ftir_bruker_raman.csv|MP_34|22",6.47300036066963
-"pair","matched_ftir_bruker_raman.csv|MP_36|87",22.0597924472416
-"pair","matched_ftir_bruker_raman.csv|MP_37|38",15.1579375859606
-"pair","matched_ftir_bruker_raman.csv|MP_39|80",31.7068572749847
-"pair","matched_ftir_bruker_raman.csv|MP_41|95",21.0910718402666
-"pair","matched_ftir_bruker_raman.csv|MP_4|42",40.8476942444579
-"pair","matched_ftir_bruker_raman.csv|MP_5|68",6.32218035580633
-"pair","matched_ftir_bruker_raman.csv|MP_6|2",15.7145468215874
-"pair","matched_ftir_bruker_raman.csv|MP_8|81",27.1817753713565
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_0|MP_32",2.86432933472034
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_11|MP_21",34.143659776571
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_15|MP_18",30.1701503442315
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_18|MP_12",20.3710516104286
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_20|MP_15",30.6719918095156
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_24|MP_14",0.907702752624399
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_26|MP_10",55.0006264416943
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_28|MP_9",23.4498513476305
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_32|MP_8",14.894334202824
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_34|MP_6",11.0959533616779
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_36|MP_4",26.5936488770643
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_37|MP_3",9.64384048432729
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_39|MP_1",50.1941401703175
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_41|MP_0",22.8074819603296
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_5|MP_29",11.6385329230475
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_6|MP_26",20.3826018907887
+"pair","matched_ftir_bruker_ftir_perkin.csv|MP_8|MP_24",14.4249006627352
+"pair","matched_ftir_bruker_ldir.csv|MP_0|A15",6.52275564184359
+"pair","matched_ftir_bruker_ldir.csv|MP_11|A3",41.2946447006727
+"pair","matched_ftir_bruker_ldir.csv|MP_15|A9",16.1262382048791
+"pair","matched_ftir_bruker_ldir.csv|MP_18|A10",25.3476113721331
+"pair","matched_ftir_bruker_ldir.csv|MP_20|A22",28.3788965976985
+"pair","matched_ftir_bruker_ldir.csv|MP_21|A5",52.4011199457239
+"pair","matched_ftir_bruker_ldir.csv|MP_26|A1",53.9613081990851
+"pair","matched_ftir_bruker_ldir.csv|MP_28|A17",15.6035405678613
+"pair","matched_ftir_bruker_ldir.csv|MP_32|A13",15.4977301212083
+"pair","matched_ftir_bruker_ldir.csv|MP_34|A24",4.13537762273171
+"pair","matched_ftir_bruker_ldir.csv|MP_36|A23",20.5570962061319
+"pair","matched_ftir_bruker_ldir.csv|MP_37|A30",25.8551781947071
+"pair","matched_ftir_bruker_ldir.csv|MP_39|A4",52.0801764891951
+"pair","matched_ftir_bruker_ldir.csv|MP_41|A12",16.611569204539
+"pair","matched_ftir_bruker_ldir.csv|MP_5|A18",8.25734998173812
+"pair","matched_ftir_bruker_ldir.csv|MP_6|A6",19.9623421224266
+"pair","matched_ftir_bruker_ldir.csv|MP_8|A7",9.0310192565176
+"pair","matched_ftir_bruker_raman.csv|MP_0|93",5.86011760890675
+"pair","matched_ftir_bruker_raman.csv|MP_11|82",19.2236315084599
+"pair","matched_ftir_bruker_raman.csv|MP_15|3",15.155039107124
+"pair","matched_ftir_bruker_raman.csv|MP_18|23",8.76872977532928
+"pair","matched_ftir_bruker_raman.csv|MP_20|8",43.4177178961712
+"pair","matched_ftir_bruker_raman.csv|MP_21|57",56.1769574718228
+"pair","matched_ftir_bruker_raman.csv|MP_24|31",6.76453655130563
+"pair","matched_ftir_bruker_raman.csv|MP_27|1",10.6109791197039
+"pair","matched_ftir_bruker_raman.csv|MP_28|92",17.6461495539234
+"pair","matched_ftir_bruker_raman.csv|MP_29|72",16.9052151783816
+"pair","matched_ftir_bruker_raman.csv|MP_32|97",51.9688405027333
+"pair","matched_ftir_bruker_raman.csv|MP_34|22",6.44986393254196
+"pair","matched_ftir_bruker_raman.csv|MP_36|87",21.5323509926892
+"pair","matched_ftir_bruker_raman.csv|MP_37|38",14.4258747376103
+"pair","matched_ftir_bruker_raman.csv|MP_39|80",31.1430817148259
+"pair","matched_ftir_bruker_raman.csv|MP_41|95",21.0452128636696
+"pair","matched_ftir_bruker_raman.csv|MP_4|42",40.2840767589175
+"pair","matched_ftir_bruker_raman.csv|MP_5|68",6.55250134055329
+"pair","matched_ftir_bruker_raman.csv|MP_6|2",15.2075217488377
+"pair","matched_ftir_bruker_raman.csv|MP_8|81",26.0988707941874
 "pair","matched_ftir_perkin_raman.csv|MP_0|95",4.97211875736681
 "pair","matched_ftir_perkin_raman.csv|MP_10|1",112.046526003803
 "pair","matched_ftir_perkin_raman.csv|MP_11|41",6.25776772770113
@@ -869,17 +905,15 @@
 "partner_status","ftir_bruker|raman|partner_not_matchable",1
 "partner_status","ftir_bruker|raman|this_below_cutoff",8
 "partner_status","ftir_perkin|ftir_bruker|matched",17
-"partner_status","ftir_perkin|ftir_bruker|not_found",8
-"partner_status","ftir_perkin|ftir_bruker|outside_area",2
-"partner_status","ftir_perkin|ftir_bruker|partner_below_cutoff",6
+"partner_status","ftir_perkin|ftir_bruker|not_found",9
+"partner_status","ftir_perkin|ftir_bruker|partner_below_cutoff",7
 "partner_status","ftir_perkin|ldir|matched",31
 "partner_status","ftir_perkin|ldir|partner_below_cutoff",2
 "partner_status","ftir_perkin|raman|matched",33
 "partner_status","ldir|ftir_bruker|both_below_cutoff",1
 "partner_status","ldir|ftir_bruker|matched",17
-"partner_status","ldir|ftir_bruker|not_found",10
-"partner_status","ldir|ftir_bruker|outside_area",6
-"partner_status","ldir|ftir_bruker|partner_below_cutoff",5
+"partner_status","ldir|ftir_bruker|not_found",15
+"partner_status","ldir|ftir_bruker|partner_below_cutoff",6
 "partner_status","ldir|ftir_bruker|this_below_cutoff",1
 "partner_status","ldir|ftir_perkin|matched",31
 "partner_status","ldir|ftir_perkin|not_found",6
@@ -889,9 +923,8 @@
 "partner_status","ldir|raman|not_found",6
 "partner_status","ldir|raman|this_below_cutoff",3
 "partner_status","raman|ftir_bruker|matched",20
-"partner_status","raman|ftir_bruker|not_found",8
-"partner_status","raman|ftir_bruker|outside_area",3
-"partner_status","raman|ftir_bruker|partner_below_cutoff",7
+"partner_status","raman|ftir_bruker|not_found",10
+"partner_status","raman|ftir_bruker|partner_below_cutoff",8
 "partner_status","raman|ftir_perkin|matched",33
 "partner_status","raman|ftir_perkin|not_found",3
 "partner_status","raman|ftir_perkin|outside_area",2
@@ -1235,10 +1268,10 @@
 "size_agreement_n","ldir_raman|feret_max|50-100:n",7
 "size_agreement_n","ldir_raman|feret_max|>200:n",10
 "size_agreement_n","ldir_raman|feret_max|all sizes:n",31
-"transform","transform_params_ftir_bruker_raman:rotation_deg",1.6249
-"transform","transform_params_ftir_bruker_raman:scale",1.002126
-"transform","transform_params_ftir_bruker_raman:tx",-24.9788
-"transform","transform_params_ftir_bruker_raman:ty",-119.999
+"transform","transform_params_ftir_bruker_raman:rotation_deg",1.6058
+"transform","transform_params_ftir_bruker_raman:scale",1.00202
+"transform","transform_params_ftir_bruker_raman:tx",-24.9856
+"transform","transform_params_ftir_bruker_raman:ty",-120.0236
 "transform","transform_params_ftir_perkin_raman:rotation_deg",-178.6868
 "transform","transform_params_ftir_perkin_raman:scale",0.996474
 "transform","transform_params_ftir_perkin_raman:tx",-81.0827

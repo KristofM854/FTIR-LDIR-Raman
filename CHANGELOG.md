@@ -13,21 +13,6 @@ change results on existing data are marked **(results)**.
   The default run is unchanged. Method and dataset A results in
   `docs/validation.md` (section 9), after Morera-Gómez et al. (2025),
   doi:10.1016/j.apr.2025.102715.
-
-### Changed
-- **(results)** Detection rates and partner status: "outside the area" of an
-  instrument is now its image (`00_manifest/images.json`), mapped into the
-  shared frame with that instrument's transform (`coverage_areas()`,
-  `R/detection_rates.R`), not the convex hull of its particles, which on a
-  sparse filter is much smaller than the scan and dropped real misses from the
-  rates (dataset A: LDIR A19 was "outside_area" against Raman, now
-  "not_found"). The hull is used when an instrument has no image or an image
-  placed from the particle extent (`particle_extent_approx`), and the log says
-  so. New column `found_by_area` ("image" / "hull") in
-  `07_diagnostics/detection_rates.csv`. Matching unchanged; dataset A
-  fingerprint updated for the detection-rate and partner-status values only.
-
-### Added
 - Size agreement between instruments (`R/size_agreement.R`, called from
   `run_pipeline()`): on the primary pairs of every matched table, Bland-Altman
   on the log size ratio (geometric mean ratio with 95% CI, 95% limits of
@@ -41,6 +26,36 @@ change results on existing data are marked **(results)**.
   and the report. Method in `docs/validation.md` (section 8); tests in
   `test-size-agreement.R`; the dataset A fingerprint gains the size
   agreement rows (all earlier values unchanged).
+
+### Changed
+- **(results)** Detection rates and partner status: "outside the area" of an
+  instrument is now its image (`00_manifest/images.json`), mapped into the
+  shared frame with that instrument's transform (`coverage_areas()`,
+  `R/detection_rates.R`), not the convex hull of its particles, which on a
+  sparse filter is much smaller than the scan and dropped real misses from the
+  rates (dataset A: LDIR A19 was "outside_area" against Raman, now
+  "not_found"). The hull is used when an instrument has no image or an image
+  placed from the particle extent (`particle_extent_approx`), and the log says
+  so. New column `found_by_area` ("image" / "hull") in
+  `07_diagnostics/detection_rates.csv`. Matching unchanged; dataset A
+  fingerprint updated for the detection-rate and partner-status values only.
+- **(results)** Dataset A uses the Bruker Lumos image
+  (`examples/dataset_A/FTIR_bruker_image.png`, placed from its OPUS values in
+  `FTIR_bruker_image.txt`; the map origin is an estimate fitted to the
+  particles): `run_example_A.R` and `validate_example_A.R` load it, and the
+  Bruker table is fitted to the image (close to identity). FTIR (Bruker) →
+  Raman +1.61°, scale 1.0020 (was +1.62°, 1.0021), the same 20 / 17 / 17
+  Bruker pairs with distances changed by ≤ 1.5 µm; the Bruker–PerkinElmer
+  positional error is now fitted (14.4 µm), so those pairs have `p_true`.
+  Only FTIR (Bruker) values of the regression fingerprint change. The
+  one-dialog input recognises a Bruker image in any format by the OPUS
+  placement `.txt` of the same name next to it (or a name matching the Bruker
+  table), not only as a 32-bit BMP.
+- Roadmap "PET vs PC": the PerkinElmer PET calls on the polycarbonate
+  reference filter are the instrument's own labels ("PET", library spectrum
+  "PET6"), not a misclassification by the family map; the map is unchanged.
+  Tests pin the PerkinElmer "PET"/"Polycarbonate" labels and plain
+  "Polyester" -> PET (`test-material-families.R`).
 
 ### Fixed
 - **(results)** Material families: names with a polycarbonate term and
@@ -81,13 +96,6 @@ change results on existing data are marked **(results)**.
   lumped class "Acrylates/Polyurethane/Varnish" (was PU). A pair with a Mixed
   side is Unresolved, Exact only against the same name; the name is kept as
   the exact polymer. Copolymers and filled or pigmented plastics are unchanged.
-
-### Changed
-- Roadmap "PET vs PC": the PerkinElmer PET calls on the polycarbonate
-  reference filter are the instrument's own labels ("PET", library spectrum
-  "PET6"), not a misclassification by the family map; the map is unchanged.
-  Tests pin the PerkinElmer "PET"/"Polycarbonate" labels and plain
-  "Polyester" -> PET (`test-material-families.R`).
 
 ## [1.0.0] — first archived release
 

@@ -281,6 +281,34 @@ test_that("the OPUS side file is read, recognised and given to the Bruker image"
   expect_true(any(grepl("^FTIR \\(Bruker\\) OPUS values .*lumos\\.txt", r$lines)))
 })
 
+test_that("a Bruker image kept as PNG is found by the OPUS placement next to it", {
+  .load_classifier()
+  sys.source(file.path(REPO_ROOT, "R", "ftir_image_placement.R"), envir = globalenv())
+  d <- .dataset_a_neutral()
+  a <- file.path(REPO_ROOT, "examples", "dataset_A")
+  file.copy(file.path(a, "FTIR_bruker_image.png"), file.path(d, "i5.png"))
+  file.copy(file.path(a, "FTIR_bruker_image.txt"), file.path(d, "i5.txt"))
+  file.copy(file.path(a, "FTIR_bruker_image.png"), file.path(d, "i6.png"))  # same image, no OPUS file
+  ans <- .asker(list("FTIR table t1.csv" = "FTIR (PerkinElmer)",
+                     "image is i1.png" = "FTIR (PerkinElmer)", "image is i4.png" = "Raman"))
+  r <- assign_input_roles(list.files(d, full.names = TRUE), ans$ask)
+  p <- lapply(r$paths, basename)
+  expect_equal(p$ftir_bruker_image, "i5.png")
+  expect_equal(basename(r$config$ftir_bruker_opus_path), "i5.txt")
+  expect_true(any(grepl("^FTIR \\(Bruker\\) image +i5\\.png .*OPUS placement i5\\.txt", r$lines)))
+  # Not mistaken for the PerkinElmer or the Raman image
+  expect_equal(p$ftir_image, "i1.png"); expect_equal(p$raman_image, "i4.png")
+  # The image size alone does not decide: the identical copy without its OPUS
+  # file is not taken (every slot is filled, so it is not even asked about)
+  expect_true(any(grepl("not used +i6\\.png", r$lines)))
+  expect_false(any(grepl("i5.png|i6.png", ans$asked())))
+  # The OPUS pairing outranks a misleading file name
+  file.rename(file.path(d, "i5.png"), file.path(d, "raman_scan.png"))
+  file.rename(file.path(d, "i5.txt"), file.path(d, "raman_scan.txt"))
+  r2 <- assign_input_roles(list.files(d, full.names = TRUE), ans$ask)
+  expect_equal(basename(r2$paths$ftir_bruker_image), "raman_scan.png")
+})
+
 test_that("OPUS values: side file over the default, values set for the run over the side file", {
   sys.source(file.path(REPO_ROOT, "R", "ftir_image_placement.R"), envir = globalenv())
   def  <- make_config()[["opus_ftir_bruker_image"]]

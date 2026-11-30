@@ -23,6 +23,7 @@ config <- make_config(ftir_path  = file.path(D, "FTIR_perkin.csv"),
                       raman_path = file.path(D, "Raman_data.csv"),
                       output_dir = file.path(out, "run"))
 config$ftir_bruker_path <- file.path(D, "FTIR_bruker.csv")
+config$ftir_bruker_image <- file.path(D, "FTIR_bruker_image.png")   # + FTIR_bruker_image.txt
 config$ldir_path        <- file.path(D, "LDIR_data.xlsx")
 config$ftir_image       <- file.path(D, "FTIR_image.png")
 config$raman_image      <- file.path(D, "Raman_image_small.png")
