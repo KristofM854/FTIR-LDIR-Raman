@@ -352,6 +352,53 @@ References:
   reproducibility. *Biometrics* 45:255–268.
   doi:[10.2307/2532051](https://doi.org/10.2307/2532051)
 
+## 9. Quality-cutoff sensitivity
+
+How much do the agreement and detection results depend on where each
+instrument's quality cutoff is set? `tools/quality_sensitivity.R` reruns
+matching, agreement scoring and detection rates of a finished run with one
+instrument's cutoff shifted at a time, by −0.05 and +0.05 on the 0–1 scales
+(FTIR AAU, LDIR quality) and by −5 and +5 HQI for Raman, a one-at-a-time
+threshold sensitivity after Morera-Gómez et al. (2025). The default run is not
+changed.
+
+- **Alignment and gate fixed**: the run's aligned coordinates
+  (`04_alignment/aligned_<role>.csv`) and each pair's distance gate
+  (`07_diagnostics/chance_pairs.csv`); only pairs whose alignment is
+  determined. Only the cutoff moves.
+- **One instrument at a time**: both FTIRs share one cutoff key, so the
+  shift is applied to that instrument's quality values (q − d ≥ c is
+  q ≥ c + d). LDIR particles below the cutoff are relabelled "unknown" at
+  ingest; the tool reapplies that at the shifted cutoff from
+  `identification_raw`.
+- **Check**: the unshifted baseline reproduces the run's pairs and logs it
+  (dataset A: 33 / 20 / 31 / 31 / 17 / 17).
+- Output `07_diagnostics/quality_sensitivity.csv`: per scenario and pair the
+  pairs, scored pairs, family (Exact + Family) and exact agreement, and the
+  identified detection rate both ways.
+
+`Rscript tools/quality_sensitivity.R <run_dir> [out.csv]`
+
+**Dataset A.** Agreement is 100% in every scenario except LDIR at 0.80
+(97% family and exact with Raman and with FTIR PerkinElmer, 94% with FTIR
+Bruker: particles the LDIR library identifies at 0.80–0.85 are less often
+PET). Raman ±5 HQI and FTIR PerkinElmer ±0.05 change nothing. The FTIR Bruker
+cutoff dominates: its AAU scores lie mostly between 0.70 and 0.75, so at 0.75
+only 5 Bruker–Raman pairs remain (20 at 0.70, 29 at 0.65), and the share of
+the Raman particles Bruker identifies falls from 57% to 16% (78% at 0.65).
+Bruker detection and agreement numbers are therefore conditional on that
+cutoff.
+
+| Shifted | Cutoff | FTIR Bruker–Raman pairs | Raman found by Bruker | LDIR–Raman pairs | LDIR–Raman family agreement |
+|---|---|---|---|---|---|
+| none | — | 20 | 57% | 31 | 100% |
+| FTIR Bruker | 0.65 / 0.75 | 29 / 5 | 78% / 16% | 31 / 31 | 100% / 100% |
+| LDIR | 0.80 / 0.90 | 20 / 20 | 57% / 57% | 33 / 30 | 97% / 100% |
+| Raman | 65 / 75 | 20 / 20 | 57% / 57% | 31 / 31 | 100% / 100% |
+
+Reference: Morera-Gómez Y. et al. (2025), *Atmospheric Pollution Research*.
+doi:[10.1016/j.apr.2025.102715](https://doi.org/10.1016/j.apr.2025.102715)
+
 ## Known limitations
 
 - **One real lab dataset**, essentially single-polymer; field samples are

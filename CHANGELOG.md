@@ -5,6 +5,15 @@ change results on existing data are marked **(results)**.
 
 ## [Unreleased]
 
+### Added
+- `tools/quality_sensitivity.R`: reruns matching, agreement scoring and
+  detection rates of a finished run with one instrument's quality cutoff
+  shifted at a time (±0.05 on the 0-1 scales, Raman ±5 HQI), alignment and
+  distance gates fixed; writes `07_diagnostics/quality_sensitivity.csv`.
+  The default run is unchanged. Method and dataset A results in
+  `docs/validation.md` (section 9), after Morera-Gómez et al. (2025),
+  doi:10.1016/j.apr.2025.102715.
+
 ### Changed
 - **(results)** Detection rates and partner status: "outside the area" of an
   instrument is now its image (`00_manifest/images.json`), mapped into the

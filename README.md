@@ -492,6 +492,13 @@ it. `reproducibility_crosstab.csv` and the Multi-Run tab show library A's
 family against library B's (e.g. what B calls the particles A called PET);
 runs are named after their files.
 
+**Quality-cutoff sensitivity.** `Rscript tools/quality_sensitivity.R <run_dir>`
+reruns matching, agreement and detection rates of a finished run with one
+instrument's quality cutoff shifted at a time (±0.05; Raman ±5 HQI), with the
+alignment and distance gates fixed, and writes
+`07_diagnostics/quality_sensitivity.csv` (method and dataset A results in
+[docs/validation.md](docs/validation.md#9-quality-cutoff-sensitivity)).
+
 ### PDF report
 
 The **Summary** tab has a **Download PDF report** button that writes one
