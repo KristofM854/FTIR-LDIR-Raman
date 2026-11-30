@@ -277,6 +277,73 @@ caller's random-number state. Each run records its full configuration, R
 session, package versions, input files (with MD5) and git commit
 (`00_manifest/`). The dataset A results are pinned by a regression test.
 
+## 8. Size agreement
+
+Pairs are found by position; size enters matching only as a coarse limit
+(pairs whose Feret max differ by more than a factor `match_max_size_ratio`
+= 5 are never matched). So the sizes two instruments report for the same
+particle can be compared on the matched pairs (`R/size_agreement.R`,
+`07_diagnostics/size_agreement.csv`, one Bland-Altman plot per pair in
+`07_diagnostics/plots/`, the report and `all_diagnostics.pdf`).
+
+**Method.** Primary pairs (`pair_type == "primary"`) of every
+`matched_<a>_<b>` table whose alignment is determined. Size metrics: Feret
+max (µm) and, where both instruments report an area, the circle-equivalent
+diameter √(4·area/π). Per pair, metric and size class (20–50, 50–100,
+100–200, > 200 µm by the geometric mean of the pair's two sizes, as the
+detection rates' `DETECTION_SIZE_BREAKS`) and over all sizes:
+
+- **Bland-Altman on the log ratio** d = log(size_a / size_b) (Bland & Altman
+  1999): geometric mean ratio GMR = exp(mean d) with its 95% t interval;
+  95% limits of agreement exp(mean d ± 1.96 SD d), as ratios. Size errors are
+  multiplicative, so the log scale makes the spread independent of size.
+- **Proportional bias**: least-squares slope of d on the mean of the two log
+  sizes, with its 95% interval and p. A slope ≠ 0 means the ratio changes
+  with particle size.
+- **Lin's concordance correlation coefficient** (Lin 1989) on the log sizes,
+  with a 95% percentile bootstrap interval (2000 resamples, fixed seed; the
+  caller's random-number stream is left as it was). Pearson and Spearman
+  correlations are not used: they measure association, not agreement.
+- Classes with fewer than 3 pairs report n only.
+
+**Truncation.** Because no pair with a Feret ratio above 5 can be matched,
+log ratios beyond ± log 5 never occur and the limits of agreement are
+truncated by this limit (narrower than for the unselected particles). The
+limit is written to the output (`max_size_ratio`, `note`) and drawn in the
+plots. Large particles paired by the extent rule are limited further, to a
+ratio of 2 (`match_extent_max_size_ratio`).
+
+**Synthetic check** (`test-size-agreement.R`): 4000 pairs with a true ratio
+of 1.10 and independent log-normal noise (SD 0.10 per instrument) recover the
+GMR within 1%, the SD of the log ratio and both limits of agreement within
+2–3%, no proportional bias, and the expected CCC; a size-dependent ratio is
+detected as proportional bias; repeated runs give identical results.
+
+**Dataset A** (Feret max, all sizes; first instrument / second):
+
+| Pair | n | GMR (95% CI) | 95% LoA | Prop. bias slope (95% CI) | CCC log (95% CI) |
+|---|---|---|---|---|---|
+| FTIR (PerkinElmer) / Raman | 33 | 1.17 (1.11–1.23) | 0.88–1.55 | 0.03 (−0.05 to 0.11) | 0.95 (0.90–0.98) |
+| FTIR (Bruker) / Raman | 20 | 0.71 (0.61–0.84) | 0.36–1.40 | −0.25 (−0.56 to 0.07) | 0.66 (0.40–0.82) |
+| LDIR / Raman | 31 | 1.09 (1.01–1.18) | 0.72–1.65 | −0.03 (−0.15 to 0.09) | 0.94 (0.86–0.99) |
+| LDIR / FTIR (PerkinElmer) | 31 | 0.93 (0.87–1.01) | 0.62–1.40 | −0.07 (−0.18 to 0.05) | 0.95 (0.89–0.98) |
+| FTIR (Bruker) / FTIR (PerkinElmer) | 17 | 0.62 (0.55–0.70) | 0.40–0.97 | 0.12 (−0.14 to 0.38) | 0.59 (0.39–0.72) |
+| FTIR (Bruker) / LDIR | 17 | 0.68 (0.60–0.77) | 0.42–1.08 | 0.00 (−0.26 to 0.27) | 0.68 (0.43–0.83) |
+
+PerkinElmer, LDIR and Raman agree within about 20% on average (CCC ≥ 0.94);
+the Bruker FTIR reports Feret max about 30–40% smaller than the other three,
+with wider limits. The pinned values are part of the dataset A regression
+fingerprint.
+
+References:
+
+- Bland JM, Altman DG (1999). Measuring agreement in method comparison
+  studies. *Statistical Methods in Medical Research* 8:135–160.
+  doi:[10.1177/096228029900800204](https://doi.org/10.1177/096228029900800204)
+- Lin LI-K (1989). A concordance correlation coefficient to evaluate
+  reproducibility. *Biometrics* 45:255–268.
+  doi:[10.2307/2532051](https://doi.org/10.2307/2532051)
+
 ## Known limitations
 
 - **One real lab dataset**, essentially single-polymer; field samples are

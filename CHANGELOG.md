@@ -5,6 +5,21 @@ change results on existing data are marked **(results)**.
 
 ## [Unreleased]
 
+### Added
+- Size agreement between instruments (`R/size_agreement.R`, called from
+  `run_pipeline()`): on the primary pairs of every matched table, Bland-Altman
+  on the log size ratio (geometric mean ratio with 95% CI, 95% limits of
+  agreement as ratios), proportional bias (slope of the log ratio on the mean
+  of the logs) and Lin's concordance correlation coefficient on log sizes with
+  a bootstrap 95% CI (2000 resamples, fixed seed), for Feret max and, where
+  both instruments report an area, the circle-equivalent diameter; overall
+  and per size class. Written to `07_diagnostics/size_agreement.csv` with the
+  matching size limit (the limits of agreement are truncated by it); one
+  Bland-Altman plot per pair in `07_diagnostics/plots/`, `all_diagnostics.pdf`
+  and the report. Method in `docs/validation.md` (section 8); tests in
+  `test-size-agreement.R`; the dataset A fingerprint gains the size
+  agreement rows (all earlier values unchanged).
+
 ### Changed
 - Roadmap "PET vs PC": the PerkinElmer PET calls on the polycarbonate
   reference filter are the instrument's own labels ("PET", library spectrum

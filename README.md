@@ -217,6 +217,7 @@ R/
   align_helpers.R               # Pose search primitives, anchors, chance of a random partner, pose significance
   rate_intervals.R              # Wilson intervals
   detection_rates.R             # Detection rates by size, partner status
+  size_agreement.R              # Size agreement of matched pairs (Bland-Altman, Lin's CCC)
   ldir_sam.R                    # LDIR particle outlines from the Clarity project file (.sam)
   ftir_image_placement.R        # FTIR image placement, image spots
   ftir_segments.R               # Segmented PerkinElmer exports (temporary)
@@ -405,7 +406,8 @@ Pair names: `ftir_perkin`, `ftir_bruker`, `raman`, `ldir`.
 | `07_diagnostics/ldir_join_check.csv`, `ldir_join_pairs.csv` | LDIR join check |
 | `07_diagnostics/chance_pairs.csv` | Per pair: chance pairs expected, positional error sigma, whether the alignment is determined |
 | `07_diagnostics/detection_rates.csv` | Per pair and direction, by size class, with 95% intervals: share of one instrument's particles the other *identified* (paired with a particle passing its quality cutoff) and *detected* (any particle within the gate, chance-corrected) |
-| `07_diagnostics/plots/` | Overlays, confusion matrices, distance histogram, ICP convergence, residuals; `all_diagnostics.pdf` |
+| `07_diagnostics/size_agreement.csv` | Per pair, size metric (Feret max; circle-equivalent diameter where both instruments report an area) and size class: n, Bland-Altman on log(size a / size b) — geometric mean ratio with 95% CI, 95% limits of agreement as ratios — proportional bias (slope, 95% CI, p) and Lin's concordance correlation coefficient on log sizes (bootstrap 95% CI). Primary pairs only; the limits of agreement are truncated by the matching size limit (`max_size_ratio`). Method and references (Bland & Altman 1999, doi:[10.1177/096228029900800204](https://doi.org/10.1177/096228029900800204); Lin 1989, doi:[10.2307/2532051](https://doi.org/10.2307/2532051)): [docs/validation.md](docs/validation.md#8-size-agreement) |
+| `07_diagnostics/plots/` | Overlays, confusion matrices, distance histogram, ICP convergence, residuals, one size Bland-Altman plot per pair (`size_agreement_<pair>.png`); `all_diagnostics.pdf` |
 | `inputs/` | The run's images (copied; downsized above `raman_image_max_px`), previews |
 | `debug/` | LDIR alignment diagnostics written by every LDIR run (residuals, overlay, transform audit incl. the LDIR normalisation); more with `debug = TRUE` |
 | `particle_report.pdf`, `particle_report.html` | Report (same pages as the viewer's) |
