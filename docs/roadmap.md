@@ -54,9 +54,15 @@ To be settled with the analysts who run the instruments, not in code:
   Also to check: tin(II) chloride (from the inorganics library) is the Raman
   hit for 5 cellulose/protein particles and still counts as a disagreement.
 - **PET vs PC.** On the polycarbonate reference filter, FTIR (PerkinElmer)
-  calls 8 particles PET where Raman and LDIR call them PC. To check: the raw
-  identification labels (`identification_raw`), since the classification
-  counts any label containing "polyester" as PET.
+  calls 8 particles PET where Raman and LDIR call them PC. Checked
+  (2026-11-30, `Comparistic2026_PC_A_Kev_260401.csv`): the raw labels
+  (`identification_raw`) of all 11 PerkinElmer particles classified PET are
+  "PET" (Group "PET", best library spectrum "PET6"); none contains
+  "polyester" or "carbonate". The PET calls are the instrument's own result,
+  not an artefact of the family map, which is unchanged. Remaining question
+  for the instrument side: why the PerkinElmer library search prefers the
+  PET6 spectrum for these PC particles (spectral similarity of the two
+  polymers' ester/carbonate C=O bands, library coverage, score threshold).
 - **File naming** across the instruments, so that the files of one filter are
   recognisable as such.
 

@@ -3,6 +3,38 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Entries that
 change results on existing data are marked **(results)**.
 
+## [Unreleased]
+
+### Added
+- Size agreement between instruments (`R/size_agreement.R`, called from
+  `run_pipeline()`): on the primary pairs of every matched table, Bland-Altman
+  on the log size ratio (geometric mean ratio with 95% CI, 95% limits of
+  agreement as ratios), proportional bias (slope of the log ratio on the mean
+  of the logs) and Lin's concordance correlation coefficient on log sizes with
+  a bootstrap 95% CI (2000 resamples, fixed seed), for Feret max and, where
+  both instruments report an area, the circle-equivalent diameter; overall
+  and per size class. Written to `07_diagnostics/size_agreement.csv` with the
+  matching size limit (the limits of agreement are truncated by it); one
+  Bland-Altman plot per pair in `07_diagnostics/plots/`, `all_diagnostics.pdf`
+  and the report. Method in `docs/validation.md` (section 8); tests in
+  `test-size-agreement.R`; the dataset A fingerprint gains the size
+  agreement rows (all earlier values unchanged).
+
+### Fixed
+- **(results)** Material families: names with a polycarbonate term and
+  "polyester" ("Polyester carbonate", "Poly(ester carbonate)", "Polycarbonate
+  polyester", PET/PC blends) were PET through the generic polyester rule; PC
+  terms now win (shared `.pc_terms` in `R/08b_material_map.R`, also accepting
+  "Poly carbonate"). Plain polyester, filled polyester ("calcium carbonate
+  filled"), PET, PETG, PBT and the terephthalates are unchanged.
+
+### Changed
+- Roadmap "PET vs PC": the PerkinElmer PET calls on the polycarbonate
+  reference filter are the instrument's own labels ("PET", library spectrum
+  "PET6"), not a misclassification by the family map; the map is unchanged.
+  Tests pin the PerkinElmer "PET"/"Polycarbonate" labels and plain
+  "Polyester" -> PET (`test-material-families.R`).
+
 ## [1.0.0] — first archived release
 
 Pre-release audit and portability refactor (branch `audit/pre-release`).

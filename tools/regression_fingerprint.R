@@ -17,6 +17,7 @@
 #   partner_status  <of>|<by>|<status>           number of particles
 #   alignment, alignment_log10p  <instrument>    determined, log10 of the pose p
 #   ldir_position  <LDIR id>:x_um / y_um         where the join placed each table row
+#   size_agreement_n, size_agreement  <pair>|<metric>|<size class>:<field>   pairs, GMR, LoA, CCC
 # =============================================================================
 
 regression_fingerprint <- function(run_dir) {
@@ -93,6 +94,14 @@ regression_fingerprint <- function(run_dir) {
     add("alignment", paste0(al$instrument[i], ":determined"), as.numeric(isTRUE(al$determined[i])))
     if (is.finite(al$pose_p[i]) && al$pose_p[i] > 0)
       add("alignment_log10p", paste0(al$instrument[i], ":pose_p"), log10(al$pose_p[i]))
+  }
+  # Size agreement: pairs per class, geometric mean ratio, limits of agreement, CCC
+  sa <- rd("07_diagnostics", "size_agreement.csv")
+  if (!is.null(sa)) for (i in seq_len(nrow(sa))) {
+    key <- paste(sa$pair[i], sa$metric[i], sa$size_class[i], sep = "|")
+    add("size_agreement_n", paste0(key, ":n"), sa$n[i])
+    for (k in c("gmr", "loa_low_ratio", "loa_high_ratio", "ccc_log", "ccc_ci_low", "ccc_ci_high"))
+      if (is.finite(sa[[k]][i])) add("size_agreement", paste0(key, ":", k), sa[[k]][i])
   }
   # LDIR join: where each table row was placed
   jn <- rd("02_joined", "ldir_joined_raw.csv")

@@ -30,6 +30,42 @@ test_that("instrument names used so far keep their family", {
     c("Wool", "Polyamide (PA)", "Cellulose")), c("Family", "Disagree", "Family"))
 })
 
+test_that("PC filter: PerkinElmer's own PET and Polycarbonate labels keep their families", {
+  # Polycarbonate reference filter (Comparistic2026_PC_A, PerkinElmer): the
+  # 11 particles classified PET carry Group "PET" (library spectrum "PET6"),
+  # the rest "Polycarbonate" (spectra "PC1".."PC5"). The PET calls come from
+  # the instrument, not from the family map (docs/roadmap.md, "PET vs PC").
+  expect_identical(fam(c("PET", "Polycarbonate")), c("PET", "PC"))
+  expect_identical(canonical_polymer_vec(c("PET", "Polycarbonate")), c("PET", "PC"))
+  expect_identical(score_tiered_agreement_vec("PET", "Polycarbonate (PC)"), "Disagree")
+  # A plain "Polyester" label is counted as PET
+  expect_identical(fam(c("Polyester", "POLYESTER", "polyester")), rep("PET", 3))
+  # ... but an epoxy polyester is not
+  expect_identical(fam("Epoxypolyester"), "Epoxy")
+})
+
+test_that("PC terms win over the generic polyester rule; PET, PETG, PBT unchanged", {
+  # Polyester carbonates (PEC) and names with both a PC term and "polyester",
+  # whichever comes first, are PC
+  expect_identical(
+    fam(c("Polyester carbonate", "Poly(ester carbonate)", "POLY(ESTER CARBONATE)",
+          "Polyestercarbonate", "Polyester-carbonate", "Polycarbonate polyester",
+          "Polyester / polycarbonate blend", "Poly carbonate")),
+    rep("PC", 8))
+  # A mineral carbonate is not a PC term: a filled polyester stays PET
+  expect_identical(fam("Polyester, calcium carbonate filled"), "PET")
+  expect_identical(fam(c("Unsaturated polyester", "Polyester resin")), c("PET", "PET"))
+  # The terephthalate polyesters keep their family and canonical polymer
+  pet <- c("PET", "PETG", "PBT", "Polybutylene terephthalate", "Polyethylene terephthalate",
+           "Poly(ethylene terephthalate)", "Polyethylene terephtalate (PET)")
+  expect_identical(fam(pet), rep("PET", length(pet)))
+  expect_identical(canonical_polymer_vec(pet), c("PET", "PETG", "PBT", "PBT", "PET", "PET", "PET"))
+  # Carbonates of other polymers are not PC
+  expect_false(any(fam(c("Polypropylene carbonate", "Calcium carbonate")) %in% c("PC", "PET")))
+  expect_identical(score_tiered_agreement_vec("Poly(ester carbonate)", "Polycarbonate (PC)"),
+                   "Family")
+})
+
 test_that("upper/lower case and bracket spelling do not change the family", {
   expect_identical(
     fam(c("polyethylene", "POLYETHYLENE", "PolyEthylene", "Poly(ethylene)",
