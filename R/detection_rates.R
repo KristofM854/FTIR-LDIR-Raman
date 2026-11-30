@@ -19,6 +19,103 @@
 # =============================================================================
 
 DETECTION_SIZE_BREAKS <- c(20, 50, 100, 200, Inf)
+
+# ---- Area each instrument covered ----
+# A particle of one instrument counts against another only inside the area
+# the other imaged. That area is the other's image (00_manifest/images.json:
+# the raster, or its data region), mapped into the shared frame with that
+# instrument's transform. Only without an image, or with an image placed from
+# the particles themselves (provenance particle_extent_approx, which says
+# nothing about where the instrument looked), the convex hull of its particles
+# stands in: on a sparse filter that hull is much smaller than the scan, and
+# real misses outside it would drop out of the rates.
+
+# Image object key (run_pipeline()'s .image_objects) of each instrument role
+.COVERAGE_IMAGE_KEY <- c(ftir_perkin = "ftir", ftir_bruker = "ftir_bruker",
+                         raman = "raman", ldir = "ldir")
+
+#' An image's area as a polygon in the shared frame.
+#'
+#' The map from an instrument's own micrometres (x_um, y_um, the frame its
+#' image is placed in) to the shared frame (x_aligned, y_aligned) is affine:
+#' normalisation and the fitted similarity / affine matrix. It is recovered
+#' from the instrument's own particles by least squares (exact for that chain);
+#' after a TPS refinement it is the best affine approximation, and the largest
+#' particle residual is reported.
+#' @return list(x, y, source = "image", max_residual_um) or NULL
+.image_area_aligned <- function(d, img) {
+  ok <- is.finite(d$x_um) & is.finite(d$y_um) & is.finite(d$x_aligned) & is.finite(d$y_aligned)
+  if (sum(ok) < 3) return(NULL)
+  X <- cbind(1, d$x_um[ok], d$y_um[ok])
+  q <- qr(X)
+  if (q$rank < 3) return(NULL)
+  cx <- qr.coef(q, d$x_aligned[ok]); cy <- qr.coef(q, d$y_aligned[ok])
+  res <- max(sqrt((X %*% cx - d$x_aligned[ok])^2 + (X %*% cy - d$y_aligned[ok])^2))
+  r <- img$data_region_px
+  corners <- if (length(r) == 4 && all(is.finite(unlist(r)))) {
+    r <- unlist(r)
+    image_pixels_to_um(c(r[1], r[2], r[2], r[1]), c(r[3], r[3], r[4], r[4]), img)
+  } else {
+    e <- unlist(img$extent_um)
+    data.frame(x_um = e[c(1, 2, 2, 1)], y_um = e[c(3, 3, 4, 4)])
+  }
+  C <- cbind(1, corners$x_um, corners$y_um)
+  list(x = as.vector(C %*% cx), y = as.vector(C %*% cy), source = "image",
+       max_residual_um = res)
+}
+
+#' The area each instrument covered, in the shared frame.
+#'
+#' @param aligned Named list, role -> particles (x_um, y_um, x_aligned, y_aligned)
+#' @param images Named list of image objects as run_pipeline() records them
+#'   (keys ftir, ftir_bruker, raman, ldir; see .COVERAGE_IMAGE_KEY)
+#' @param quiet Do not log
+#' @return Named list, role -> list(x, y, source ("image" / "hull"), note)
+coverage_areas <- function(aligned, images = list(), quiet = FALSE) {
+  out <- list()
+  for (role in names(aligned)) {
+    d <- aligned[[role]]
+    if (!is.data.frame(d) || !nrow(d) || !all(c("x_aligned", "y_aligned") %in% names(d))) next
+    key <- if (role %in% names(.COVERAGE_IMAGE_KEY)) .COVERAGE_IMAGE_KEY[[role]] else role
+    img <- images[[key]]
+    area <- NULL
+    why <- "no image"
+    if (!is.null(img)) {
+      if (identical(img$provenance, "particle_extent_approx")) {
+        why <- "its image is placed only approximately, from the particle extent"
+      } else {
+        area <- tryCatch(.image_area_aligned(d, img), error = function(e) NULL)
+        if (is.null(area)) why <- "its image could not be mapped into the shared frame"
+      }
+    }
+    if (!is.null(area)) {
+      area$note <- sprintf("image (%s placement)", img$provenance)
+      if (!quiet)
+        log_message(sprintf("  Area of %s: its image (%s), max. particle residual of the map %.1f um",
+                            .file_role_name(role), img$provenance, area$max_residual_um))
+    } else {
+      fin <- is.finite(d$x_aligned) & is.finite(d$y_aligned)
+      if (sum(fin) < 3) next
+      h <- grDevices::chull(d$x_aligned[fin], d$y_aligned[fin])
+      area <- list(x = d$x_aligned[fin][h], y = d$y_aligned[fin][h], source = "hull",
+                   note = paste0("hull of the particles: ", why))
+      if (!quiet)
+        log_message("  Area of ", .file_role_name(role), ": hull of its particles (", why, ")",
+                    level = if (is.null(img)) "INFO" else "WARN")
+    }
+    out[[role]] <- area
+  }
+  out
+}
+
+# The other instrument's area: from coverage_areas() when given, else the hull
+# of its particles (ox, oy finite).
+.other_area <- function(areas, role, ox, oy) {
+  a <- areas[[role]]
+  if (!is.null(a)) return(a)
+  h <- grDevices::chull(ox, oy)
+  list(x = ox[h], y = oy[h], source = "hull", note = "hull of the particles")
+}
 DETECTION_SIZE_LABELS <- c("20-50", "50-100", "100-200", ">200")
 
 #' Instrument roles of a pair stem ("ftir_bruker_ldir" -> c("ftir_bruker", "ldir"))
@@ -42,12 +139,15 @@ DETECTION_SIZE_LABELS <- c("20-50", "50-100", "100-200", ">200")
 #' @param config Pipeline config (quality cutoffs, min_particle_size_um)
 #' @param gates Named list, pair stem -> the pair's distance gate (um); the
 #'   detected rate is computed for the pairs that have one
-#' @return data.frame: found_by, of, group ("all" / "plastics"), size_class
+#' @param areas coverage_areas(): the area each instrument covered (its image,
+#'   else the hull of its particles); NULL = the hulls
+#' @return data.frame: found_by, of, found_by_area ("image" / "hull": the area
+#'   of the finding instrument used), group ("all" / "plastics"), size_class
 #'   (incl. "all sizes"), n_base; identified: n_found, rate_pct, ci_low_pct,
 #'   ci_high_pct, n_found_true (sum of p_true), rate_true_pct; detected:
 #'   gate_um, n_detected, detected_pct, det_ci_low_pct, det_ci_high_pct,
 #'   det_chance_expected, detected_corrected_pct
-detection_rates <- function(aligned, matches, config, gates = list()) {
+detection_rates <- function(aligned, matches, config, gates = list(), areas = NULL) {
   adapt <- cfg_value(config, "match_adaptive_dist_factor")
   min_size <- cfg_value(config, "min_particle_size_um")
   plastic_fams <- c(synthetic_families, semi_synthetic_families)
@@ -68,11 +168,11 @@ detection_rates <- function(aligned, matches, config, gates = list()) {
       keep <- quality_passes(base, prefix, config) &
         (is.na(base$feret_max_um) | base$feret_max_um >= min_size) &
         is.finite(base$x_aligned) & is.finite(base$y_aligned)
-      # Inside the area the other instrument covered (its convex hull)
+      # Inside the area the other instrument covered (its image, else its hull)
       ox <- other$x_aligned; oy <- other$y_aligned
       fin <- is.finite(ox) & is.finite(oy)
-      h <- grDevices::chull(ox[fin], oy[fin])
-      inside <- .points_in_polygon(base$x_aligned, base$y_aligned, ox[fin][h], oy[fin][h])
+      area <- .other_area(areas, other_role, ox[fin], oy[fin])
+      inside <- .points_in_polygon(base$x_aligned, base$y_aligned, area$x, area$y)
       # A particle the other instrument matched was within its reach, even when
       # it lies just outside the hull of the other's particles
       ids <- as.character(m[[id_cols[dir]]])
@@ -112,7 +212,8 @@ detection_rates <- function(aligned, matches, config, gates = list()) {
           k_true <- if (all(is.na(p_true[found & s])) && k > 0) NA_real_
                     else sum(p_true[found & s], na.rm = TRUE)
           rows[[length(rows) + 1]] <- data.frame(
-            found_by = other_role, of = base_role, group = grp, size_class = sc,
+            found_by = other_role, of = base_role, found_by_area = area$source,
+            group = grp, size_class = sc,
             n_base = n, n_found = k,
             rate_pct = if (n > 0) round(100 * k / n, 1) else NA_real_,
             ci_low_pct = round(100 * ci$low, 1), ci_high_pct = round(100 * ci$high, 1),
@@ -148,7 +249,8 @@ detection_rates <- function(aligned, matches, config, gates = list()) {
 #'                         (min_particle_size_um) or the two sizes differ by
 #'                         more than match_max_size_ratio
 #'   not_found             nothing of the other within the gate
-#'   outside_area          outside the area the other instrument covered
+#'   outside_area          outside the area the other instrument covered (its
+#'                         image, else the hull of its particles; coverage_areas())
 #' with p_chance, the chance of an unrelated particle of the other within the
 #' gate (its density): on a dense field part of the "found" statuses is chance.
 #'
@@ -156,7 +258,7 @@ detection_rates <- function(aligned, matches, config, gates = list()) {
 #' @return data.frame(of, found_by, particle_id, passes, status, partner_id,
 #'   partner_material, partner_quality, partner_passes, partner_distance_um,
 #'   gate_um, p_chance)
-partner_status <- function(aligned, matches, config, gates = list()) {
+partner_status <- function(aligned, matches, config, gates = list(), areas = NULL) {
   adapt <- cfg_value(config, "match_adaptive_dist_factor")
   min_size <- cfg_value(config, "min_particle_size_um")
   pfx <- function(role) if (role == "ftir_perkin") "ftir" else role
@@ -176,9 +278,9 @@ partner_status <- function(aligned, matches, config, gates = list()) {
       if (nrow(b) == 0 || nrow(o) < 3) next
       b_pass <- quality_passes(b, pfx(roles[dir]), config)
       o_pass <- quality_passes(o, pfx(roles[3 - dir]), config)
-      h <- grDevices::chull(o$x_aligned, o$y_aligned)
+      area <- .other_area(areas, roles[3 - dir], o$x_aligned, o$y_aligned)
       ids_b <- as.character(m[[id_cols[dir]]]); ids_o <- as.character(m[[id_cols[3 - dir]]])
-      inside <- .points_in_polygon(b$x_aligned, b$y_aligned, o$x_aligned[h], o$y_aligned[h]) |
+      inside <- .points_in_polygon(b$x_aligned, b$y_aligned, area$x, area$y) |
         as.character(b$particle_id) %in% ids_b
       g_i <- pmax(gate, adapt * ifelse(is.finite(b$major_um %||% NA), b$major_um, 0))
       nn <- RANN::nn2(cbind(o$x_aligned, o$y_aligned), cbind(b$x_aligned, b$y_aligned), k = 1)

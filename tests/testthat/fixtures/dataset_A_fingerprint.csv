@@ -45,7 +45,7 @@
 "detection","ftir_bruker|ftir_perkin|all|100-200:n_base",15
 "detection","ftir_bruker|ftir_perkin|all|100-200:n_detected",11
 "detection","ftir_bruker|ftir_perkin|all|100-200:n_found",11
-"detection","ftir_bruker|ftir_perkin|all|20-50:n_base",3
+"detection","ftir_bruker|ftir_perkin|all|20-50:n_base",4
 "detection","ftir_bruker|ftir_perkin|all|20-50:n_detected",1
 "detection","ftir_bruker|ftir_perkin|all|20-50:n_found",1
 "detection","ftir_bruker|ftir_perkin|all|50-100:n_base",3
@@ -54,13 +54,13 @@
 "detection","ftir_bruker|ftir_perkin|all|>200:n_base",2
 "detection","ftir_bruker|ftir_perkin|all|>200:n_detected",2
 "detection","ftir_bruker|ftir_perkin|all|>200:n_found",2
-"detection","ftir_bruker|ftir_perkin|all|all sizes:n_base",23
+"detection","ftir_bruker|ftir_perkin|all|all sizes:n_base",24
 "detection","ftir_bruker|ftir_perkin|all|all sizes:n_detected",17
 "detection","ftir_bruker|ftir_perkin|all|all sizes:n_found",17
 "detection","ftir_bruker|ftir_perkin|plastics|100-200:n_base",15
 "detection","ftir_bruker|ftir_perkin|plastics|100-200:n_detected",11
 "detection","ftir_bruker|ftir_perkin|plastics|100-200:n_found",11
-"detection","ftir_bruker|ftir_perkin|plastics|20-50:n_base",3
+"detection","ftir_bruker|ftir_perkin|plastics|20-50:n_base",4
 "detection","ftir_bruker|ftir_perkin|plastics|20-50:n_detected",1
 "detection","ftir_bruker|ftir_perkin|plastics|20-50:n_found",1
 "detection","ftir_bruker|ftir_perkin|plastics|50-100:n_base",3
@@ -69,13 +69,13 @@
 "detection","ftir_bruker|ftir_perkin|plastics|>200:n_base",2
 "detection","ftir_bruker|ftir_perkin|plastics|>200:n_detected",2
 "detection","ftir_bruker|ftir_perkin|plastics|>200:n_found",2
-"detection","ftir_bruker|ftir_perkin|plastics|all sizes:n_base",23
+"detection","ftir_bruker|ftir_perkin|plastics|all sizes:n_base",24
 "detection","ftir_bruker|ftir_perkin|plastics|all sizes:n_detected",17
 "detection","ftir_bruker|ftir_perkin|plastics|all sizes:n_found",17
 "detection","ftir_bruker|ldir|all|100-200:n_base",15
 "detection","ftir_bruker|ldir|all|100-200:n_detected",12
 "detection","ftir_bruker|ldir|all|100-200:n_found",11
-"detection","ftir_bruker|ldir|all|20-50:n_base",3
+"detection","ftir_bruker|ldir|all|20-50:n_base",4
 "detection","ftir_bruker|ldir|all|20-50:n_detected",1
 "detection","ftir_bruker|ldir|all|20-50:n_found",1
 "detection","ftir_bruker|ldir|all|50-100:n_base",4
@@ -84,13 +84,13 @@
 "detection","ftir_bruker|ldir|all|>200:n_base",2
 "detection","ftir_bruker|ldir|all|>200:n_detected",2
 "detection","ftir_bruker|ldir|all|>200:n_found",2
-"detection","ftir_bruker|ldir|all|all sizes:n_base",24
+"detection","ftir_bruker|ldir|all|all sizes:n_base",25
 "detection","ftir_bruker|ldir|all|all sizes:n_detected",18
 "detection","ftir_bruker|ldir|all|all sizes:n_found",17
 "detection","ftir_bruker|ldir|plastics|100-200:n_base",15
 "detection","ftir_bruker|ldir|plastics|100-200:n_detected",12
 "detection","ftir_bruker|ldir|plastics|100-200:n_found",11
-"detection","ftir_bruker|ldir|plastics|20-50:n_base",3
+"detection","ftir_bruker|ldir|plastics|20-50:n_base",4
 "detection","ftir_bruker|ldir|plastics|20-50:n_detected",1
 "detection","ftir_bruker|ldir|plastics|20-50:n_found",1
 "detection","ftir_bruker|ldir|plastics|50-100:n_base",4
@@ -99,13 +99,13 @@
 "detection","ftir_bruker|ldir|plastics|>200:n_base",2
 "detection","ftir_bruker|ldir|plastics|>200:n_detected",2
 "detection","ftir_bruker|ldir|plastics|>200:n_found",2
-"detection","ftir_bruker|ldir|plastics|all sizes:n_base",24
+"detection","ftir_bruker|ldir|plastics|all sizes:n_base",25
 "detection","ftir_bruker|ldir|plastics|all sizes:n_detected",18
 "detection","ftir_bruker|ldir|plastics|all sizes:n_found",17
 "detection","ftir_bruker|raman|all|100-200:n_base",15
 "detection","ftir_bruker|raman|all|100-200:n_detected",14
 "detection","ftir_bruker|raman|all|100-200:n_found",14
-"detection","ftir_bruker|raman|all|20-50:n_base",3
+"detection","ftir_bruker|raman|all|20-50:n_base",4
 "detection","ftir_bruker|raman|all|20-50:n_detected",2
 "detection","ftir_bruker|raman|all|20-50:n_found",1
 "detection","ftir_bruker|raman|all|50-100:n_base",4
@@ -114,13 +114,13 @@
 "detection","ftir_bruker|raman|all|>200:n_base",2
 "detection","ftir_bruker|raman|all|>200:n_detected",1
 "detection","ftir_bruker|raman|all|>200:n_found",1
-"detection","ftir_bruker|raman|all|all sizes:n_base",24
+"detection","ftir_bruker|raman|all|all sizes:n_base",25
 "detection","ftir_bruker|raman|all|all sizes:n_detected",21
 "detection","ftir_bruker|raman|all|all sizes:n_found",20
 "detection","ftir_bruker|raman|plastics|100-200:n_base",15
 "detection","ftir_bruker|raman|plastics|100-200:n_detected",14
 "detection","ftir_bruker|raman|plastics|100-200:n_found",14
-"detection","ftir_bruker|raman|plastics|20-50:n_base",3
+"detection","ftir_bruker|raman|plastics|20-50:n_base",4
 "detection","ftir_bruker|raman|plastics|20-50:n_detected",2
 "detection","ftir_bruker|raman|plastics|20-50:n_found",1
 "detection","ftir_bruker|raman|plastics|50-100:n_base",4
@@ -129,7 +129,7 @@
 "detection","ftir_bruker|raman|plastics|>200:n_base",2
 "detection","ftir_bruker|raman|plastics|>200:n_detected",1
 "detection","ftir_bruker|raman|plastics|>200:n_found",1
-"detection","ftir_bruker|raman|plastics|all sizes:n_base",24
+"detection","ftir_bruker|raman|plastics|all sizes:n_base",25
 "detection","ftir_bruker|raman|plastics|all sizes:n_detected",21
 "detection","ftir_bruker|raman|plastics|all sizes:n_found",20
 "detection","ftir_perkin|ftir_bruker|all|100-200:n_base",11
@@ -162,8 +162,8 @@
 "detection","ftir_perkin|ftir_bruker|plastics|all sizes:n_base",31
 "detection","ftir_perkin|ftir_bruker|plastics|all sizes:n_detected",23
 "detection","ftir_perkin|ftir_bruker|plastics|all sizes:n_found",17
-"detection","ftir_perkin|ldir|all|100-200:n_base",10
-"detection","ftir_perkin|ldir|all|100-200:n_detected",10
+"detection","ftir_perkin|ldir|all|100-200:n_base",11
+"detection","ftir_perkin|ldir|all|100-200:n_detected",11
 "detection","ftir_perkin|ldir|all|100-200:n_found",9
 "detection","ftir_perkin|ldir|all|20-50:n_base",3
 "detection","ftir_perkin|ldir|all|20-50:n_detected",3
@@ -174,11 +174,11 @@
 "detection","ftir_perkin|ldir|all|>200:n_base",13
 "detection","ftir_perkin|ldir|all|>200:n_detected",13
 "detection","ftir_perkin|ldir|all|>200:n_found",13
-"detection","ftir_perkin|ldir|all|all sizes:n_base",32
-"detection","ftir_perkin|ldir|all|all sizes:n_detected",32
+"detection","ftir_perkin|ldir|all|all sizes:n_base",33
+"detection","ftir_perkin|ldir|all|all sizes:n_detected",33
 "detection","ftir_perkin|ldir|all|all sizes:n_found",31
-"detection","ftir_perkin|ldir|plastics|100-200:n_base",10
-"detection","ftir_perkin|ldir|plastics|100-200:n_detected",10
+"detection","ftir_perkin|ldir|plastics|100-200:n_base",11
+"detection","ftir_perkin|ldir|plastics|100-200:n_detected",11
 "detection","ftir_perkin|ldir|plastics|100-200:n_found",9
 "detection","ftir_perkin|ldir|plastics|20-50:n_base",3
 "detection","ftir_perkin|ldir|plastics|20-50:n_detected",3
@@ -189,8 +189,8 @@
 "detection","ftir_perkin|ldir|plastics|>200:n_base",13
 "detection","ftir_perkin|ldir|plastics|>200:n_detected",13
 "detection","ftir_perkin|ldir|plastics|>200:n_found",13
-"detection","ftir_perkin|ldir|plastics|all sizes:n_base",32
-"detection","ftir_perkin|ldir|plastics|all sizes:n_detected",32
+"detection","ftir_perkin|ldir|plastics|all sizes:n_base",33
+"detection","ftir_perkin|ldir|plastics|all sizes:n_detected",33
 "detection","ftir_perkin|ldir|plastics|all sizes:n_found",31
 "detection","ftir_perkin|raman|all|100-200:n_base",11
 "detection","ftir_perkin|raman|all|100-200:n_detected",11
@@ -252,7 +252,7 @@
 "detection","ldir|ftir_bruker|plastics|all sizes:n_base",29
 "detection","ldir|ftir_bruker|plastics|all sizes:n_detected",22
 "detection","ldir|ftir_bruker|plastics|all sizes:n_found",17
-"detection","ldir|ftir_perkin|all|100-200:n_base",12
+"detection","ldir|ftir_perkin|all|100-200:n_base",13
 "detection","ldir|ftir_perkin|all|100-200:n_detected",12
 "detection","ldir|ftir_perkin|all|100-200:n_found",12
 "detection","ldir|ftir_perkin|all|20-50:n_base",3
@@ -264,10 +264,10 @@
 "detection","ldir|ftir_perkin|all|>200:n_base",10
 "detection","ldir|ftir_perkin|all|>200:n_detected",10
 "detection","ldir|ftir_perkin|all|>200:n_found",10
-"detection","ldir|ftir_perkin|all|all sizes:n_base",31
+"detection","ldir|ftir_perkin|all|all sizes:n_base",32
 "detection","ldir|ftir_perkin|all|all sizes:n_detected",31
 "detection","ldir|ftir_perkin|all|all sizes:n_found",31
-"detection","ldir|ftir_perkin|plastics|100-200:n_base",12
+"detection","ldir|ftir_perkin|plastics|100-200:n_base",13
 "detection","ldir|ftir_perkin|plastics|100-200:n_detected",12
 "detection","ldir|ftir_perkin|plastics|100-200:n_found",12
 "detection","ldir|ftir_perkin|plastics|20-50:n_base",3
@@ -279,10 +279,10 @@
 "detection","ldir|ftir_perkin|plastics|>200:n_base",10
 "detection","ldir|ftir_perkin|plastics|>200:n_detected",10
 "detection","ldir|ftir_perkin|plastics|>200:n_found",10
-"detection","ldir|ftir_perkin|plastics|all sizes:n_base",31
+"detection","ldir|ftir_perkin|plastics|all sizes:n_base",32
 "detection","ldir|ftir_perkin|plastics|all sizes:n_detected",31
 "detection","ldir|ftir_perkin|plastics|all sizes:n_found",31
-"detection","ldir|raman|all|100-200:n_base",12
+"detection","ldir|raman|all|100-200:n_base",13
 "detection","ldir|raman|all|100-200:n_detected",12
 "detection","ldir|raman|all|100-200:n_found",12
 "detection","ldir|raman|all|20-50:n_base",3
@@ -294,10 +294,10 @@
 "detection","ldir|raman|all|>200:n_base",10
 "detection","ldir|raman|all|>200:n_detected",10
 "detection","ldir|raman|all|>200:n_found",10
-"detection","ldir|raman|all|all sizes:n_base",31
+"detection","ldir|raman|all|all sizes:n_base",32
 "detection","ldir|raman|all|all sizes:n_detected",31
 "detection","ldir|raman|all|all sizes:n_found",31
-"detection","ldir|raman|plastics|100-200:n_base",12
+"detection","ldir|raman|plastics|100-200:n_base",13
 "detection","ldir|raman|plastics|100-200:n_detected",12
 "detection","ldir|raman|plastics|100-200:n_found",12
 "detection","ldir|raman|plastics|20-50:n_base",3
@@ -309,7 +309,7 @@
 "detection","ldir|raman|plastics|>200:n_base",10
 "detection","ldir|raman|plastics|>200:n_detected",10
 "detection","ldir|raman|plastics|>200:n_found",10
-"detection","ldir|raman|plastics|all sizes:n_base",31
+"detection","ldir|raman|plastics|all sizes:n_base",32
 "detection","ldir|raman|plastics|all sizes:n_detected",31
 "detection","ldir|raman|plastics|all sizes:n_found",31
 "detection","raman|ftir_bruker|all|100-200:n_base",11
@@ -375,7 +375,7 @@
 "detection","raman|ldir|all|100-200:n_base",12
 "detection","raman|ldir|all|100-200:n_detected",12
 "detection","raman|ldir|all|100-200:n_found",10
-"detection","raman|ldir|all|20-50:n_base",6
+"detection","raman|ldir|all|20-50:n_base",7
 "detection","raman|ldir|all|20-50:n_detected",4
 "detection","raman|ldir|all|20-50:n_found",4
 "detection","raman|ldir|all|50-100:n_base",7
@@ -384,13 +384,13 @@
 "detection","raman|ldir|all|>200:n_base",11
 "detection","raman|ldir|all|>200:n_detected",10
 "detection","raman|ldir|all|>200:n_found",10
-"detection","raman|ldir|all|all sizes:n_base",36
+"detection","raman|ldir|all|all sizes:n_base",37
 "detection","raman|ldir|all|all sizes:n_detected",33
 "detection","raman|ldir|all|all sizes:n_found",31
 "detection","raman|ldir|plastics|100-200:n_base",12
 "detection","raman|ldir|plastics|100-200:n_detected",12
 "detection","raman|ldir|plastics|100-200:n_found",10
-"detection","raman|ldir|plastics|20-50:n_base",6
+"detection","raman|ldir|plastics|20-50:n_base",7
 "detection","raman|ldir|plastics|20-50:n_detected",4
 "detection","raman|ldir|plastics|20-50:n_found",4
 "detection","raman|ldir|plastics|50-100:n_base",7
@@ -399,31 +399,31 @@
 "detection","raman|ldir|plastics|>200:n_base",11
 "detection","raman|ldir|plastics|>200:n_detected",10
 "detection","raman|ldir|plastics|>200:n_found",10
-"detection","raman|ldir|plastics|all sizes:n_base",36
+"detection","raman|ldir|plastics|all sizes:n_base",37
 "detection","raman|ldir|plastics|all sizes:n_detected",33
 "detection","raman|ldir|plastics|all sizes:n_found",31
 "detection_pct","ftir_bruker|raman|all|100-200:rate_true_pct",92.3
-"detection_pct","ftir_bruker|raman|all|20-50:rate_true_pct",26.7
+"detection_pct","ftir_bruker|raman|all|20-50:rate_true_pct",20
 "detection_pct","ftir_bruker|raman|all|50-100:rate_true_pct",99.9
 "detection_pct","ftir_bruker|raman|all|>200:rate_true_pct",49.3
-"detection_pct","ftir_bruker|raman|all|all sizes:rate_true_pct",81.8
+"detection_pct","ftir_bruker|raman|all|all sizes:rate_true_pct",78.5
 "detection_pct","ftir_bruker|raman|plastics|100-200:rate_true_pct",92.3
-"detection_pct","ftir_bruker|raman|plastics|20-50:rate_true_pct",26.7
+"detection_pct","ftir_bruker|raman|plastics|20-50:rate_true_pct",20
 "detection_pct","ftir_bruker|raman|plastics|50-100:rate_true_pct",99.9
 "detection_pct","ftir_bruker|raman|plastics|>200:rate_true_pct",49.3
-"detection_pct","ftir_bruker|raman|plastics|all sizes:rate_true_pct",81.8
+"detection_pct","ftir_bruker|raman|plastics|all sizes:rate_true_pct",78.5
 "detection_pct","ftir_perkin|ftir_bruker|all|20-50:rate_true_pct",0
 "detection_pct","ftir_perkin|ftir_bruker|plastics|20-50:rate_true_pct",0
-"detection_pct","ftir_perkin|ldir|all|100-200:rate_true_pct",90
+"detection_pct","ftir_perkin|ldir|all|100-200:rate_true_pct",81.8
 "detection_pct","ftir_perkin|ldir|all|20-50:rate_true_pct",100
 "detection_pct","ftir_perkin|ldir|all|50-100:rate_true_pct",99.6
 "detection_pct","ftir_perkin|ldir|all|>200:rate_true_pct",100
-"detection_pct","ftir_perkin|ldir|all|all sizes:rate_true_pct",96.8
-"detection_pct","ftir_perkin|ldir|plastics|100-200:rate_true_pct",90
+"detection_pct","ftir_perkin|ldir|all|all sizes:rate_true_pct",93.9
+"detection_pct","ftir_perkin|ldir|plastics|100-200:rate_true_pct",81.8
 "detection_pct","ftir_perkin|ldir|plastics|20-50:rate_true_pct",100
 "detection_pct","ftir_perkin|ldir|plastics|50-100:rate_true_pct",99.6
 "detection_pct","ftir_perkin|ldir|plastics|>200:rate_true_pct",100
-"detection_pct","ftir_perkin|ldir|plastics|all sizes:rate_true_pct",96.8
+"detection_pct","ftir_perkin|ldir|plastics|all sizes:rate_true_pct",93.9
 "detection_pct","ftir_perkin|raman|all|100-200:rate_true_pct",100
 "detection_pct","ftir_perkin|raman|all|20-50:rate_true_pct",100
 "detection_pct","ftir_perkin|raman|all|50-100:rate_true_pct",100
@@ -436,26 +436,26 @@
 "detection_pct","ftir_perkin|raman|plastics|all sizes:rate_true_pct",99.2
 "detection_pct","ldir|ftir_bruker|all|20-50:rate_true_pct",0
 "detection_pct","ldir|ftir_bruker|plastics|20-50:rate_true_pct",0
-"detection_pct","ldir|ftir_perkin|all|100-200:rate_true_pct",100
+"detection_pct","ldir|ftir_perkin|all|100-200:rate_true_pct",92.3
 "detection_pct","ldir|ftir_perkin|all|20-50:rate_true_pct",100
 "detection_pct","ldir|ftir_perkin|all|50-100:rate_true_pct",99.6
 "detection_pct","ldir|ftir_perkin|all|>200:rate_true_pct",100
-"detection_pct","ldir|ftir_perkin|all|all sizes:rate_true_pct",99.9
-"detection_pct","ldir|ftir_perkin|plastics|100-200:rate_true_pct",100
+"detection_pct","ldir|ftir_perkin|all|all sizes:rate_true_pct",96.8
+"detection_pct","ldir|ftir_perkin|plastics|100-200:rate_true_pct",92.3
 "detection_pct","ldir|ftir_perkin|plastics|20-50:rate_true_pct",100
 "detection_pct","ldir|ftir_perkin|plastics|50-100:rate_true_pct",99.6
 "detection_pct","ldir|ftir_perkin|plastics|>200:rate_true_pct",100
-"detection_pct","ldir|ftir_perkin|plastics|all sizes:rate_true_pct",99.9
-"detection_pct","ldir|raman|all|100-200:rate_true_pct",100
+"detection_pct","ldir|ftir_perkin|plastics|all sizes:rate_true_pct",96.8
+"detection_pct","ldir|raman|all|100-200:rate_true_pct",92.3
 "detection_pct","ldir|raman|all|20-50:rate_true_pct",100
 "detection_pct","ldir|raman|all|50-100:rate_true_pct",100
 "detection_pct","ldir|raman|all|>200:rate_true_pct",99.2
-"detection_pct","ldir|raman|all|all sizes:rate_true_pct",99.7
-"detection_pct","ldir|raman|plastics|100-200:rate_true_pct",100
+"detection_pct","ldir|raman|all|all sizes:rate_true_pct",96.6
+"detection_pct","ldir|raman|plastics|100-200:rate_true_pct",92.3
 "detection_pct","ldir|raman|plastics|20-50:rate_true_pct",100
 "detection_pct","ldir|raman|plastics|50-100:rate_true_pct",100
 "detection_pct","ldir|raman|plastics|>200:rate_true_pct",99.2
-"detection_pct","ldir|raman|plastics|all sizes:rate_true_pct",99.7
+"detection_pct","ldir|raman|plastics|all sizes:rate_true_pct",96.6
 "detection_pct","raman|ftir_bruker|all|100-200:rate_true_pct",52.7
 "detection_pct","raman|ftir_bruker|all|20-50:rate_true_pct",14.3
 "detection_pct","raman|ftir_bruker|all|50-100:rate_true_pct",49.9
@@ -477,15 +477,15 @@
 "detection_pct","raman|ftir_perkin|plastics|>200:rate_true_pct",88.6
 "detection_pct","raman|ftir_perkin|plastics|all sizes:rate_true_pct",90.9
 "detection_pct","raman|ldir|all|100-200:rate_true_pct",83.3
-"detection_pct","raman|ldir|all|20-50:rate_true_pct",66.7
+"detection_pct","raman|ldir|all|20-50:rate_true_pct",57.1
 "detection_pct","raman|ldir|all|50-100:rate_true_pct",100
 "detection_pct","raman|ldir|all|>200:rate_true_pct",90.2
-"detection_pct","raman|ldir|all|all sizes:rate_true_pct",85.9
+"detection_pct","raman|ldir|all|all sizes:rate_true_pct",83.6
 "detection_pct","raman|ldir|plastics|100-200:rate_true_pct",83.3
-"detection_pct","raman|ldir|plastics|20-50:rate_true_pct",66.7
+"detection_pct","raman|ldir|plastics|20-50:rate_true_pct",57.1
 "detection_pct","raman|ldir|plastics|50-100:rate_true_pct",100
 "detection_pct","raman|ldir|plastics|>200:rate_true_pct",90.2
-"detection_pct","raman|ldir|plastics|all sizes:rate_true_pct",85.9
+"detection_pct","raman|ldir|plastics|all sizes:rate_true_pct",83.6
 "ldir_position","A10:x_um",556.05186298139
 "ldir_position","A10:y_um",1083.68442887134
 "ldir_position","A11:x_um",2020.84755180599
@@ -856,26 +856,24 @@
 "pair","matched_ldir_raman.csv|A8|74",6.56592916941269
 "pair","matched_ldir_raman.csv|A9|3",10.0101722062365
 "partner_status","ftir_bruker|ftir_perkin|matched",17
-"partner_status","ftir_bruker|ftir_perkin|not_found",13
-"partner_status","ftir_bruker|ftir_perkin|outside_area",5
-"partner_status","ftir_bruker|ftir_perkin|this_below_cutoff",6
+"partner_status","ftir_bruker|ftir_perkin|not_found",14
+"partner_status","ftir_bruker|ftir_perkin|outside_area",1
+"partner_status","ftir_bruker|ftir_perkin|this_below_cutoff",9
+"partner_status","ftir_bruker|ldir|both_below_cutoff",1
 "partner_status","ftir_bruker|ldir|matched",17
-"partner_status","ftir_bruker|ldir|not_found",13
-"partner_status","ftir_bruker|ldir|outside_area",2
+"partner_status","ftir_bruker|ldir|not_found",14
 "partner_status","ftir_bruker|ldir|partner_below_cutoff",1
 "partner_status","ftir_bruker|ldir|this_below_cutoff",8
 "partner_status","ftir_bruker|raman|matched",20
-"partner_status","ftir_bruker|raman|not_found",10
-"partner_status","ftir_bruker|raman|outside_area",3
+"partner_status","ftir_bruker|raman|not_found",12
 "partner_status","ftir_bruker|raman|partner_not_matchable",1
-"partner_status","ftir_bruker|raman|this_below_cutoff",7
+"partner_status","ftir_bruker|raman|this_below_cutoff",8
 "partner_status","ftir_perkin|ftir_bruker|matched",17
 "partner_status","ftir_perkin|ftir_bruker|not_found",8
 "partner_status","ftir_perkin|ftir_bruker|outside_area",2
 "partner_status","ftir_perkin|ftir_bruker|partner_below_cutoff",6
 "partner_status","ftir_perkin|ldir|matched",31
-"partner_status","ftir_perkin|ldir|outside_area",1
-"partner_status","ftir_perkin|ldir|partner_below_cutoff",1
+"partner_status","ftir_perkin|ldir|partner_below_cutoff",2
 "partner_status","ftir_perkin|raman|matched",33
 "partner_status","ldir|ftir_bruker|both_below_cutoff",1
 "partner_status","ldir|ftir_bruker|matched",17
@@ -884,13 +882,12 @@
 "partner_status","ldir|ftir_bruker|partner_below_cutoff",5
 "partner_status","ldir|ftir_bruker|this_below_cutoff",1
 "partner_status","ldir|ftir_perkin|matched",31
-"partner_status","ldir|ftir_perkin|not_found",3
-"partner_status","ldir|ftir_perkin|outside_area",5
-"partner_status","ldir|ftir_perkin|this_below_cutoff",1
+"partner_status","ldir|ftir_perkin|not_found",6
+"partner_status","ldir|ftir_perkin|outside_area",1
+"partner_status","ldir|ftir_perkin|this_below_cutoff",2
 "partner_status","ldir|raman|matched",31
-"partner_status","ldir|raman|not_found",3
-"partner_status","ldir|raman|outside_area",4
-"partner_status","ldir|raman|this_below_cutoff",2
+"partner_status","ldir|raman|not_found",6
+"partner_status","ldir|raman|this_below_cutoff",3
 "partner_status","raman|ftir_bruker|matched",20
 "partner_status","raman|ftir_bruker|not_found",8
 "partner_status","raman|ftir_bruker|outside_area",3
@@ -899,8 +896,8 @@
 "partner_status","raman|ftir_perkin|not_found",3
 "partner_status","raman|ftir_perkin|outside_area",2
 "partner_status","raman|ldir|matched",31
-"partner_status","raman|ldir|not_found",3
-"partner_status","raman|ldir|outside_area",2
+"partner_status","raman|ldir|not_found",4
+"partner_status","raman|ldir|outside_area",1
 "partner_status","raman|ldir|partner_below_cutoff",2
 "size_agreement","ftir_bruker_ftir_perkin|ce_diameter|100-200:ccc_ci_high",0.269120205305691
 "size_agreement","ftir_bruker_ftir_perkin|ce_diameter|100-200:ccc_ci_low",0.00881739269463842

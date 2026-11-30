@@ -5,6 +5,19 @@ change results on existing data are marked **(results)**.
 
 ## [Unreleased]
 
+### Changed
+- **(results)** Detection rates and partner status: "outside the area" of an
+  instrument is now its image (`00_manifest/images.json`), mapped into the
+  shared frame with that instrument's transform (`coverage_areas()`,
+  `R/detection_rates.R`), not the convex hull of its particles, which on a
+  sparse filter is much smaller than the scan and dropped real misses from the
+  rates (dataset A: LDIR A19 was "outside_area" against Raman, now
+  "not_found"). The hull is used when an instrument has no image or an image
+  placed from the particle extent (`particle_extent_approx`), and the log says
+  so. New column `found_by_area` ("image" / "hull") in
+  `07_diagnostics/detection_rates.csv`. Matching unchanged; dataset A
+  fingerprint updated for the detection-rate and partner-status values only.
+
 ### Added
 - Size agreement between instruments (`R/size_agreement.R`, called from
   `run_pipeline()`): on the primary pairs of every matched table, Bland-Altman

@@ -159,7 +159,15 @@ estimate of 0.6 / 0.5 / 0.1 pairs; with the fitted weight they were 1.4 / 3.0
 Σ(1 − p_true) stays within 3 of the actual number of wrong pairs. Detection rates
 (`07_diagnostics/detection_rates.csv`) give, per instrument pair and
 direction, the share of one instrument's particles that the other also found,
-by size class, with Wilson 95% intervals; dataset A, all sizes: LDIR finds
+by size class, with Wilson 95% intervals. A particle counts only inside the
+area the other instrument covered: its image (`00_manifest/images.json`),
+mapped into the shared frame with that instrument's transform (an affine map
+recovered from its own particles; residual 0.0 µm on dataset A). The convex
+hull of the other's particles stands in only when it has no image, or an image
+placed from the particle extent (provenance `particle_extent_approx`); the
+column `found_by_area` says which. On a sparse filter the hull is much smaller
+than the scan and drops real misses (dataset A: LDIR A19, 130 µm PET, inside the
+Raman image but outside the Raman particles' hull). Dataset A, all sizes: LDIR finds
 78% (62–88%) of the Raman particles in its area, Raman 90% (75–97%) of the
 LDIR particles.
 
