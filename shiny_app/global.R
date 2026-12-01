@@ -120,6 +120,10 @@ source(file.path(.pipeline_r_dir, "08b_material_map.R"), local = TRUE)
 # Wilson intervals for agreement and detection rates (wilson_interval)
 source(file.path(.pipeline_r_dir, "rate_intervals.R"), local = TRUE)
 
+# Chance of an unrelated partner (chance_partner_rate): Match Details gives the
+# same p_chance as the pipeline's partner status (05_matches/partner_status.csv)
+source(file.path(.pipeline_r_dir, "align_helpers.R"), local = TRUE)
+
 # Size agreement statistics and Bland-Altman plot (plot_size_agreement): the
 # report redraws the pipeline's plots from the run's matched tables
 source(file.path(.pipeline_r_dir, "size_agreement.R"), local = TRUE)
@@ -4018,13 +4022,10 @@ spot_lookup <- function(x, y, len, other, gate, settings, role = NULL) {
     out$inside_area <- .in_hull(x, y, ox, oy)
     out$area_source <- "hull"
   }
-  # Chance of an unrelated particle of this instrument within the radius
-  hx <- ox[ok]; hy <- oy[ok]
-  if (length(hx) >= 3) {
-    h <- grDevices::chull(hx, hy)
-    area <- abs(sum(hx[h] * c(hy[h][-1], hy[h][1]) - c(hx[h][-1], hx[h][1]) * hy[h])) / 2
-    if (area > 0) out$p_chance <- 1 - exp(-length(hx) / area * pi * out$radius^2)
-  }
+  # Chance of an unrelated particle of this instrument within the radius: the
+  # pipeline's own estimate (its density over the hull of all its particles),
+  # as in partner_status.csv
+  out$p_chance <- chance_partner_rate(ox, oy, out$radius)$p
   if (!any(within)) return(out)
   i <- which(within)[which.min(d[within])]
   q <- suppressWarnings(as.numeric(other$quality[i]))

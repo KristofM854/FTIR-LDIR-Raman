@@ -48,7 +48,10 @@ change results on existing data are marked **(results)**.
   particles' lengths and used the Feret max when there was no major axis
   (dataset A: LDIR A19 searched 65 µm against Raman, the pipeline 21.2 µm);
   on dataset A, 73 of 158 unmatched particle/instrument lookups differed from
-  `05_matches/partner_status.csv` in status or radius, now none. Matching unchanged; dataset A
+  `05_matches/partner_status.csv` in status or radius, now none. The "chance of an
+  unrelated particle this close" is the pipeline's own estimate
+  (`chance_partner_rate()`, sourced by the viewer instead of a copy of the
+  formula): the same `p_chance` as `partner_status.csv`. Matching unchanged; dataset A
   fingerprint updated for the detection-rate and partner-status values only.
 - **(results)** Dataset A uses the Bruker Lumos image
   (`examples/dataset_A/FTIR_bruker_image.png`, placed from its OPUS values in

@@ -15,6 +15,8 @@
   skip_if_not(file.exists(gpath), "shiny_app/global.R not found")
   env <- new.env(parent = globalenv())
   env$classify_family_vec <- function(x) x
+  # global.R sources these pipeline helpers; its source() lines are skipped here
+  sys.source(file.path(REPO_ROOT, "R", "align_helpers.R"), envir = env)
   # Deterministic manifest so the gate resolves to a known value.
   env$load_run_manifest <- function(run_dir)
     list(config_snapshot = list(match_dist_threshold_ldir_um = 250))
@@ -469,4 +471,17 @@ test_that("Match Details: the search radius is the pipeline's gate, max(gate, 0.
   expect_true(lk2$found); expect_equal(lk2$id, "R1"); expect_equal(lk2$n_within, 2L)
   # No major axis: the gate itself (no Feret fallback)
   expect_equal(g$spot_lookup(0, 0, NA, other, 21.2, st)$radius, 21.2)
+})
+
+test_that("Match Details: p_chance is the pipeline's chance_partner_rate() at the gate", {
+  g <- .load_global_helpers()
+  st <- list(gates = c(ldir_raman = 21.2), gate_default = 50, min_size = 20, adapt = 0.15,
+             areas = list())
+  set.seed(1)
+  other <- data.frame(particle_id = paste0("R", 1:200), x = runif(200, 0, 5000),
+                      y = runif(200, 0, 5000), feret_max = 50, major_um = 50, quality = 90,
+                      material = "PET", passes_cutoff = TRUE, stringsAsFactors = FALSE)
+  lk <- g$spot_lookup(2500, 2500, 400, other, 21.2, st)      # radius 0.15 x 400 = 60 um
+  expect_equal(lk$p_chance, chance_partner_rate(other$x, other$y, 60)$p)
+  expect_equal(lk$p_chance, 1 - exp(-200 / chance_partner_rate(other$x, other$y, 1)$area_um2 * pi * 60^2))
 })
