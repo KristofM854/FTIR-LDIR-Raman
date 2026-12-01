@@ -1,0 +1,18 @@
+OPUS image placement (Bruker Lumos), dataset A (PET filter A, scan 260413)
+Block "Bitmap" values copied from the OPUS report of the measurement.
+PixelSizeX: 3.594501
+PixelSizeY: 3.594271
+Pos. X: 9940.860787
+Pos. Y: 2321.169819
+Size X: 2048
+Size Y: 1838
+Map Origin X and Y are derived from the OPUS image annotation of the
+measurement area (Annotation, Image No 1, type 9): centre X 40090.773438,
+Y 12062.975586, size CX 5028.623047, CY 5061.719238. The map origin is
+taken as its lower-left corner, centre minus half the size. This is our
+reading of the annotation, not a value OPUS labels as map origin.
+Fitting the particles visible in the image to the particle table gives
+37581.44 and 9564.49 instead (differences 5 and 32 um); the pipeline's
+table-to-image fit corrects such an offset.
+Map Origin X: 37576.46
+Map Origin Y: 9532.12

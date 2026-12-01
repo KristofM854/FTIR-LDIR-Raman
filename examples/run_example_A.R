@@ -20,6 +20,9 @@ output_dir        <- if (length(args) >= 1) args[1] else "output"
 ftir_file         <- file.path(D, "FTIR_perkin.csv")
 ftir_image        <- file.path(D, "FTIR_image.png")
 ftir_bruker_file  <- file.path(D, "FTIR_bruker.csv")
+ftir_bruker_image <- file.path(D, "FTIR_bruker_image.png")  # its OPUS placement,
+                                                            # FTIR_bruker_image.txt, is
+                                                            # found next to it by name
 raman_file        <- file.path(D, "Raman_data.csv")
 raman_image       <- file.path(D, "Raman_image_small.png")
 ldir_file         <- file.path(D, "LDIR_data.xlsx")
