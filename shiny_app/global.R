@@ -120,6 +120,10 @@ source(file.path(.pipeline_r_dir, "08b_material_map.R"), local = TRUE)
 # Wilson intervals for agreement and detection rates (wilson_interval)
 source(file.path(.pipeline_r_dir, "rate_intervals.R"), local = TRUE)
 
+# Chance of an unrelated partner (chance_partner_rate): Match Details gives the
+# same p_chance as the pipeline's partner status (05_matches/partner_status.csv)
+source(file.path(.pipeline_r_dir, "align_helpers.R"), local = TRUE)
+
 # Size agreement statistics and Bland-Altman plot (plot_size_agreement): the
 # report redraws the pipeline's plots from the run's matched tables
 source(file.path(.pipeline_r_dir, "size_agreement.R"), local = TRUE)
@@ -3926,10 +3930,25 @@ overlay_partner_class <- function(ps, shown) {
 OV_TO_ROLE <- c(ftir_pe = "ftir_perkin", ftir_bruker = "ftir_bruker",
                 raman = "raman", ldir = "ldir")
 
+#' The area each instrument covered, as the pipeline used it for the detection
+#' rates and partner status (07_diagnostics/coverage_areas.csv: its image in the
+#' shared frame, else the hull of its particles).
+#' @return Named list, run file role -> list(x, y, source); empty for a run
+#'   written before the file existed
+read_coverage_areas <- function(run_dir) {
+  f <- file.path(run_dir %||% "", "07_diagnostics", "coverage_areas.csv")
+  if (is.null(run_dir) || !file.exists(f)) return(list())
+  d <- tryCatch(utils::read.csv(f, stringsAsFactors = FALSE), error = function(e) NULL)
+  if (is.null(d) || !nrow(d) || !all(c("instrument", "source", "x", "y") %in% names(d)))
+    return(list())
+  d <- d[order(d$instrument, d$vertex %||% seq_len(nrow(d))), , drop = FALSE]
+  lapply(split(d, d$instrument), function(a) list(x = a$x, y = a$y, source = a$source[1]))
+}
+
 #' Settings of a run the spot lookup needs: the distance gate of every
 #' instrument pair (07_diagnostics/chance_pairs.csv, else the configured
 #' gate), the minimum size, the gate widening for large particles and the
-#' extent factor.
+#' area each instrument covered (read_coverage_areas()).
 spot_settings <- function(run_dir) {
   cfg <- tryCatch(load_run_manifest(run_dir)$config_snapshot, error = function(e) NULL)
   num <- function(k, d) {
@@ -3943,7 +3962,7 @@ spot_settings <- function(run_dir) {
        gate_default = num("match_dist_threshold_um", 50),
        min_size = num("min_particle_size_um", 20),
        adapt = num("match_adaptive_dist_factor", 0.15),
-       extent = num("match_extent_factor", 0.5))
+       areas = read_coverage_areas(run_dir))
 }
 
 #' The distance gate of an instrument pair (either order of the stem)
@@ -3970,42 +3989,43 @@ spot_gate <- function(settings, role_a, role_b) {
 
 #' What one instrument has around a position, from all its particles.
 #'
-#' A particle counts as "at this spot" within the pair's distance gate, widened
-#' like the matcher's: 0.15 x the anchor's length for large particles, and
-#' 0.5 x the larger of the two lengths (one centre inside the other particle).
+#' A particle counts as "at this spot" within the pipeline's gate for the
+#' partner status and the detection rates (R/detection_rates.R): the pair's
+#' distance gate, widened for a large anchor to match_adaptive_dist_factor
+#' (0.15) x its major axis; an anchor without a major axis gets the gate.
 #'
-#' @param x,y,len Anchor position (overlay frame) and length (um)
+#' @param x,y,len Anchor position (overlay frame) and major axis (um; NA = none)
 #' @param other Full particle table of the other instrument (x, y,
 #'   particle_id, feret_max, major_um, quality, material, passes_cutoff)
 #' @param gate Distance gate of the pair (um)
+#' @param role Run file role of the other instrument: its area is taken from
+#'   settings$areas (its image, as in the pipeline); without one, from the
+#'   hull of its particles
 #' @return list(found, id, material, quality, feret, distance, radius,
-#'   passes_quality, passes_size, n_within, p_chance, inside_area)
-spot_lookup <- function(x, y, len, other, gate, settings) {
+#'   passes_quality, passes_size, n_within, p_chance, inside_area, area_source)
+spot_lookup <- function(x, y, len, other, gate, settings, role = NULL) {
   out <- list(found = FALSE, radius = gate, n_within = 0L, p_chance = NA_real_,
-              inside_area = NA)
+              inside_area = NA, area_source = NA_character_)
   if (is.null(other) || !nrow(other) || !is.finite(x) || !is.finite(y)) return(out)
   ox <- other$x; oy <- other$y
   ok <- is.finite(ox) & is.finite(oy)
   if (!any(ok)) return(out)
-  lenf <- function(d) {
-    m <- if ("major_um" %in% names(d)) suppressWarnings(as.numeric(d$major_um)) else NA_real_
-    f <- suppressWarnings(as.numeric(d$feret_max))
-    ifelse(is.finite(m) & m > 0, m, f)
-  }
-  L <- ifelse(is.finite(len), len, 0)
-  lo <- lenf(other); lo[!is.finite(lo)] <- 0
-  r_i <- pmax(gate, settings$adapt * L, settings$extent * pmax(L, lo))
+  L <- if (length(len) && is.finite(len)) len else 0
+  out$radius <- max(gate, settings$adapt * L)
   d <- sqrt((ox - x)^2 + (oy - y)^2)
-  within <- ok & d <= r_i
-  out$radius <- max(gate, settings$adapt * L, settings$extent * L)
-  out$inside_area <- .in_hull(x, y, ox, oy)
-  # Chance of an unrelated particle of this instrument within the radius
-  hx <- ox[ok]; hy <- oy[ok]
-  if (length(hx) >= 3) {
-    h <- grDevices::chull(hx, hy)
-    area <- abs(sum(hx[h] * c(hy[h][-1], hy[h][1]) - c(hx[h][-1], hx[h][1]) * hy[h])) / 2
-    if (area > 0) out$p_chance <- 1 - exp(-length(hx) / area * pi * out$radius^2)
+  within <- ok & d <= out$radius
+  area <- if (!is.null(role)) settings$areas[[role]]
+  if (!is.null(area)) {
+    out$inside_area <- .in_hull(x, y, area$x, area$y)      # a convex polygon: its own hull
+    out$area_source <- area$source
+  } else {
+    out$inside_area <- .in_hull(x, y, ox, oy)
+    out$area_source <- "hull"
   }
+  # Chance of an unrelated particle of this instrument within the radius: the
+  # pipeline's own estimate (its density over the hull of all its particles),
+  # as in partner_status.csv
+  out$p_chance <- chance_partner_rate(ox, oy, out$radius)$p
   if (!any(within)) return(out)
   i <- which(within)[which.min(d[within])]
   q <- suppressWarnings(as.numeric(other$quality[i]))
@@ -4057,9 +4077,11 @@ spot_partners <- function(ids, full, pairs, settings) {
       d <- full[[a]]
       r <- if (!is.null(d)) d[as.character(d$particle_id) == as.character(ids[[a]]), , drop = FALSE]
       if (is.null(r) || !nrow(r)) next
-      len <- suppressWarnings(as.numeric(if (is.finite(r$major_um[1] %||% NA)) r$major_um[1] else r$feret_max[1]))
+      # the major axis only, as the pipeline's gate (no Feret fallback)
+      len <- suppressWarnings(as.numeric(r$major_um[1] %||% NA))
       lk <- spot_lookup(r$x[1], r$y[1], len, other,
-                        spot_gate(settings, OV_TO_ROLE[[a]], OV_TO_ROLE[[k]]), settings)
+                        spot_gate(settings, OV_TO_ROLE[[a]], OV_TO_ROLE[[k]]), settings,
+                        role = OV_TO_ROLE[[k]])
       lk$from <- a
       if (is.null(best) || (isTRUE(lk$found) && (!isTRUE(best$found) || lk$distance < best$distance)))
         best <- lk
@@ -4113,7 +4135,9 @@ spot_note <- function(e, q_name = "", own_row = NULL, min_size = 20) {
   else ""
   if (identical(e$kind, "none")) {
     if (isFALSE(lk$inside_area))
-      return(list(warn = FALSE, text = "Outside the area this instrument scanned"))
+      return(list(warn = FALSE, text = if (identical(lk$area_source, "image"))
+        "Outside the area this instrument scanned (its image)"
+        else "Outside the area of this instrument's particles (no image of its scan)"))
     return(list(warn = TRUE, text = sprintf("Nothing found within %s \u00b5m (any quality, any size)",
                                             fmt(lk$radius, 0))))
   }

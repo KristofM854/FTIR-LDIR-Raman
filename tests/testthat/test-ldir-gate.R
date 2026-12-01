@@ -15,6 +15,8 @@
   skip_if_not(file.exists(gpath), "shiny_app/global.R not found")
   env <- new.env(parent = globalenv())
   env$classify_family_vec <- function(x) x
+  # global.R sources these pipeline helpers; its source() lines are skipped here
+  sys.source(file.path(REPO_ROOT, "R", "align_helpers.R"), envir = env)
   # Deterministic manifest so the gate resolves to a known value.
   env$load_run_manifest <- function(run_dir)
     list(config_snapshot = list(match_dist_threshold_ldir_um = 250))
@@ -386,7 +388,7 @@ test_that("the detail table shows what every instrument has at the spot, whateve
   pairs <- list(ldir_raman = data.frame(role_a = "ldir", id_a = "A9", material_a = "PET",
                                         role_b = "raman", id_b = "R2", material_b = "PET",
                                         stringsAsFactors = FALSE))
-  st <- list(gates = c(ldir_raman = 21.2), gate_default = 50, min_size = 20, adapt = 0.15, extent = 0.5)
+  st <- list(gates = c(ldir_raman = 21.2), gate_default = 50, min_size = 20, adapt = 0.15)
   e <- g$spot_partners(list(ldir = "A775"), full, pairs, st)
   expect_equal(e$raman$kind, "spot")
   expect_equal(e$raman$id, "9829")
@@ -410,4 +412,76 @@ test_that("the detail table shows what every instrument has at the spot, whateve
   full$ldir <- rbind(full$ldir, mk("A11", 9000, 9000, 40, 0.9, TRUE))
   e4 <- g$spot_partners(list(ldir = "A11"), full, pairs, st)
   expect_match(g$spot_note(e4$raman, "HQI")$text, "Outside the area")
+})
+
+test_that("Match Details: outside the area means outside the image, as in the pipeline", {
+  g <- .load_global_helpers()
+  sys.source(file.path(REPO_ROOT, "R", "detection_rates.R"), envir = environment())
+  mk <- function(ids, x, y, pass = TRUE) data.frame(particle_id = ids, x = x, y = y,
+    feret_max = 100, major_um = 100, quality = 90, material = "PET", passes_cutoff = pass,
+    stringsAsFactors = FALSE)
+  # Raman particles cover 0..1000 um; its image -2000..3000. LDIR A19 at
+  # (2000, 2000): outside the Raman particles' hull, inside the Raman image.
+  full <- list(ldir = mk(c("A19", "A_out"), c(2000, 5000), c(2000, 5000)),
+               raman = mk(paste0("R", 1:4), c(0, 1000, 0, 1000), c(0, 0, 1000, 1000)))
+  pairs <- list()
+  run <- withr::local_tempdir(); dir.create(file.path(run, "07_diagnostics"))
+  write_coverage_areas(list(
+    raman = list(x = c(-2000, 3000, 3000, -2000), y = c(-2000, -2000, 3000, 3000),
+                 source = "image", note = "image (registration placement)"),
+    ldir = list(x = c(2000, 5000, 2000), y = c(2000, 5000, 5000), source = "hull",
+                note = "hull of the particles: no image")),
+    file.path(run, "07_diagnostics", "coverage_areas.csv"))
+  areas <- g$read_coverage_areas(run)
+  expect_identical(areas$raman$source, "image")
+  expect_equal(areas$raman$x, c(-2000, 3000, 3000, -2000))
+
+  st <- list(gates = c(ldir_raman = 21.2), gate_default = 50, min_size = 20, adapt = 0.15,
+             areas = areas)
+  e <- g$spot_partners(list(ldir = "A19"), full, pairs, st)
+  expect_equal(e$raman$kind, "none")
+  expect_match(g$spot_note(e$raman, "HQI")$text, "Nothing found within")      # a real miss
+  e_out <- g$spot_partners(list(ldir = "A_out"), full, pairs, st)
+  expect_equal(g$spot_note(e_out$raman, "HQI")$text,
+               "Outside the area this instrument scanned (its image)")
+  # A run without coverage_areas.csv: the particle hull, and the note says so
+  st$areas <- list()
+  e_old <- g$spot_partners(list(ldir = "A19"), full, pairs, st)
+  expect_equal(g$spot_note(e_old$raman, "HQI")$text,
+               "Outside the area of this instrument's particles (no image of its scan)")
+  expect_identical(g$read_coverage_areas(withr::local_tempdir()), list())
+})
+
+test_that("Match Details: the search radius is the pipeline's gate, max(gate, 0.15 x major)", {
+  g <- .load_global_helpers()
+  st <- list(gates = c(ldir_raman = 21.2), gate_default = 50, min_size = 20, adapt = 0.15,
+             areas = list())
+  other <- data.frame(particle_id = paste0("R", 1:4), x = c(40, 60, 0, 1000), y = c(0, 0, 900, 1000),
+                      feret_max = 100, major_um = 100, quality = 90, material = "PET",
+                      passes_cutoff = TRUE, stringsAsFactors = FALSE)
+  # A 130 um anchor (LDIR A19 in dataset A): 0.15 x 130 = 19.5 < 21.2, so the
+  # gate stays 21.2 um; R1 at 40 um is not at the spot (it was within the
+  # former 0.5 x 130 = 65 um extent widening)
+  lk <- g$spot_lookup(0, 0, 130, other, 21.2, st)
+  expect_equal(lk$radius, 21.2)
+  expect_false(lk$found)
+  # A 400 um anchor: 0.15 x 400 = 60 um, R1 (40 um) is found
+  lk2 <- g$spot_lookup(0, 0, 400, other, 21.2, st)
+  expect_equal(lk2$radius, 60)
+  expect_true(lk2$found); expect_equal(lk2$id, "R1"); expect_equal(lk2$n_within, 2L)
+  # No major axis: the gate itself (no Feret fallback)
+  expect_equal(g$spot_lookup(0, 0, NA, other, 21.2, st)$radius, 21.2)
+})
+
+test_that("Match Details: p_chance is the pipeline's chance_partner_rate() at the gate", {
+  g <- .load_global_helpers()
+  st <- list(gates = c(ldir_raman = 21.2), gate_default = 50, min_size = 20, adapt = 0.15,
+             areas = list())
+  set.seed(1)
+  other <- data.frame(particle_id = paste0("R", 1:200), x = runif(200, 0, 5000),
+                      y = runif(200, 0, 5000), feret_max = 50, major_um = 50, quality = 90,
+                      material = "PET", passes_cutoff = TRUE, stringsAsFactors = FALSE)
+  lk <- g$spot_lookup(2500, 2500, 400, other, 21.2, st)      # radius 0.15 x 400 = 60 um
+  expect_equal(lk$p_chance, chance_partner_rate(other$x, other$y, 60)$p)
+  expect_equal(lk$p_chance, 1 - exp(-200 / chance_partner_rate(other$x, other$y, 1)$area_um2 * pi * 60^2))
 })

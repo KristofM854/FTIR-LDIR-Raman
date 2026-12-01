@@ -37,12 +37,26 @@ change results on existing data are marked **(results)**.
   "not_found"). The hull is used when an instrument has no image or an image
   placed from the particle extent (`particle_extent_approx`), and the log says
   so. New column `found_by_area` ("image" / "hull") in
-  `07_diagnostics/detection_rates.csv`. Matching unchanged; dataset A
+  `07_diagnostics/detection_rates.csv`. The areas are written to
+  `07_diagnostics/coverage_areas.csv`, and the viewer's Match Details uses
+  them too: "Outside the area this instrument scanned (its image)", or, for an
+  instrument without an image or a run without the file, "Outside the area of
+  this instrument's particles (no image of its scan)".
+- Viewer Match Details: "at this spot" uses the pipeline's gate for the
+  partner status and detection rates, max(pair gate, 0.15 × the particle's
+  major axis). The viewer had also widened it to 0.5 × the larger of the two
+  particles' lengths and used the Feret max when there was no major axis
+  (dataset A: LDIR A19 searched 65 µm against Raman, the pipeline 21.2 µm);
+  on dataset A, 73 of 158 unmatched particle/instrument lookups differed from
+  `05_matches/partner_status.csv` in status or radius, now none. The "chance of an
+  unrelated particle this close" is the pipeline's own estimate
+  (`chance_partner_rate()`, sourced by the viewer instead of a copy of the
+  formula): the same `p_chance` as `partner_status.csv`. Matching unchanged; dataset A
   fingerprint updated for the detection-rate and partner-status values only.
 - **(results)** Dataset A uses the Bruker Lumos image
   (`examples/dataset_A/FTIR_bruker_image.png`, placed from its OPUS values in
-  `FTIR_bruker_image.txt`; the map origin is an estimate fitted to the
-  particles): `run_example_A.R` and `validate_example_A.R` load it, and the
+  `FTIR_bruker_image.txt`; the map origin from the OPUS measurement-area
+  annotation): `run_example_A.R` and `validate_example_A.R` load it, and the
   Bruker table is fitted to the image (close to identity). FTIR (Bruker) →
   Raman +1.61°, scale 1.0020 (was +1.62°, 1.0021), the same 20 / 17 / 17
   Bruker pairs with distances changed by ≤ 1.5 µm; the Bruker–PerkinElmer

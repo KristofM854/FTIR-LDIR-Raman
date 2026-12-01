@@ -108,6 +108,22 @@ coverage_areas <- function(aligned, images = list(), quiet = FALSE) {
   out
 }
 
+#' Write coverage_areas() as one row per polygon vertex
+#' (07_diagnostics/coverage_areas.csv: instrument, source, note, vertex, x, y;
+#' x, y in the shared frame). The viewer's Match Details reads it, so it uses
+#' the same area as the detection rates and partner status.
+write_coverage_areas <- function(areas, path) {
+  rows <- lapply(names(areas), function(r) {
+    a <- areas[[r]]
+    data.frame(instrument = r, source = a$source, note = a$note %||% "",
+               vertex = seq_along(a$x), x = round(a$x, 3), y = round(a$y, 3),
+               stringsAsFactors = FALSE)
+  })
+  if (!length(rows)) return(invisible(NULL))
+  utils::write.csv(do.call(rbind, rows), path, row.names = FALSE)
+  invisible(path)
+}
+
 # The other instrument's area: from coverage_areas() when given, else the hull
 # of its particles (ox, oy finite).
 .other_area <- function(areas, role, ox, oy) {
