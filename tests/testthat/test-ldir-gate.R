@@ -386,7 +386,7 @@ test_that("the detail table shows what every instrument has at the spot, whateve
   pairs <- list(ldir_raman = data.frame(role_a = "ldir", id_a = "A9", material_a = "PET",
                                         role_b = "raman", id_b = "R2", material_b = "PET",
                                         stringsAsFactors = FALSE))
-  st <- list(gates = c(ldir_raman = 21.2), gate_default = 50, min_size = 20, adapt = 0.15, extent = 0.5)
+  st <- list(gates = c(ldir_raman = 21.2), gate_default = 50, min_size = 20, adapt = 0.15)
   e <- g$spot_partners(list(ldir = "A775"), full, pairs, st)
   expect_equal(e$raman$kind, "spot")
   expect_equal(e$raman$id, "9829")
@@ -435,7 +435,7 @@ test_that("Match Details: outside the area means outside the image, as in the pi
   expect_equal(areas$raman$x, c(-2000, 3000, 3000, -2000))
 
   st <- list(gates = c(ldir_raman = 21.2), gate_default = 50, min_size = 20, adapt = 0.15,
-             extent = 0.5, areas = areas)
+             areas = areas)
   e <- g$spot_partners(list(ldir = "A19"), full, pairs, st)
   expect_equal(e$raman$kind, "none")
   expect_match(g$spot_note(e$raman, "HQI")$text, "Nothing found within")      # a real miss
@@ -448,4 +448,25 @@ test_that("Match Details: outside the area means outside the image, as in the pi
   expect_equal(g$spot_note(e_old$raman, "HQI")$text,
                "Outside the area of this instrument's particles (no image of its scan)")
   expect_identical(g$read_coverage_areas(withr::local_tempdir()), list())
+})
+
+test_that("Match Details: the search radius is the pipeline's gate, max(gate, 0.15 x major)", {
+  g <- .load_global_helpers()
+  st <- list(gates = c(ldir_raman = 21.2), gate_default = 50, min_size = 20, adapt = 0.15,
+             areas = list())
+  other <- data.frame(particle_id = paste0("R", 1:4), x = c(40, 60, 0, 1000), y = c(0, 0, 900, 1000),
+                      feret_max = 100, major_um = 100, quality = 90, material = "PET",
+                      passes_cutoff = TRUE, stringsAsFactors = FALSE)
+  # A 130 um anchor (LDIR A19 in dataset A): 0.15 x 130 = 19.5 < 21.2, so the
+  # gate stays 21.2 um; R1 at 40 um is not at the spot (it was within the
+  # former 0.5 x 130 = 65 um extent widening)
+  lk <- g$spot_lookup(0, 0, 130, other, 21.2, st)
+  expect_equal(lk$radius, 21.2)
+  expect_false(lk$found)
+  # A 400 um anchor: 0.15 x 400 = 60 um, R1 (40 um) is found
+  lk2 <- g$spot_lookup(0, 0, 400, other, 21.2, st)
+  expect_equal(lk2$radius, 60)
+  expect_true(lk2$found); expect_equal(lk2$id, "R1"); expect_equal(lk2$n_within, 2L)
+  # No major axis: the gate itself (no Feret fallback)
+  expect_equal(g$spot_lookup(0, 0, NA, other, 21.2, st)$radius, 21.2)
 })

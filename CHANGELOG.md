@@ -41,7 +41,14 @@ change results on existing data are marked **(results)**.
   `07_diagnostics/coverage_areas.csv`, and the viewer's Match Details uses
   them too: "Outside the area this instrument scanned (its image)", or, for an
   instrument without an image or a run without the file, "Outside the area of
-  this instrument's particles (no image of its scan)". Matching unchanged; dataset A
+  this instrument's particles (no image of its scan)".
+- Viewer Match Details: "at this spot" uses the pipeline's gate for the
+  partner status and detection rates, max(pair gate, 0.15 × the particle's
+  major axis). The viewer had also widened it to 0.5 × the larger of the two
+  particles' lengths and used the Feret max when there was no major axis
+  (dataset A: LDIR A19 searched 65 µm against Raman, the pipeline 21.2 µm);
+  on dataset A, 73 of 158 unmatched particle/instrument lookups differed from
+  `05_matches/partner_status.csv` in status or radius, now none. Matching unchanged; dataset A
   fingerprint updated for the detection-rate and partner-status values only.
 - **(results)** Dataset A uses the Bruker Lumos image
   (`examples/dataset_A/FTIR_bruker_image.png`, placed from its OPUS values in

@@ -3943,8 +3943,8 @@ read_coverage_areas <- function(run_dir) {
 
 #' Settings of a run the spot lookup needs: the distance gate of every
 #' instrument pair (07_diagnostics/chance_pairs.csv, else the configured
-#' gate), the minimum size, the gate widening for large particles, the
-#' extent factor and the area each instrument covered (read_coverage_areas()).
+#' gate), the minimum size, the gate widening for large particles and the
+#' area each instrument covered (read_coverage_areas()).
 spot_settings <- function(run_dir) {
   cfg <- tryCatch(load_run_manifest(run_dir)$config_snapshot, error = function(e) NULL)
   num <- function(k, d) {
@@ -3958,7 +3958,6 @@ spot_settings <- function(run_dir) {
        gate_default = num("match_dist_threshold_um", 50),
        min_size = num("min_particle_size_um", 20),
        adapt = num("match_adaptive_dist_factor", 0.15),
-       extent = num("match_extent_factor", 0.5),
        areas = read_coverage_areas(run_dir))
 }
 
@@ -3986,11 +3985,12 @@ spot_gate <- function(settings, role_a, role_b) {
 
 #' What one instrument has around a position, from all its particles.
 #'
-#' A particle counts as "at this spot" within the pair's distance gate, widened
-#' like the matcher's: 0.15 x the anchor's length for large particles, and
-#' 0.5 x the larger of the two lengths (one centre inside the other particle).
+#' A particle counts as "at this spot" within the pipeline's gate for the
+#' partner status and the detection rates (R/detection_rates.R): the pair's
+#' distance gate, widened for a large anchor to match_adaptive_dist_factor
+#' (0.15) x its major axis; an anchor without a major axis gets the gate.
 #'
-#' @param x,y,len Anchor position (overlay frame) and length (um)
+#' @param x,y,len Anchor position (overlay frame) and major axis (um; NA = none)
 #' @param other Full particle table of the other instrument (x, y,
 #'   particle_id, feret_max, major_um, quality, material, passes_cutoff)
 #' @param gate Distance gate of the pair (um)
@@ -4006,17 +4006,10 @@ spot_lookup <- function(x, y, len, other, gate, settings, role = NULL) {
   ox <- other$x; oy <- other$y
   ok <- is.finite(ox) & is.finite(oy)
   if (!any(ok)) return(out)
-  lenf <- function(d) {
-    m <- if ("major_um" %in% names(d)) suppressWarnings(as.numeric(d$major_um)) else NA_real_
-    f <- suppressWarnings(as.numeric(d$feret_max))
-    ifelse(is.finite(m) & m > 0, m, f)
-  }
-  L <- ifelse(is.finite(len), len, 0)
-  lo <- lenf(other); lo[!is.finite(lo)] <- 0
-  r_i <- pmax(gate, settings$adapt * L, settings$extent * pmax(L, lo))
+  L <- if (length(len) && is.finite(len)) len else 0
+  out$radius <- max(gate, settings$adapt * L)
   d <- sqrt((ox - x)^2 + (oy - y)^2)
-  within <- ok & d <= r_i
-  out$radius <- max(gate, settings$adapt * L, settings$extent * L)
+  within <- ok & d <= out$radius
   area <- if (!is.null(role)) settings$areas[[role]]
   if (!is.null(area)) {
     out$inside_area <- .in_hull(x, y, area$x, area$y)      # a convex polygon: its own hull
@@ -4083,7 +4076,8 @@ spot_partners <- function(ids, full, pairs, settings) {
       d <- full[[a]]
       r <- if (!is.null(d)) d[as.character(d$particle_id) == as.character(ids[[a]]), , drop = FALSE]
       if (is.null(r) || !nrow(r)) next
-      len <- suppressWarnings(as.numeric(if (is.finite(r$major_um[1] %||% NA)) r$major_um[1] else r$feret_max[1]))
+      # the major axis only, as the pipeline's gate (no Feret fallback)
+      len <- suppressWarnings(as.numeric(r$major_um[1] %||% NA))
       lk <- spot_lookup(r$x[1], r$y[1], len, other,
                         spot_gate(settings, OV_TO_ROLE[[a]], OV_TO_ROLE[[k]]), settings,
                         role = OV_TO_ROLE[[k]])
