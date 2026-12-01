@@ -16,8 +16,11 @@ samples (see [validation.md](validation.md)). Next:
   field sample (Faanui SW1L R4 A); check them on further Lumos scans.
 - Further comparison filters, to repeat the chance-match null model, the
   parameter sensitivity and the detection rates per size class on each.
-- A sweep of the quality cutoffs (FTIR AAU, Raman HQI, LDIR quality) and its
-  effect on agreement and detection rates.
+- The quality-cutoff sweep (`tools/quality_sensitivity.R`; method and dataset A
+  results in [validation.md](validation.md#9-quality-cutoff-sensitivity)) on
+  further filters, field samples in particular. On dataset A the FTIR (Bruker)
+  results hinge on its AAU cutoff (20 Bruker–Raman pairs at 0.70, 4 at 0.75);
+  check whether that holds for other Lumos scans before fixing its cutoff.
 
 ## Precision studies
 
