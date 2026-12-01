@@ -411,3 +411,41 @@ test_that("the detail table shows what every instrument has at the spot, whateve
   e4 <- g$spot_partners(list(ldir = "A11"), full, pairs, st)
   expect_match(g$spot_note(e4$raman, "HQI")$text, "Outside the area")
 })
+
+test_that("Match Details: outside the area means outside the image, as in the pipeline", {
+  g <- .load_global_helpers()
+  sys.source(file.path(REPO_ROOT, "R", "detection_rates.R"), envir = environment())
+  mk <- function(ids, x, y, pass = TRUE) data.frame(particle_id = ids, x = x, y = y,
+    feret_max = 100, major_um = 100, quality = 90, material = "PET", passes_cutoff = pass,
+    stringsAsFactors = FALSE)
+  # Raman particles cover 0..1000 um; its image -2000..3000. LDIR A19 at
+  # (2000, 2000): outside the Raman particles' hull, inside the Raman image.
+  full <- list(ldir = mk(c("A19", "A_out"), c(2000, 5000), c(2000, 5000)),
+               raman = mk(paste0("R", 1:4), c(0, 1000, 0, 1000), c(0, 0, 1000, 1000)))
+  pairs <- list()
+  run <- withr::local_tempdir(); dir.create(file.path(run, "07_diagnostics"))
+  write_coverage_areas(list(
+    raman = list(x = c(-2000, 3000, 3000, -2000), y = c(-2000, -2000, 3000, 3000),
+                 source = "image", note = "image (registration placement)"),
+    ldir = list(x = c(2000, 5000, 2000), y = c(2000, 5000, 5000), source = "hull",
+                note = "hull of the particles: no image")),
+    file.path(run, "07_diagnostics", "coverage_areas.csv"))
+  areas <- g$read_coverage_areas(run)
+  expect_identical(areas$raman$source, "image")
+  expect_equal(areas$raman$x, c(-2000, 3000, 3000, -2000))
+
+  st <- list(gates = c(ldir_raman = 21.2), gate_default = 50, min_size = 20, adapt = 0.15,
+             extent = 0.5, areas = areas)
+  e <- g$spot_partners(list(ldir = "A19"), full, pairs, st)
+  expect_equal(e$raman$kind, "none")
+  expect_match(g$spot_note(e$raman, "HQI")$text, "Nothing found within")      # a real miss
+  e_out <- g$spot_partners(list(ldir = "A_out"), full, pairs, st)
+  expect_equal(g$spot_note(e_out$raman, "HQI")$text,
+               "Outside the area this instrument scanned (its image)")
+  # A run without coverage_areas.csv: the particle hull, and the note says so
+  st$areas <- list()
+  e_old <- g$spot_partners(list(ldir = "A19"), full, pairs, st)
+  expect_equal(g$spot_note(e_old$raman, "HQI")$text,
+               "Outside the area of this instrument's particles (no image of its scan)")
+  expect_identical(g$read_coverage_areas(withr::local_tempdir()), list())
+})

@@ -37,7 +37,11 @@ change results on existing data are marked **(results)**.
   "not_found"). The hull is used when an instrument has no image or an image
   placed from the particle extent (`particle_extent_approx`), and the log says
   so. New column `found_by_area` ("image" / "hull") in
-  `07_diagnostics/detection_rates.csv`. Matching unchanged; dataset A
+  `07_diagnostics/detection_rates.csv`. The areas are written to
+  `07_diagnostics/coverage_areas.csv`, and the viewer's Match Details uses
+  them too: "Outside the area this instrument scanned (its image)", or, for an
+  instrument without an image or a run without the file, "Outside the area of
+  this instrument's particles (no image of its scan)". Matching unchanged; dataset A
   fingerprint updated for the detection-rate and partner-status values only.
 - **(results)** Dataset A uses the Bruker Lumos image
   (`examples/dataset_A/FTIR_bruker_image.png`, placed from its OPUS values in
