@@ -55,8 +55,8 @@ change results on existing data are marked **(results)**.
   fingerprint updated for the detection-rate and partner-status values only.
 - **(results)** Dataset A uses the Bruker Lumos image
   (`examples/dataset_A/FTIR_bruker_image.png`, placed from its OPUS values in
-  `FTIR_bruker_image.txt`; the map origin is an estimate fitted to the
-  particles): `run_example_A.R` and `validate_example_A.R` load it, and the
+  `FTIR_bruker_image.txt`; the map origin from the OPUS measurement-area
+  annotation): `run_example_A.R` and `validate_example_A.R` load it, and the
   Bruker table is fitted to the image (close to identity). FTIR (Bruker) →
   Raman +1.61°, scale 1.0020 (was +1.62°, 1.0021), the same 20 / 17 / 17
   Bruker pairs with distances changed by ≤ 1.5 µm; the Bruker–PerkinElmer

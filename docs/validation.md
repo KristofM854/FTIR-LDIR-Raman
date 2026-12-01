@@ -38,10 +38,13 @@ not produced by the example scripts: PerkinElmer median distance 12.9 →
 
 The FTIR (Bruker) image (`FTIR_bruker_image.png`) is placed from its OPUS
 values (`FTIR_bruker_image.txt`: pixel size, stage position and size from
-OPUS; the map origin X/Y is an estimate fitted to the particles, not an OPUS
-value). The Bruker table is then fitted to its image, close to identity
-(x' = 0.9992 x + 3.1 µm, y' = 1.0006 y − 3.0 µm; 38 of 42 particles on an image
-spot); without the image the Bruker transform was +1.62°, 1.0021 with the
+the OPUS Bitmap block; the map origin X/Y is the lower-left corner of the OPUS
+measurement-area annotation, centre minus half the size, our reading of the
+annotation rather than a value OPUS labels as map origin). The Bruker table is
+then fitted to its image, close to identity (x' = 0.9992 x + 8.0 µm,
+y' = 1.0006 y + 29.3 µm; 38 of 42 particles on an image spot): the offsets
+absorb the 5 / 32 µm by which the annotation origin differs from the origin
+the particles fit best; without the image the Bruker transform was +1.62°, 1.0021 with the
 same 20 pairs.
 
 The LDIR scale (+3.8%) reflects the LDIR overlay's scale calibration from the
