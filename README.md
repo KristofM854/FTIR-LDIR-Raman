@@ -398,14 +398,14 @@ Pair names: `ftir_perkin`, `ftir_bruker`, `raman`, `ldir`.
 | `04_alignment/alignment_summary.csv` | One row per aligned instrument: method, scale, rotation, mirror, residual, pose p-value, whether the pose is determined |
 | `05_matches/matched_<a>_<b>.csv` | Matched pairs, both particles' columns, the distance, `p_true`, `pair_type` (primary / additional) and `match_rule` (distance / extent) |
 | `05_matches/unmatched_<a>_vs_<b>.csv` | Particles without a partner |
-| `05_matches/partner_status.csv` | For every particle (>= the size limit, any quality) and every other instrument: matched, partner below its cutoff, this particle below its cutoff, both below, partner paired elsewhere, partner not matchable (below the size limit or too different in size), nothing found, outside the partner's area |
+| `05_matches/partner_status.csv` | For every particle (>= the size limit, any quality) and every other instrument: matched, partner below its cutoff, this particle below its cutoff, both below, partner paired elsewhere, partner not matchable (below the size limit or too different in size), nothing found, outside the partner's area (its image mapped into the shared frame; the hull of its particles when it has no image or only an approximate, particle-extent placement) |
 | `05_matches/triplets_3way.csv`, `composite_matches.csv` | Three-way matches; 1:many FTIR→Raman fragments |
 | `06_agreement/agreement_pairwise_<pair>.csv` | One row per scored pair: tier, exact polymers, families, LDIR join warning |
 | `06_agreement/agreement_by_material_<pair>.csv`, `agreement_by_category.csv`, `agreement_summary.csv` | Counts and rates per material / category |
 | `07_diagnostics/match_statistics.txt`, `triage_top_pairs.csv`, `tps_*` | Match statistics, pairs to review first, distortion check — for the run's main pair: FTIR (PerkinElmer), else FTIR (Bruker), else LDIR, with the reference |
 | `07_diagnostics/ldir_join_check.csv`, `ldir_join_pairs.csv` | LDIR join check |
 | `07_diagnostics/chance_pairs.csv` | Per pair: chance pairs expected, positional error sigma, whether the alignment is determined |
-| `07_diagnostics/detection_rates.csv` | Per pair and direction, by size class, with 95% intervals: share of one instrument's particles the other *identified* (paired with a particle passing its quality cutoff) and *detected* (any particle within the gate, chance-corrected) |
+| `07_diagnostics/detection_rates.csv` | Per pair and direction, by size class, with 95% intervals: share of one instrument's particles (inside the area the other covered: its image, else the hull of its particles — column `found_by_area`) the other *identified* (paired with a particle passing its quality cutoff) and *detected* (any particle within the gate, chance-corrected) |
 | `07_diagnostics/size_agreement.csv` | Per pair, size metric (Feret max; circle-equivalent diameter where both instruments report an area) and size class: n, Bland-Altman on log(size a / size b) — geometric mean ratio with 95% CI, 95% limits of agreement as ratios — proportional bias (slope, 95% CI, p) and Lin's concordance correlation coefficient on log sizes (bootstrap 95% CI). Primary pairs only; the limits of agreement are truncated by the matching size limit (`max_size_ratio`). Method and references (Bland & Altman 1999, doi:[10.1177/096228029900800204](https://doi.org/10.1177/096228029900800204); Lin 1989, doi:[10.2307/2532051](https://doi.org/10.2307/2532051)): [docs/validation.md](docs/validation.md#8-size-agreement) |
 | `07_diagnostics/plots/` | Overlays, confusion matrices, distance histogram, ICP convergence, residuals, one size Bland-Altman plot per pair (`size_agreement_<pair>.png`); `all_diagnostics.pdf` |
 | `inputs/` | The run's images (copied; downsized above `raman_image_max_px`), previews |
@@ -491,6 +491,13 @@ quality cutoff (Raman HQI 70), and how many each library identified only below
 it. `reproducibility_crosstab.csv` and the Multi-Run tab show library A's
 family against library B's (e.g. what B calls the particles A called PET);
 runs are named after their files.
+
+**Quality-cutoff sensitivity.** `Rscript tools/quality_sensitivity.R <run_dir>`
+reruns matching, agreement and detection rates of a finished run with one
+instrument's quality cutoff shifted at a time (±0.05; Raman ±5 HQI), with the
+alignment and distance gates fixed, and writes
+`07_diagnostics/quality_sensitivity.csv` (method and dataset A results in
+[docs/validation.md](docs/validation.md#9-quality-cutoff-sensitivity)).
 
 ### PDF report
 
@@ -598,7 +605,7 @@ do not matter (`POLY(ETHYLENE TEREPHTHALATE)` = `Polyethylene terephthalate` →
 
 | Category | Families |
 |---|---|
-| Synthetic | PE, PP, PET (incl. PBT/polyester), PS, PVC, PA, PC, PMMA, PU, PTFE, ABS (incl. SAN/ASA), EVA, POM, Epoxy, Rubber, Acrylate (acrylic polymers incl. polyacrylonitrile), Other polymer |
+| Synthetic | PE, PP, PET (incl. PBT/polyester), PS, PVC, PA, PC, PMMA, PU, PTFE, ABS (incl. SAN/ASA), EVA, POM, Epoxy, Rubber, Acrylate (acrylic polymers incl. polyacrylonitrile), Other polymer (incl. PBAT), Mixed (blends of two families such as "PE/PP", and lumped classes such as LDIR's "Acrylates/Polyurethane/Varnish") |
 | Semi-synthetic | Regenerated cellulose (rayon, viscose, lyocell, cellulose acetate and other cellulose derivatives) |
 | Natural/Organic | Cellulose (native: "Cellulose", LDIR "Cellulosic", cotton), Protein (incl. LDIR "Polyamide (naturally occurring)"), Chitin, Natural |
 | Additive/Pigment | Additive (PEG/surfactants, plasticisers, antioxidants, slip agents, flame retardants), Pigment (TiO₂, iron oxides, organic pigments, dyes) |
@@ -607,7 +614,12 @@ do not matter (`POLY(ETHYLENE TEREPHTHALATE)` = `Polyethylene terephthalate` →
 
 Notable rules: polyethylene glycol, polyethyleneimine and PEG/PPG surfactants are
 **not** PE/PP; masterbatches count as their carrier polymer; acrylic *monomers*
-are not Acrylate.
+are not Acrylate; a name with a polycarbonate, epoxy or urethane term is PC,
+Epoxy or PU, never PET through "polyester" (also when the term is in another
+"|" part of the name); urethanes are PU whatever their polyol; German library
+names ("Polyamid", "Polystyrol", "PolyEthylen") are read as their English names;
+chlorinated PE in every spelling is PE family (exact polymer CPE); PBAT is its own
+polymer, not PET.
 
 Every particle table carries both levels: `material_polymer` (the exact
 polymer, with spelling variants of the same polymer unified, e.g. PET; grades
@@ -622,7 +634,8 @@ Raman sees the TiO₂ or CaCO₃ compounded into a particle whose polymer FTIR
 identifies), *Unresolved* (a name no family rule recognises, a reference
 chemical on either side — "Other compound": the Raman libraries hold almost
 no natural-fibre references, so natural particles take a chemical's spectrum —
-or two different polymers in the "Other polymer" catch-all; flagged for
+a blend or lumped class ("Mixed") on either side, unless both sides give the
+same one, or two different polymers in the "Other polymer" catch-all; flagged for
 inspection) or
 *Disagree*. **Primary agreement = family hit (Exact + Family); secondary =
 exact polymer.** Rates are over resolved pairs; filler/pigment pairs are not a

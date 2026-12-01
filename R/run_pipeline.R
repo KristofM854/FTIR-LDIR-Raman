@@ -855,7 +855,11 @@ run_pipeline <- function(config, report = TRUE) {
 
     # Detection rates by size, every pair both ways (07_diagnostics/detection_rates.csv).
     .det_gates <- lapply(.all_matches[names(.det_matches)], function(x) x$match_stats$chance_gate_um)
-    .detection <- detection_rates(.aligned, .det_matches, config, gates = .det_gates)
+    # The area each instrument covered: its image in the shared frame, else
+    # the hull of its particles
+    .areas <- coverage_areas(.aligned, .image_objects)
+    .detection <- detection_rates(.aligned, .det_matches, config, gates = .det_gates,
+                                  areas = .areas)
     if (nrow(.detection)) {
       write.csv(.detection, file.path(.export_dirs$diagnostics, "detection_rates.csv"),
                 row.names = FALSE)
@@ -864,7 +868,7 @@ run_pipeline <- function(config, report = TRUE) {
     }
     # Partner status of every particle (any quality), for the unmatched ones:
     # did the other instrument find nothing there, or something below its cutoff?
-    .pstat <- partner_status(.aligned, .det_matches, config, gates = .det_gates)
+    .pstat <- partner_status(.aligned, .det_matches, config, gates = .det_gates, areas = .areas)
     if (nrow(.pstat)) {
       write.csv(.pstat, file.path(.export_dirs$matches, "partner_status.csv"), row.names = FALSE)
       nm <- function(v) vapply(v, .file_role_name, character(1))

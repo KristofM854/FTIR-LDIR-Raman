@@ -32,8 +32,9 @@ Raman frame.)
 Without a transform no FTIR particle matches its Raman partner (0 pairs): the
 instruments' frames differ by ~180° and millimetres of offset. ICP, on top of
 the landmark transform, leaves the matched pairs unchanged on this sparse
-filter but tightens them (PerkinElmer median distance 12.9 → 8.7 µm, Bruker
-19.0 → 15.8 µm, measured at the former 100 µm gate).
+filter but tightens them (historical, measured at the former 100 µm gate,
+not produced by the example scripts: PerkinElmer median distance 12.9 →
+8.7 µm, Bruker 19.0 → 15.8 µm).
 
 The FTIR (Bruker) image (`FTIR_bruker_image.png`) is placed from its OPUS
 values (`FTIR_bruker_image.txt`: pixel size, stage position and size from
@@ -50,8 +51,8 @@ Excel areas; a < 5% size discrepancy is accepted for LDIR.
 pair re-aligned): landmark tier on/off (forcing RANSAC vs global
 registration), landmark size 50–200 µm, Raman size filter 10–40 µm, TPS
 on/off, RANSAC inlier distance 100–300 µm with Tier 2 forced. **Every variant
-keeps 100% of the baseline pairs.** Different coarse starts (landmark vs
-RANSAC; coarse rotations differing by up to 0.6°) converge to the same final
+keeps 100% of the baseline pairs** (33 / 20 / 31). Different coarse starts
+(landmark vs RANSAC; coarse rotations differing by up to 0.5°) converge to the same final
 transform after ICP. (Tier 2 with the default geometric anchors, i.e. no
 material anchor filter.)
 
@@ -111,23 +112,28 @@ breaking near-ties. For the paper (Methods):
 
 | Pair | matched | distance median / p90 / max (µm) |
 |---|---|---|
-| FTIR (PerkinElmer)–Raman | 31 | 8.6 / 20.6 / 61.5 |
+| FTIR (PerkinElmer)–Raman | 33 | 8.7 / 42.8 / 112.0 |
 | FTIR (Bruker)–Raman | 20 | 17.3 / 44.3 / 56.2 |
-| LDIR–Raman | 28 | 7.3 / 20.7 / 58.4 |
+| LDIR–Raman | 31 | 8.9 / 46.1 / 113.0 |
 | LDIR–FTIR (PerkinElmer) | 31 | 6.6 / 11.1 / 21.9 |
 | FTIR (Bruker)–FTIR (PerkinElmer) | 17 | 20.4 / 40.6 / 55.0 |
 | FTIR (Bruker)–LDIR | 17 | 20.0 / 52.2 / 54.0 |
 
-(Maxima above the base gate are large particles: the gate widens to 0.15 ×
-their major axis.) Before the field-sample changes (gates 100 / 150 µm, all
-particles matched) the three Raman pairs were 32 / 29 / 34 pairs with 32 / 21
-/ 31 scored; the quality filter removes only pairs that were never scored,
-the tighter gate one scored pair per instrument. The 20 µm minimum and the
-5× size limit then removed two FTIR (Bruker)–Raman pairs and one LDIR–Raman
-pair (Raman partners of 6–7 µm; a Bruker particle sized 18 µm that the
-other instruments size 98–120 µm). The 20 µm LDIR gate removed one more
-LDIR–Raman pair (28 at every gate from 15 to 40 µm); FTIR (Bruker)–LDIR,
-now at 50 µm instead of 75 µm, has 14.
+(Distances above the base gate are large particles: the gate widens to
+0.15 × their major axis, and the extent rule pairs two particles of similar
+size when one centre lies within the other particle, 0.5 × the larger major
+axis. The extent rule gives 2 of the 33 PerkinElmer–Raman pairs, 2 of the 20
+Bruker–Raman and 3 of the 31 LDIR–Raman pairs, up to 113 µm apart.)
+
+History (not produced by the example scripts): before the field-sample
+changes (gates 100 / 150 µm, all particles matched) the three Raman pairs were
+32 / 29 / 34 with 32 / 21 / 31 scored; the quality filter removed only pairs
+that were never scored, the tighter gate one scored pair per instrument. The
+20 µm minimum and the 5× size limit then removed two FTIR (Bruker)–Raman pairs
+and one LDIR–Raman pair (Raman partners of 6–7 µm; a Bruker particle sized
+18 µm that the other instruments size 98–120 µm), and the 20 µm LDIR gate one
+more LDIR–Raman pair (then 31 / 18 / 28). The extent rule then added the
+large-particle pairs above.
 
 **How many of these could be chance?** The aligned source cloud is displaced
 so that true correspondences are destroyed while density and overlap are kept,
@@ -138,9 +144,12 @@ n·(1 − e^(−ρπr²)).
 
 | Pair | observed | chance: rotation / shift / Poisson | chance share |
 |---|---|---|---|
-| FTIR (PerkinElmer)–Raman, 50 µm | 31 | 0.5 / 0.4 / 0.5 | ≤ 2% |
-| FTIR (Bruker)–Raman, 50 µm | 20 | 0.9 / 0.6 / 0.4 | ≤ 5% |
-| LDIR–Raman, 20 µm | 28 | 0.2 / 0.2 / 0.1 | ≤ 1% |
+| FTIR (PerkinElmer)–Raman, 50 µm | 33 | 1.7 / 1.0 / 0.5 | 5.2% |
+| FTIR (Bruker)–Raman, 50 µm | 20 | 0.9 / 0.6 / 0.4 | 4.4% |
+| LDIR–Raman, 20 µm | 31 | 1.6 / 0.8 / 0.1 | 5.3% |
+
+(Means of 200 displacements. The rotation null is larger than the Poisson
+estimate because the extent rule also pairs displaced large particles.)
 
 The chance share is the largest null estimate over the observed count: an
 upper bound on the fraction of pairs that a random arrangement would also
@@ -148,8 +157,8 @@ produce at this gate. It grows with particle density and gate, so it must be
 re-estimated for denser samples -- every run now does (see Field samples).
 
 **Gate sensitivity** (alignment fixed), from half to twice the gate: FTIR
-(PerkinElmer) 30–32 pairs, LDIR 28–31 (≥ 96% of the baseline pairs kept at
-every gate); FTIR (Bruker) 19–22 (95% kept at half the gate: its pairs sit
+(PerkinElmer) 33 pairs and LDIR 31 at every gate (100% of the baseline pairs
+kept); FTIR (Bruker) 19–22 (95% kept at half the gate: its pairs sit
 further apart, median 17.3 µm).
 
 **Pair confidence and detection rates.** The positional-error fit also gives
@@ -160,16 +169,27 @@ the reference density implies (of the particles without a true partner, the
 share with a chance neighbour inside the fit window). The mixing weight of
 the fit is not used for this: where the error is not normal (large particles,
 whose centres differ between instruments) it counts distant true pairs as
-chance. On dataset A the expected wrong pairs, Σ(1 − p_true), are 0.25 / 0.48
-/ 0.05 (FTIR PerkinElmer, FTIR Bruker, LDIR with Raman), below the chance
-estimate of 0.6 / 0.5 / 0.1 pairs; with the fitted weight they were 1.4 / 3.0
-/ 1.0. The synthetic field sample (`test-pipeline-field.R`) checks that
+chance. On dataset A the expected wrong pairs, Σ(1 − p_true), are 0.26 / 0.48
+/ 0.09 (FTIR PerkinElmer, FTIR Bruker, LDIR with Raman), below the chance
+estimate of 0.6 / 0.5 / 0.1 pairs (historical: with the fitted weight they
+were 1.4 / 3.0 / 1.0). The synthetic field sample (`test-pipeline-field.R`) checks that
 Σ(1 − p_true) stays within 3 of the actual number of wrong pairs. Detection rates
 (`07_diagnostics/detection_rates.csv`) give, per instrument pair and
 direction, the share of one instrument's particles that the other also found,
-by size class, with Wilson 95% intervals; dataset A, all sizes: LDIR finds
-78% (62–88%) of the Raman particles in its area, Raman 90% (75–97%) of the
-LDIR particles.
+by size class, with Wilson 95% intervals. A particle counts only inside the
+area the other instrument covered: its image (`00_manifest/images.json`),
+mapped into the shared frame with that instrument's transform (an affine map
+recovered from its own particles; residual 0.0 µm on dataset A). The convex
+hull of the other's particles stands in only when it has no image, or an image
+placed from the particle extent (provenance `particle_extent_approx`); the
+column `found_by_area` says which. On a sparse filter the hull is much smaller
+than the scan and drops real misses (dataset A: LDIR A19, 130 µm PET, inside the
+Raman image but outside the Raman particles' hull). Dataset A, all sizes, every instrument's area from
+its image: LDIR identifies 84% (69–92%) of the 37 Raman particles in its area,
+Raman 97% (84–99%) of the 32 LDIR particles; FTIR (PerkinElmer) 92% (78–97%)
+of 36 Raman particles, Raman 100% (90–100%) of 33 PerkinElmer particles;
+FTIR (Bruker) 53% (37–68%) of 38 Raman particles, Raman 80% (61–91%) of 25
+Bruker particles.
 
 ## 3. LDIR image join
 
@@ -180,10 +200,12 @@ particle matched to Raman, the LDIR table's size and family are compared with
 the Raman partner's, against the same with the LDIR rows randomly re-assigned
 (1000 permutations).
 
-Dataset A (28 pairs): size Spearman **0.97** (random join 0.00, 95th
-percentile 0.31; p < 0.001; 0.79 with 30 pairs before the 5× size limit
-removed a 318 µm LDIR particle paired with a 6 µm Raman one). The family statistic is not informative here
-(100% vs 91% for a random join — the sample is almost all PET). The size
+Dataset A (31 pairs): size Spearman **0.97** (random join 0.00, 95th
+percentile 0.28; p < 0.001, 1000 permutations), circularity Spearman 0.79
+(random 0.00, 95th percentile 0.28; p < 0.001);
+historically 0.79 for size with 30 pairs, before the 5× size limit removed a
+318 µm LDIR particle paired with a 6 µm Raman one. The family statistic is not
+informative here (100% vs 100% for a random join — the sample is almost all PET). The size
 statistic is biased upward because the matcher slightly prefers similar sizes;
 the null keeps the matched positions, so the bias does not make a random join
 look correct. The manual swap file of dataset A corrects 10 of 40 joins.
@@ -199,11 +221,11 @@ Primary = family agreement, secondary = exact polymer.
 
 | Pair | matched | excluded (quality) | scored | Exact / Family / Filler / Unresolved / Disagree |
 |---|---|---|---|---|
-| FTIR (PerkinElmer)–Raman | 31 | 0 | 31 | 31 / 0 / 0 / 0 / 0 |
+| FTIR (PerkinElmer)–Raman | 33 | 0 | 33 | 33 / 0 / 0 / 0 / 0 |
 | FTIR (Bruker)–Raman | 20 | 0 (16 FTIR particles below 0.70 not matched) | 20 | 20 / 0 / 0 / 0 / 0 |
-| LDIR–Raman | 28 | 0 (8 LDIR particles below 0.85 not matched) | 28 | 28 / 0 / 0 / 0 / 0 |
+| LDIR–Raman | 31 | 0 (8 LDIR particles below 0.85 not matched) | 31 | 31 / 0 / 0 / 0 / 0 |
 
-Triplets (Raman particles matched by FTIR PerkinElmer and LDIR): 28, all
+Triplets (Raman particles matched by FTIR PerkinElmer and LDIR): 31, all
 full agreement.
 
 These rates say little about the method's discrimination: dataset A is one
@@ -255,7 +277,9 @@ chance (p = 4e-40), rotation 175.6°, scale 1.002, ICP RMS 18 µm, σ = 12.4 µm
 At the fixed 50 µm gate 39% of the 108 pairs were expected by chance; hence
 the per-run gate (3σ ≈ 37 µm) for FTIR when the fixed gate lets in more than
 20% chance pairs. Not always: on dataset A a 3σ gate (24 and 37 µm) lost 3 of
-49 true PET–PET pairs, at 41–48 µm (4–6σ), with 0–3% chance pairs at 50 µm. Family agreement 7%:
+49 true PET–PET pairs, at 41–48 µm (4–6σ), with 0–3% chance pairs at 50 µm
+(historical: the 31 + 18 PerkinElmer and Bruker pairs of that time; the
+fixed-gate chance share is now 1.8% / 2.3%, `chance_pairs.csv`). Family agreement 7%:
 79 of the 108 Raman partners are non-polymer library compounds where FTIR
 reports cellulose or protein, also among the pairs with p_true ≥ 0.9.
 The nine Raman libraries hold almost no natural-fibre references (one cotton,
@@ -351,6 +375,54 @@ References:
 - Lin LI-K (1989). A concordance correlation coefficient to evaluate
   reproducibility. *Biometrics* 45:255–268.
   doi:[10.2307/2532051](https://doi.org/10.2307/2532051)
+
+## 9. Quality-cutoff sensitivity
+
+How much do the agreement and detection results depend on where each
+instrument's quality cutoff is set? `tools/quality_sensitivity.R` reruns
+matching, agreement scoring and detection rates of a finished run with one
+instrument's cutoff shifted at a time, by −0.05 and +0.05 on the 0–1 scales
+(FTIR AAU, LDIR quality) and by −5 and +5 HQI for Raman, a one-at-a-time
+threshold sensitivity after Morera-Gómez et al. (2025). The default run is not
+changed.
+
+- **Alignment and gate fixed**: the run's aligned coordinates
+  (`04_alignment/aligned_<role>.csv`) and each pair's distance gate
+  (`07_diagnostics/chance_pairs.csv`); only pairs whose alignment is
+  determined. Only the cutoff moves.
+- **One instrument at a time**: both FTIRs share one cutoff key, so the
+  shift is applied to that instrument's quality values (q − d ≥ c is
+  q ≥ c + d). LDIR particles below the cutoff are relabelled "unknown" at
+  ingest; the tool reapplies that at the shifted cutoff from
+  `identification_raw`.
+- **Check**: the unshifted baseline reproduces the run's pairs and logs it
+  (dataset A: 33 / 20 / 31 / 31 / 17 / 17).
+- Output `07_diagnostics/quality_sensitivity.csv`: per scenario and pair the
+  pairs, scored pairs, family (Exact + Family) and exact agreement, and the
+  identified detection rate both ways.
+
+`Rscript tools/quality_sensitivity.R <run_dir> [out.csv]`
+
+**Dataset A.** Agreement is 100% in every scenario except LDIR at 0.80
+(97% family and exact with Raman and with FTIR PerkinElmer, 94% with FTIR
+Bruker: particles the LDIR library identifies at 0.80–0.85 are less often
+PET). Raman ±5 HQI and FTIR PerkinElmer ±0.05 change nothing. The FTIR Bruker
+cutoff dominates: its AAU scores lie mostly between 0.70 and 0.75, so at 0.75
+only 4 Bruker–Raman pairs remain (20 at 0.70, 29 at 0.65), and the share of
+the 38 Raman particles in the Bruker image that Bruker identifies falls from
+53% to 11% (74% at 0.65).
+Bruker detection and agreement numbers are therefore conditional on that
+cutoff.
+
+| Shifted | Cutoff | FTIR Bruker–Raman pairs | Raman found by Bruker | LDIR–Raman pairs | LDIR–Raman family agreement |
+|---|---|---|---|---|---|
+| none | — | 20 | 53% | 31 | 100% |
+| FTIR Bruker | 0.65 / 0.75 | 29 / 4 | 74% / 11% | 31 / 31 | 100% / 100% |
+| LDIR | 0.80 / 0.90 | 20 / 20 | 53% / 53% | 33 / 30 | 97% / 100% |
+| Raman | 65 / 75 | 20 / 20 | 53% / 53% | 31 / 31 | 100% / 100% |
+
+Reference: Morera-Gómez Y. et al. (2025), *Atmospheric Pollution Research*.
+doi:[10.1016/j.apr.2025.102715](https://doi.org/10.1016/j.apr.2025.102715)
 
 ## Known limitations
 

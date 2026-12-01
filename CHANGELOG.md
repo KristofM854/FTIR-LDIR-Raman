@@ -6,6 +6,13 @@ change results on existing data are marked **(results)**.
 ## [Unreleased]
 
 ### Added
+- `tools/quality_sensitivity.R`: reruns matching, agreement scoring and
+  detection rates of a finished run with one instrument's quality cutoff
+  shifted at a time (±0.05 on the 0-1 scales, Raman ±5 HQI), alignment and
+  distance gates fixed; writes `07_diagnostics/quality_sensitivity.csv`.
+  The default run is unchanged. Method and dataset A results in
+  `docs/validation.md` (section 9), after Morera-Gómez et al. (2025),
+  doi:10.1016/j.apr.2025.102715.
 - Size agreement between instruments (`R/size_agreement.R`, called from
   `run_pipeline()`): on the primary pairs of every matched table, Bland-Altman
   on the log size ratio (geometric mean ratio with 95% CI, 95% limits of
@@ -20,15 +27,18 @@ change results on existing data are marked **(results)**.
   `test-size-agreement.R`; the dataset A fingerprint gains the size
   agreement rows (all earlier values unchanged).
 
-### Fixed
-- **(results)** Material families: names with a polycarbonate term and
-  "polyester" ("Polyester carbonate", "Poly(ester carbonate)", "Polycarbonate
-  polyester", PET/PC blends) were PET through the generic polyester rule; PC
-  terms now win (shared `.pc_terms` in `R/08b_material_map.R`, also accepting
-  "Poly carbonate"). Plain polyester, filled polyester ("calcium carbonate
-  filled"), PET, PETG, PBT and the terephthalates are unchanged.
-
 ### Changed
+- **(results)** Detection rates and partner status: "outside the area" of an
+  instrument is now its image (`00_manifest/images.json`), mapped into the
+  shared frame with that instrument's transform (`coverage_areas()`,
+  `R/detection_rates.R`), not the convex hull of its particles, which on a
+  sparse filter is much smaller than the scan and dropped real misses from the
+  rates (dataset A: LDIR A19 was "outside_area" against Raman, now
+  "not_found"). The hull is used when an instrument has no image or an image
+  placed from the particle extent (`particle_extent_approx`), and the log says
+  so. New column `found_by_area` ("image" / "hull") in
+  `07_diagnostics/detection_rates.csv`. Matching unchanged; dataset A
+  fingerprint updated for the detection-rate and partner-status values only.
 - **(results)** Dataset A uses the Bruker Lumos image
   (`examples/dataset_A/FTIR_bruker_image.png`, placed from its OPUS values in
   `FTIR_bruker_image.txt`; the map origin is an estimate fitted to the
@@ -46,6 +56,46 @@ change results on existing data are marked **(results)**.
   "PET6"), not a misclassification by the family map; the map is unchanged.
   Tests pin the PerkinElmer "PET"/"Polycarbonate" labels and plain
   "Polyester" -> PET (`test-material-families.R`).
+
+### Fixed
+- **(results)** Material families: names with a polycarbonate term and
+  "polyester" ("Polyester carbonate", "Poly(ester carbonate)", "Polycarbonate
+  polyester", PET/PC blends) were PET through the generic polyester rule; PC
+  terms now win (shared `.pc_terms` in `R/08b_material_map.R`, also accepting
+  "Poly carbonate"). Plain polyester, filled polyester ("calcium carbonate
+  filled"), PET, PETG, PBT and the terephthalates are unchanged.
+- **(results)** Material families: "Epoxy polyester" and "Epoxy-polyester"
+  were PET (only "Epoxypolyester" in one word was excluded from the generic
+  polyester rule); every spacing and both word orders ("Polyester epoxy
+  hybrid") now go to Epoxy (`.epoxy_polyester`).
+- **(results)** Material family audit (`R/08b_material_map.R`): rule order no
+  longer moves a polymer into another family.
+  - Urethanes are PU whatever their polyol: "Polyester urethane",
+    "Polyester-based polyurethane" (were PET), "Polycarbonate polyurethane"
+    (PC), "Polyether urethane" (Other polymer).
+  - German library names are read as English (`.german_polymer_words`):
+    "Polyamid", "Polystyrol", "Polycarbonat", ... were Other polymer (a
+    Disagree against the English name), "Polypropylenglykol" was PP.
+  - Polyamide anywhere in the name: "Glass fibre reinforced polyamide" was
+    Mineral; "PA-6" and "Polyphthalamide" are PA. A glass-filled or
+    reinforced compound is no longer Mineral.
+  - Chlorosulfonated polyethylene (CSM, Hypalon) is Rubber (was PE when the
+    modifier came first, Other polymer otherwise).
+  - "PAN" is Acrylate like "Polyacrylonitrile" (was Other polymer, so the
+    two never agreed); "Acrylic fibre", "Modacrylic" are Acrylate.
+  - "PET-G" and "Glycol-modified PET" are PET / PETG; "Epoxide resin" Epoxy.
+  - The polyester and PC exclusions see every "|" part of a name and every
+    synonym of a library entry ("TRADE X | POLYESTER | POLYURETHANE" was PET).
+- **(results)** Chlorinated PE is PE family in every spelling: LDIR's
+  "Polyethylene (chlorinated)" was Other polymer (against PE: Disagree, now
+  Family); "CPE" was Unknown. All spellings are the exact polymer CPE.
+- **(results)** PBAT is its own exact polymer (family Other polymer):
+  "Polybutylene adipate terephthalate" was PET.
+- **(results)** New family "Mixed" (category Synthetic): blends of two material
+  families ("Polyethylene/polypropylene blend", "PE/PP", was PP) and LDIR's
+  lumped class "Acrylates/Polyurethane/Varnish" (was PU). A pair with a Mixed
+  side is Unresolved, Exact only against the same name; the name is kept as
+  the exact polymer. Copolymers and filled or pigmented plastics are unchanged.
 
 ## [1.0.0] — first archived release
 
