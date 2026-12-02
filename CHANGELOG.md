@@ -115,6 +115,12 @@ change results on existing data are marked **(results)**.
   "Polyester" -> PET (`test-material-families.R`).
 
 ### Fixed
+- `main.R`: the input questions (which instrument made a table or an image,
+  which file of several, the instruments of the run) open in a window sized
+  to the question, which wraps above the list. The Windows `select.list()`
+  box showed the question in its title bar and cut it after a few words, so
+  it could be read in full only in the R console. `select.list()` remains
+  the fallback without Tk.
 - **(results)** Material families: names with a polycarbonate term and
   "polyester" ("Polyester carbonate", "Poly(ester carbonate)", "Polycarbonate
   polyester", PET/PC blends) were PET through the generic polyester rule; PC

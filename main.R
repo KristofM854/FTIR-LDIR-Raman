@@ -151,6 +151,52 @@ if (.input_mode %in% c("all", "explicit")) {
     if (nzchar(ans)) ans else default
   }
 
+  # A list question in a Tk window sized to its text: the question is shown in
+  # full above the list and wraps, where the Windows select.list() box puts it
+  # in its title bar and cuts it after a few words. Returns the chosen
+  # entries (character(0) on Cancel), or NULL when Tk is not available (the
+  # caller then falls back to select.list()).
+  .choose_tk <- function(question, choices, multiple = FALSE) {
+    if (!isTRUE(capabilities("tcltk")) || !requireNamespace("tcltk", quietly = TRUE)) return(NULL)
+    tt <- tcltk::tktoplevel()
+    tcltk::tkwm.title(tt, "FTIR-LDIR-Raman")
+    tcltk::tkgrid(tcltk::tklabel(tt, text = question, justify = "left", wraplength = 520),
+                  sticky = "w", padx = 12, pady = c(12, 6))
+    if (multiple)
+      tcltk::tkgrid(tcltk::tklabel(tt, text = "(click to select several)", foreground = "grey40"),
+                    sticky = "w", padx = 12)
+    lb <- tcltk::tklistbox(tt, selectmode = if (multiple) "multiple" else "browse",
+                           height = length(choices), exportselection = FALSE,
+                           width = max(24, nchar(choices)) + 2)
+    for (ch in choices) tcltk::tkinsert(lb, "end", ch)
+    if (!multiple) tcltk::tkselection.set(lb, 0)
+    tcltk::tkgrid(lb, sticky = "we", padx = 12, pady = 4)
+    chosen <- character(0)
+    finish <- function(take) function() {
+      if (take) {
+        idx <- suppressWarnings(as.integer(strsplit(tcltk::tclvalue(tcltk::tkcurselection(lb)), " ")[[1]]))
+        chosen <<- choices[idx[!is.na(idx)] + 1L]
+      }
+      tcltk::tkdestroy(tt)
+    }
+    btn <- tcltk::tkframe(tt)
+    ok <- tcltk::tkbutton(btn, text = "OK", width = 10, command = finish(TRUE))
+    tcltk::tkgrid(ok, tcltk::tkbutton(btn, text = "Cancel", width = 10, command = finish(FALSE)),
+                  padx = 6)
+    tcltk::tkgrid(btn, sticky = "e", padx = 10, pady = 12)
+    tcltk::tkbind(tt, "<Return>", finish(TRUE)); tcltk::tkbind(tt, "<Escape>", finish(FALSE))
+    if (!multiple) tcltk::tkbind(lb, "<Double-Button-1>", finish(TRUE))
+    tcltk::tcl("wm", "attributes", tt, "-topmost", 1)
+    tcltk::tkfocus(lb)
+    tcltk::tkwait.window(tt)
+    chosen
+  }
+  .choose <- function(question, choices, multiple = FALSE) {
+    tk <- tryCatch(.choose_tk(question, choices, multiple), error = function(e) NULL)
+    if (!is.null(tk)) return(tk)
+    utils::select.list(choices, multiple = multiple, title = question, graphics = .is_windows)
+  }
+
   # Last check before the run: the chosen files, Yes to run, No to end.
   # A Tk window as wide as the longest file name (the Windows message box
   # wraps long names at a fixed width); the message box, or the console,
@@ -202,9 +248,9 @@ if (.input_mode %in% c("all", "explicit")) {
   .INSTRUMENTS <- c(ftir = "FTIR (PerkinElmer)", ftir_bruker = "FTIR Bruker (Lumos)",
                     raman = "Raman", ldir = "LDIR")
   .chosen <- if (interactive())
-    names(.INSTRUMENTS)[.INSTRUMENTS %in% utils::select.list(
-      unname(.INSTRUMENTS), multiple = TRUE, graphics = .is_windows,
-      title = "Instruments in this run (Cancel ends the run)")] else names(.INSTRUMENTS)
+    names(.INSTRUMENTS)[.INSTRUMENTS %in% .choose(
+      "Instruments in this run (Cancel ends the run)", unname(.INSTRUMENTS),
+      multiple = TRUE)] else names(.INSTRUMENTS)
   if (length(.chosen) == 0) .cancel_pipeline("no instruments selected")
   if (length(.chosen) < 2) .cancel_pipeline("at least two instruments are needed")
 
@@ -270,7 +316,7 @@ if (.input_mode %in% c("all", "explicit")) {
   }
   .ask_input <- function(question, choices) {
     message("\n", question)
-    a <- utils::select.list(choices, title = question, graphics = .is_windows)
+    a <- .choose(question, choices)
     if (!length(a) || !nzchar(a)) .cancel_pipeline(paste0("no answer to: ", question))
     a
   }
