@@ -16,6 +16,24 @@ need Python skip without it, and `SKIP_E2E=1` skips the dataset A run.
 `.github/workflows/tests.yml` runs the suite on pushes to `main` and on pull
 requests.
 
+Only some test files:
+
+```sh
+Rscript run_tests.R ldir-sam view-orientation   # test-<name>.R
+Rscript run_tests.R --changed                   # the tests of the files changed since HEAD
+Rscript run_tests.R --changed=origin/main       # ... since another commit
+Rscript run_tests.R --changed --dry-run         # list them, with the reason for each
+```
+
+`--changed` runs the test files that name a changed source file (the tests
+source their modules by name), a changed test file itself, and the smoke tests
+(`pipeline-synthetic`, `run-folder`). A change to the core of the pipeline
+(`CORE_FILES` in `run_tests.R`: ingest, coordinates, alignment, matching,
+agreement, detection rates, `run_pipeline.R`, `utils.R`, the test setup)
+runs the full suite; documentation runs nothing. Every test file must
+therefore pass on its own: source what it uses, not rely on a file run
+before it.
+
 The Python detector's own tests also run on their own:
 
 ```sh

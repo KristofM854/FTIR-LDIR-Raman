@@ -3,7 +3,7 @@
 # the record layout decoded from a real file (header comment of ldir_sam.R).
 
 local({
-  for (m in c("01c_ingest_ldir.R", "ftir_image_placement.R", "ldir_sam.R"))
+  for (m in c("01_ingest.R", "01c_ingest_ldir.R", "ftir_image_placement.R", "ldir_sam.R"))
     sys.source(file.path(REPO_ROOT, "R", m), envir = globalenv())
 })
 
