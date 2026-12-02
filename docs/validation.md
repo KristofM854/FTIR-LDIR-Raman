@@ -167,7 +167,13 @@ direction, the share of one instrument's particles that the other also found,
 by size class, with Wilson 95% intervals. A particle counts only inside the
 area the other instrument covered: its image (`00_manifest/images.json`),
 mapped into the shared frame with that instrument's transform (an affine map
-recovered from its own particles; residual 0.0 µm on dataset A). The convex
+recovered from its own particles; residual 0.0 µm on dataset A). LDIR scans
+a circle, the filter (`ldir_scan_diameter_um`, 13 mm), about its image origin:
+its area is that circle clipped to its image, since the corners of an image
+showing the whole field lie outside the scan and a particle there would count
+as an LDIR miss (up to 1 − π/4 ≈ 21% of the image). The configured diameter is
+used, not the detected circle, which runs ~12% large. On dataset A the 4.8 mm
+LDIR overlay lies inside the circle and keeps its rectangle. The convex
 hull of the other's particles stands in only when it has no image, or an image
 placed from the particle extent (provenance `particle_extent_approx`); the
 column `found_by_area` says which. On a sparse filter the hull is much smaller

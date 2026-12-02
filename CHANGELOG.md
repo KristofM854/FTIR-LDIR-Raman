@@ -28,6 +28,13 @@ change results on existing data are marked **(results)**.
   agreement rows (all earlier values unchanged).
 
 ### Changed
+- **(results)** LDIR's "area covered" (detection rates, partner status, the
+  viewer's Match Details) is its scan circle (`ldir_scan_diameter_um`, about
+  the image origin, the scan centre) clipped to its image, not the whole image
+  rectangle: in an image showing the full scan field, a particle of another
+  instrument in a corner outside the circle was counted as an LDIR miss
+  ("not_found") and is now "outside_area". Dataset A unchanged (its 4.8 mm
+  overlay lies inside the 13 mm circle).
 - **(results)** Detection rates and partner status: "outside the area" of an
   instrument is now its image (`00_manifest/images.json`), mapped into the
   shared frame with that instrument's transform (`coverage_areas()`,

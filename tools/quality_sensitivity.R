@@ -118,7 +118,7 @@ quality_sensitivity <- function(run_dir) {
   pairs <- pairs[vapply(pairs$pair, function(s) all(.pair_roles(s) %in% names(aligned)), logical(1)), ]
   img_f <- file.path(run_dir, "00_manifest", "images.json")
   images <- if (file.exists(img_f)) jsonlite::fromJSON(img_f, simplifyVector = TRUE) else list()
-  areas <- coverage_areas(aligned, images)
+  areas <- coverage_areas(aligned, images, ldir_scan_diameter_um = cfg$ldir_scan_diameter_um)
 
   base <- .qs_scenario(aligned, pairs, cfg, areas)
   chk <- merge(base[c("pair", "n_matched")], ch[c("pair", "n_matched")], by = "pair",

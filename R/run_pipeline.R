@@ -857,7 +857,8 @@ run_pipeline <- function(config, report = TRUE) {
     .det_gates <- lapply(.all_matches[names(.det_matches)], function(x) x$match_stats$chance_gate_um)
     # The area each instrument covered: its image in the shared frame, else
     # the hull of its particles
-    .areas <- coverage_areas(.aligned, .image_objects)
+    .areas <- coverage_areas(.aligned, .image_objects,
+                             ldir_scan_diameter_um = config$ldir_scan_diameter_um)
     write_coverage_areas(.areas, file.path(.export_dirs$diagnostics, "coverage_areas.csv"))
     .detection <- detection_rates(.aligned, .det_matches, config, gates = .det_gates,
                                   areas = .areas)
