@@ -4616,11 +4616,11 @@ report_agreement_pages <- function(run_dir) {
 # 00_manifest/supporting_files.csv (note_supporting_file()).
 SUPPORTING_FILES <- data.frame(
   kind = c("ftir_segments", "ftir_image_placement", "ftir_bruker_image_placement",
-           "ftir_bruker_opus", "raman_placement", "ldir_analyzed_image", "ldir_sam", "ldir_coord_swaps"),
-  instrument = c("ftir", "ftir", "ftir_bruker", "ftir_bruker", "raman", "ldir", "ldir", "ldir"),
+           "ftir_bruker_opus", "raman_placement", "ldir_analyzed_image", "ldir_sam"),
+  instrument = c("ftir", "ftir", "ftir_bruker", "ftir_bruker", "raman", "ldir", "ldir"),
   label = c("Scan segments", "Image placement", "Image placement", "OPUS values (.txt)",
             "Image placement (WITec)",
-            "Analyzed image", "Project file (.sam)", "Coordinate swaps"),
+            "Analyzed image", "Project file (.sam)"),
   expected = c(
     "All segments of one scan: <name>_M1.csv ... _Mn.csv with <name>_M1.bmp ... _Mn.bmp, in one folder",
     "<image name>.txt next to the FTIR image (written by tools/stitch_ftir_segments.R)",
@@ -4628,8 +4628,7 @@ SUPPORTING_FILES <- data.frame(
     "<Lumos image name>.txt with the scan's OPUS values (template inst/templates/opus_placement.txt)",
     "<image name>.txt next to the Raman image (the WITec export; a _small / _resized suffix is ignored)",
     "<LDIR image name>_analyzed.png next to the LDIR image (Clarity export with coloured particles)",
-    "The Clarity project file next to the LDIR table (the only .sam there, or config$ldir_sam_path)",
-    "<LDIR table name>_coord_swaps.csv, or any .csv / .txt there named with 'coord' and 'swap'"),
+    "The Clarity project file next to the LDIR table (the only .sam there, or config$ldir_sam_path)"),
   used_for = c(
     "Stitched into one table and one image before the run",
     "Places the FTIR image exactly (width, height, centre in um); without it the image is registered on its particles",
@@ -4637,8 +4636,7 @@ SUPPORTING_FILES <- data.frame(
     "Places the Lumos image exactly from the OPUS report (the export writes no placement); without it the image is registered on its particles, which often fails for the Lumos",
     "Places the Raman image exactly (width, height, top-left corner in um); without it the placement is estimated",
     "Gives the LDIR particles positions (the LDIR table has none); without it the LDIR image is analysed directly",
-    "Exact LDIR join: each row's own outline (by particle ID) picks its particle; also the outlines drawn in the viewer",
-    "Manual corrections of the LDIR join (pairs of IDs whose positions are swapped)"),
+    "Exact LDIR join: each row's own outline (by particle ID) picks its particle; also the outlines drawn in the viewer"),
   stringsAsFactors = FALSE)
 
 #' Supporting files of a run: every kind for the run's instruments, with the

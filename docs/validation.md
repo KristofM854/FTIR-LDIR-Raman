@@ -203,10 +203,10 @@ the Raman partner's, against the same with the LDIR rows randomly re-assigned
 Dataset A uses its `.sam` (`LDIR_data.sam`, the particle records stripped
 from the 172 MB project file): all 40 rows placed by their own outline,
 median outline-to-particle distance 0.0 px. Against it, the size/shape join
-alone puts 33 of the 40 rows on the right particle. The manual swap file the
-dataset carried before its `.sam` corrected 7 rows but exchanged 9 that the
-join had right (A6/A7, A19/A29, A20/A28, A37/A38/A39) and has been removed: a
-manual correction needs its own check, and the `.sam` is that check.
+alone puts 33 of the 40 rows on the right particle. Manual corrections of the
+join are no longer supported: the file the dataset carried corrected 7 rows but
+exchanged 9 that the join had right (A6/A7, A19/A29, A20/A28, A37/A38/A39);
+the `.sam` is the exact source.
 
 Join check on dataset A (32 pairs): size Spearman **0.99** (random join 0.01,
 95th percentile 0.27; p < 0.001, 1000 permutations), circularity Spearman 0.85

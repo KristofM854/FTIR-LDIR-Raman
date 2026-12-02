@@ -35,8 +35,6 @@
            LDIR_image_analyzed.png = "i3.png", Raman_image_small.png = "i4.png",
            README.md = "notes.md")
   for (f in names(map)) file.copy(file.path(a, f), file.path(d, map[[f]]))
-  # A coordinate-swap table (dataset A has its .sam instead and no longer ships one)
-  writeLines(c("id_clarity,id_R,note", "A4,A3,", "A18,A17,"), file.path(d, "t5.csv"))
   d
 }
 
@@ -98,7 +96,6 @@ test_that("each kind of file is recognised from its content", {
   expect_equal(k("t1.csv")$kind, "ftir_table"); expect_true(is.na(k("t1.csv")$role))
   expect_equal(k("t3.csv")$kind, "raman_table")
   expect_equal(k("t4.xlsx")$kind, "ldir_table")
-  expect_equal(k("t5.csv")$kind, "ldir_coord_swaps")
   expect_equal(k("i3.png")$kind, "ldir_analyzed_image")
   expect_equal(k("i2.png")$kind, "image")                  # the raw LDIR scan is not a palette image
   expect_equal(k("notes.md")$kind, "unknown")
@@ -124,7 +121,6 @@ test_that("dataset A under neutral names: content decides, the rest is asked", {
   expect_equal(p$raman_image, "i4.png")
   # The analyzed image is paired with its raw image by size, so its path is passed on
   expect_equal(basename(r$config$ldir_processed_image_path), "i3.png")
-  expect_equal(basename(r$config$ldir_coord_swaps_path), "t5.csv")
   # Asked once for the FTIR tables (the second follows) and once per plain PNG
   expect_length(a$asked(), 3)
   expect_true(any(grepl("not used .*notes.md", r$lines)))

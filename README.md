@@ -77,7 +77,7 @@ coordinates usually come from its image), so LDIR needs Raman or an FTIR.
 
 **Option A — One dialog** (default): `source("main.R")` opens one file dialog;
 select every file of the sample at once: the instruments' tables and images
-and their side files (`.sam`, placement `.txt`, coordinate swaps). Other files
+and their side files (`.sam`, placement `.txt`). Other files
 in the selection are listed as not used. Each file is recognised by its
 content (`R/00b_file_input.R`), not its name:
 
@@ -91,7 +91,7 @@ content (`R/00b_file_input.R`), not its name:
 | Bruker image | 32-bit BMP (Lumos camera); any image format (e.g. the lossless PNG copy of that BMP) with an OPUS placement `.txt` of the same name next to it, or named like the Bruker table |
 | Raman image | BMP mosaic without a resolution field, or the aspect ratio of the WITec `.txt` |
 | Bruker OPUS values (`.txt`) | `PixelSizeX`, `Pos. X`, `Map Origin X`, … lines (see below) |
-| `.sam`, WITec `.txt`, FTIR placement `.txt`, coordinate swaps | their content (Clarity signature; `Width`/`Height`/`X`/`Y`; first line; `id_clarity`/`id_R` header) |
+| `.sam`, WITec `.txt`, FTIR placement `.txt` | their content (Clarity signature; `Width`/`Height`/`X`/`Y`; first line) |
 
 A question appears only where the content cannot decide: two candidates for
 one role (e.g. two Raman tables from different spectral libraries, or two
@@ -133,7 +133,7 @@ source("main.R")
 
 Side files are found next to the tables and images by their names. One with
 another name or folder is set in `config_overrides`: `ldir_sam_path`,
-`ldir_processed_image_path` (the analyzed image), `ldir_coord_swaps_path`,
+`ldir_processed_image_path` (the analyzed image),
 `raman_image_metadata` (the WITec `.txt`), `ftir_bruker_opus_path` (the OPUS
 values `.txt`).
 
@@ -364,8 +364,8 @@ table.
 
 Pixel centroids are mapped to µm with the image's placement (scan circle =
 scan diameter, or the calibrated overlay), recorded per run in
-`00_manifest/images.json`. Manual corrections of the join can be given in a
-`*coord*swap*.csv` file next to the LDIR Excel.
+`00_manifest/images.json`. There are no manual corrections of the join: put
+the scan's `.sam` next to the LDIR table instead.
 
 **Join check.** After alignment, each run compares what the LDIR table says
 about each particle (size, family) with what Raman found at the same place,
@@ -404,7 +404,7 @@ Pair names: `ftir_perkin`, `ftir_bruker`, `raman`, `ldir`.
 | `00_manifest/manifest.json` | Run ID, git commit, input files with MD5, image assets, stage |
 | `00_manifest/config_full.json`, `session_info.txt` | Every parameter as run; R and package versions |
 | `00_manifest/images.json` | Placement of every image (pixel size, origin, extent, how it was obtained) |
-| `00_manifest/supporting_files.csv` | Side files the run used (LDIR analyzed image, `.sam`, coordinate swaps, placement files) with their MD5 |
+| `00_manifest/supporting_files.csv` | Side files the run used (LDIR analyzed image, `.sam`, placement files) with their MD5 |
 | `01_ingested/<instrument>_ingested.csv` | Canonical particle table per instrument, as read |
 | `02_joined/ldir_joined_raw.csv`, `ldir_image_extracted.csv`, `ldir_coord_quality.csv`, `ldir_outlines.csv` | LDIR: image blobs, the joined table, per-particle join cost; particle outlines when the run had a `.sam` file |
 | `03_prefiltered/<instrument>_prefiltered.csv` | After the coordinate / size / quality prefilter |

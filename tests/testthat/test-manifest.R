@@ -55,21 +55,21 @@ test_that("the config snapshot names exist in the config", {
 })
 
 
-# AUDIT M-05: side files that change results (coordinate swaps, analyzed image,
-# .sam) were recorded by name only; a run could not tell which version it used.
+# AUDIT M-05: side files that change results (the .sam, the analyzed image)
+# were recorded by name only; a run could not tell which version it used.
 test_that("supporting files are recorded with their MD5", {
   run <- withr::local_tempdir()
-  f <- file.path(run, "LDIR_coord_swaps.csv"); writeLines(c("id_clarity,id_R", "A1,A2"), f)
+  f <- file.path(run, "LDIR_data.sam"); writeBin(as.raw(c(1:20)), f)
   cfg <- list(output_dir = run)
-  note_supporting_file(cfg, "ldir_coord_swaps", f, "manual corrections")
+  note_supporting_file(cfg, "ldir_sam", f, "exact LDIR join")
   sf <- utils::read.csv(file.path(run, "00_manifest", "supporting_files.csv"), stringsAsFactors = FALSE)
   expect_equal(sf$md5, unname(tools::md5sum(f)))
   # A second kind is appended; a repeated kind replaces its row
   g <- file.path(run, "img_analyzed.png"); writeBin(as.raw(1:10), g)
   note_supporting_file(cfg, "ldir_analyzed_image", g, "positions")
-  writeLines(c("id_clarity,id_R", "A1,A3"), f)
-  note_supporting_file(cfg, "ldir_coord_swaps", f, "manual corrections")
+  writeBin(as.raw(c(5:30)), f)
+  note_supporting_file(cfg, "ldir_sam", f, "exact LDIR join")
   sf <- utils::read.csv(file.path(run, "00_manifest", "supporting_files.csv"), stringsAsFactors = FALSE)
-  expect_equal(sort(sf$kind), c("ldir_analyzed_image", "ldir_coord_swaps"))
-  expect_equal(sf$md5[sf$kind == "ldir_coord_swaps"], unname(tools::md5sum(f)))
+  expect_equal(sort(sf$kind), c("ldir_analyzed_image", "ldir_sam"))
+  expect_equal(sf$md5[sf$kind == "ldir_sam"], unname(tools::md5sum(f)))
 })

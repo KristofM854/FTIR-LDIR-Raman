@@ -455,32 +455,6 @@ make_config <- function(ftir_path  = NULL,
     #   matching still works because only relative sizes/ranks drive the join).
     ldir_image_scale_um_per_px = NULL,
 
-    # ldir_coord_swaps: manual correction for residual coordinate-join
-    #   mismatches, applied AFTER the automatic join. A list of length-2 vectors
-    #   c(id_clarity, id_R): "the particle the R pipeline currently labels id_R is
-    #   really id_clarity", so id_clarity receives the coordinate R assigned to
-    #   id_R — e.g. list(c("A39","A37"), c("A38","A39"), c("A37","A38")) rotates
-    #   that 3-cycle. The whole table is applied globally (order-independent); a
-    #   single row for a simple pair auto-completes into a swap. Only the
-    #   image-derived fields move (x/y, image area/feret, coord_match_cost,
-    #   coord_source); each particle keeps its own Excel size/material/quality.
-    #   NULL/empty = no corrections. When left NULL the pipeline auto-loads a CSV
-    #   sidecar next to the LDIR Excel (see ldir_coord_swaps_suffix); set this
-    #   explicitly to override the sidecar for a one-off run.
-    ldir_coord_swaps = NULL,
-
-    # ldir_coord_swaps_suffix: filename suffix for the coord-corrections CSV
-    #   sidecar auto-discovered next to the LDIR Excel, i.e.
-    #   "<excel-stem>_coord_swaps.csv". The CSV has an id_clarity,id_R header
-    #   (a `note` column is allowed and ignored), one correction per row. The
-    #   separator may be "," ";" or tab — a sheet saved by a European-locale
-    #   Excel (";") reads the same as a plain comma CSV. Loaded only when
-    #   ldir_coord_swaps is NULL. Set to NULL to disable auto-loading.
-    ldir_coord_swaps_suffix = "_coord_swaps",
-    # ldir_coord_swaps_path: the coordinate-swap CSV itself, wherever it is and
-    #   whatever its name (set by main.R's one-dialog input); else the suffix rule
-    ldir_coord_swaps_path = NULL,
-
     # When TRUE, every Excel particle is assigned an image coordinate regardless
     # of size-match cost — no joins are rejected. Use the coord_match_cost slider
     # in the Shiny viewer to post-hoc filter poor-quality coordinate assignments.

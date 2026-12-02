@@ -131,7 +131,7 @@ require_rows <- function(raw, filepath, instrument) {
 
 #' Stop if particle IDs are duplicated.
 #'
-#' IDs are join keys downstream (LDIR coordinate swaps, three-way triplets,
+#' IDs are join keys downstream (the LDIR .sam join, three-way triplets,
 #' the viewer's selection), so a duplicate silently attaches data to the wrong
 #' particle. Fail with the offending IDs instead.
 require_unique_ids <- function(ids, filepath, instrument) {

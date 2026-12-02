@@ -135,6 +135,15 @@ change results on existing data are marked **(results)**.
   side is Unresolved, Exact only against the same name; the name is kept as
   the exact polymer. Copolymers and filled or pigmented plastics are unchanged.
 
+### Removed
+- Manual LDIR coordinate swaps: `config$ldir_coord_swaps`,
+  `ldir_coord_swaps_suffix`, `ldir_coord_swaps_path`, the `*coord*swap*.csv`
+  sidecar and its recognition in the one-dialog input, and
+  `apply_ldir_coord_swaps()` / `load_ldir_coord_swaps()` /
+  `find_ldir_coord_swaps_file()`. The Clarity project file (`.sam`) places
+  every LDIR row exactly; on dataset A the manual file had exchanged 9 rows the
+  size join had right. Without a `.sam` the size/shape join is used as it is.
+
 ## [1.0.0] — first archived release
 
 Pre-release audit and portability refactor (branch `audit/pre-release`).
