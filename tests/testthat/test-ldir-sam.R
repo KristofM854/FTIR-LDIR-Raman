@@ -3,7 +3,7 @@
 # the record layout decoded from a real file (header comment of ldir_sam.R).
 
 local({
-  for (m in c("01c_ingest_ldir.R", "ftir_image_placement.R", "ldir_sam.R"))
+  for (m in c("01_ingest.R", "01c_ingest_ldir.R", "ftir_image_placement.R", "ldir_sam.R"))
     sys.source(file.path(REPO_ROOT, "R", m), envir = globalenv())
 })
 
@@ -79,4 +79,40 @@ test_that("each row is placed at its own outline, scaled by the file's areas", {
   expect_null(suppressMessages(place_ldir_by_sam(bad, sam, W, H)))
   # Outlines outside the image: a warning (wrong image for this scan?)
   expect_message(place_ldir_by_sam(ex, sam, img_w = 300, img_h = 300), "outside the 300 x 300 px")
+})
+
+# An exported LDIR image can be turned against the .sam (PP A: a quarter turn).
+# The positions stay the .sam's; the turn is measured and recorded for the viewer.
+test_that("an LDIR image turned or mirrored against the .sam is detected and recorded", {
+  sam_f <- file.path(REPO_ROOT, "examples", "dataset_A", "LDIR_data.sam")
+  img_f <- file.path(REPO_ROOT, "examples", "dataset_A", "LDIR_image.png")
+  skip_if_not(file.exists(sam_f) && file.exists(img_f))
+  sys.source(file.path(REPO_ROOT, "shiny_app", "global.R"), envir = env <- new.env())
+  sam <- read_ldir_sam_particles(sam_f)
+  ex  <- suppressMessages(ingest_ldir(file.path(REPO_ROOT, "examples", "dataset_A", "LDIR_data.xlsx")))
+  img <- png::readPNG(img_f)
+  place <- function(im) suppressMessages(place_ldir_by_sam(ex, sam, img_w = dim(im)[2],
+                                                           img_h = dim(im)[1], img = im))
+  ref <- place(img)
+  expect_equal(attr(ref, "circle_info")$image_turn_deg, 0L)
+  expect_false(attr(ref, "circle_info")$image_flip_y)
+  # the image as Clarity would export it turned: mirrored (y), then rotated ccw
+  for (deg in c(90L, 180L, 270L)) for (flip in c(FALSE, TRUE)) {
+    turned <- env$rotate_raster_view(env$flip_raster_view(img, flip), deg)
+    j <- place(turned)
+    ci <- attr(j, "circle_info")
+    expect_equal(j$x_um, ref$x_um)                         # positions: the .sam's
+    expect_equal(j$y_um, ref$y_um)
+    # the viewer turns the image back onto the particles
+    expect_equal(env$turn_ldir_raster(turned, ci), img, info = paste(deg, flip))
+  }
+  # the PP A case is logged
+  turned <- env$rotate_raster_view(img, 90L)
+  expect_message(place_ldir_by_sam(ex, sam, dim(turned)[2], dim(turned)[1], img = turned),
+                 "turned 90 deg counter-clockwise")
+  # a featureless image: the turn cannot be told, taken as not turned
+  flat <- array(0.1, dim(img))
+  expect_message(j <- place_ldir_by_sam(ex, sam, dim(img)[2], dim(img)[1], img = flat),
+                 "Could not tell")
+  expect_equal(attr(j, "circle_info")$image_turn_deg, 0L)
 })

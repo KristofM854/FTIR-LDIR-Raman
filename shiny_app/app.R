@@ -2512,6 +2512,8 @@ server <- function(input, output, session) {
     oy <- if (isTRUE(is.finite(input$ldir_img_offset_y))) input$ldir_img_offset_y else 0
 
     m <- tryCatch(active_manifest(), error = function(e) NULL)
+    # An image turned against the particle frame (.sam) is turned back here
+    raw <- turn_ldir_raster(raw, m$ldir_circle)
 
     # Circle-based bounds: derive exact image placement from scan-circle calibration.
     # cx_px/cy_px are the circle centre in pixel space; scale_um_per_px converts
@@ -3905,6 +3907,8 @@ server <- function(input, output, session) {
     if (is.null(proc)) return(NULL)
     native <- ldir_native_image_info()
     if (is.null(native)) return(NULL)
+    m <- tryCatch(active_manifest(), error = function(e) NULL)
+    proc <- turn_ldir_raster(proc, m$ldir_circle)
     list(raster = proc,
          xmin = native$xmin, xmax = native$xmax,
          ymin = native$ymin, ymax = native$ymax)

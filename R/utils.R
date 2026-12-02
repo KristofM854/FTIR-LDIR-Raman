@@ -1287,7 +1287,12 @@ update_manifest_ldir_circle <- function(run_dir, circle_info) {
         image_width_px  = circle_info$width,
         image_height_px = circle_info$height,
         method          = circle_info$method %||% "unknown",
-        detected        = isTRUE(circle_info$detected)
+        detected        = isTRUE(circle_info$detected),
+        # the image's turn against the particle frame (.sam): rotate it
+        # counter-clockwise by image_turn_deg, then mirror y, to lie on the
+        # particles (0 / FALSE: not turned)
+        image_turn_deg  = as.integer(circle_info$image_turn_deg %||% 0L),
+        image_flip_y    = isTRUE(circle_info$image_flip_y)
       )
       m$coord_frames <- list(
         ldir_native_px = list(

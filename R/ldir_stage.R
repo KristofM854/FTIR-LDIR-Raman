@@ -109,9 +109,11 @@ run_ldir_stage <- function(ldir_raw, ref, ftir_pair, config, out_dirs) {
                             length(unique(sam$group)),
                             paste(sprintf("group %d: %d", as.integer(names(table(sam$group))),
                                           as.integer(table(sam$group))), collapse = ", ")))
-        img_dim <- dim(read_image_any(ldir_img_for_extraction, verbose = FALSE))
+        ldir_img_arr <- read_image_any(ldir_img_for_extraction, verbose = FALSE)
+        img_dim <- dim(ldir_img_arr)
         if (length(img_dim) >= 2)
-          ldir_with_coords <- place_ldir_by_sam(ldir_raw, sam, img_w = img_dim[2], img_h = img_dim[1])
+          ldir_with_coords <- place_ldir_by_sam(ldir_raw, sam, img_w = img_dim[2], img_h = img_dim[1],
+                                                img = ldir_img_arr)
         else log_message("  LDIR image could not be read: the .sam is not used", level = "WARN")
       }
     }

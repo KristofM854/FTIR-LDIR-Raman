@@ -1712,6 +1712,17 @@ rotate_raster_view <- function(r, deg) {
 # followed by a 180 deg rotation, so {0,90,-90,180} x {no flip, flip Y} already
 # spans all eight orientations (the dihedral group).
 # ---------------------------------------------------------------------------
+# An LDIR image turned against the particle frame (the .sam): the pipeline
+# records the turn that puts it back (manifest ldir_circle: rotate
+# counter-clockwise by image_turn_deg, then mirror y). NULL / 0 / FALSE: the
+# raster as it is.
+turn_ldir_raster <- function(r, ldir_circle) {
+  if (is.null(r) || is.null(ldir_circle)) return(r)
+  deg <- suppressWarnings(as.integer(ldir_circle$image_turn_deg %||% 0L))
+  if (length(deg) != 1L || is.na(deg)) deg <- 0L
+  flip_raster_view(rotate_raster_view(r, deg), isTRUE(ldir_circle$image_flip_y))
+}
+
 flip_xy_view <- function(x, y, flip) {
   if (!isTRUE(flip)) return(list(x = x, y = y))
   list(x = x, y = -y)
