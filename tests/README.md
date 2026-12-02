@@ -26,8 +26,9 @@ Rscript run_tests.R --changed --dry-run         # list them, with the reason for
 ```
 
 `--changed` runs the test files that name a changed source file (the tests
-source their modules by name), a changed test file itself, and the smoke tests
-(`pipeline-synthetic`, `run-folder`). A change to the core of the pipeline
+source their modules by name), a changed test file itself, and the smoke test
+`run-folder` (seconds; `pipeline-synthetic`, the thorough end-to-end test, takes
+minutes and runs with the full suite, before a pull request and in CI). A change to the core of the pipeline
 (`CORE_FILES` in `run_tests.R`: ingest, coordinates, alignment, matching,
 agreement, detection rates, `run_pipeline.R`, `utils.R`, the test setup)
 runs the full suite; documentation runs nothing. Every test file must

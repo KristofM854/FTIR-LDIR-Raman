@@ -11,7 +11,7 @@
 #   - a changed test file runs itself;
 #   - a changed source file (R/, shiny_app/, tools/, main.R, inst/python/) runs
 #     every test file that names it (the tests source their modules by name),
-#     plus the end-to-end smoke tests (SMOKE_TESTS);
+#     plus the quick smoke test (SMOKE_TESTS);
 #   - a change to the core of the pipeline (CORE_FILES: ingest, coordinates,
 #     alignment, matching, agreement, detection rates, the pipeline driver), to
 #     the test setup or to the dependencies runs the full suite;
@@ -35,8 +35,9 @@ CORE_FILES <- c(
   "R/align_and_match.R", "R/align_helpers.R", "R/detection_rates.R", "R/tps_refine.R",
   "R/particle_contract.R", "R/run_pipeline.R", "R/load.R", "R/utils.R",
   "tests/testthat/helper-setup.R", "run_tests.R", "DESCRIPTION", "renv.lock")
-# Quick end-to-end checks run with every selection
-SMOKE_TESTS <- c("pipeline-synthetic", "run-folder")
+# Quick end-to-end check run with every selection (pipeline-synthetic is the
+# thorough one but takes minutes: it runs with the full suite)
+SMOKE_TESTS <- c("run-folder")
 
 .git_lines <- function(args) {
   out <- suppressWarnings(system2("git", args, stdout = TRUE, stderr = FALSE))

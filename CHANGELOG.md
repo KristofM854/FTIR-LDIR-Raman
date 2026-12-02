@@ -14,7 +14,7 @@ change results on existing data are marked **(results)**.
 - `run_tests.R` runs only some test files: by name
   (`Rscript run_tests.R ldir-sam`) or `--changed[=<commit>]`, the tests of
   the files changed since HEAD (or the commit): the test files that name a
-  changed source file, plus two smoke tests; the full suite for a change to
+  changed source file, plus the `run-folder` smoke test; the full suite for a change to
   the core of the pipeline or the test setup; nothing for documentation.
   `--dry-run` lists them with the reason. `test-run-tests-select.R`.
 - `tools/strip_ldir_sam.py`: strips a Clarity project file (`.sam`) to the
