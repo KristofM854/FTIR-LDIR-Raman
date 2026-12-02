@@ -6061,6 +6061,12 @@ server <- function(input, output, session) {
           }
           instrument <- if (!is.null(d$meta) && "instrument" %in% names(d$meta))
                           d$meta$instrument[1] else NA_character_
+          # An LDIR image turned against run 1's .sam: turned back first, as
+          # in the LDIR tab (the recorded width / height are the .sam frame's)
+          if (identical(instrument, "ldir") && !is.null(d$meta))
+            raw <- turn_ldir_raster(raw, list(
+              image_turn_deg = .repro_meta_num(d$meta, "ldir_image_turn_deg"),
+              image_flip_y   = isTRUE(as.logical(d$meta$ldir_image_flip_y[1]))))
           base <- NULL
           if (!is.null(w_um) && is.finite(w_um) && w_um > 0) {
             # Manual override: physical width (+ optional height) centred on the

@@ -126,6 +126,14 @@ change results on existing data are marked **(results)**.
   "Polyester" -> PET (`test-material-families.R`).
 
 ### Fixed
+- `tools/reproducibility.R` read LDIR replicates without their `.sam`: the
+  Excel + image path always analysed the image and joined the rows by size
+  and shape, even with the Clarity project file next to the Excel (PP A–C:
+  all 145 rows joined, none from the `.sam`). It now places the rows from the
+  `.sam` as the pipeline does (`ldir_place_from_sam()`), with the image's
+  turn recorded in `reproducibility_meta.csv` and turned back in the
+  Multi-Run tab; without a `.sam` (or with two) the image is analysed as
+  before.
 - LDIR image turned against the `.sam`: an exported LDIR image can be turned
   by a quarter turn (or mirrored) against the scan the `.sam` describes (PP A
   field sample: a quarter turn counter-clockwise; all 15 identified

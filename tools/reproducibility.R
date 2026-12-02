@@ -9,7 +9,9 @@
 #   Rscript tools/reproducibility.R
 #   → a menu asks for instrument type, then file-picker dialogs collect
 #     replicate files one at a time; Cancel / Escape ends file selection.
-#     For LDIR, each data file is immediately followed by an image prompt.
+#     For LDIR, each data file (the Excel) is immediately followed by an image
+#     prompt; a Clarity project file (.sam) next to the Excel is used for the
+#     positions, as in the pipeline (else the image is analysed and joined).
 #     Finally a second menu picks the reference polymer(s) by number.
 #
 # Usage (batch / scripted — pass files on the command line):
@@ -314,12 +316,21 @@ get_run_particles <- function(instrument, file, image = NULL, config, table = FA
       raw <- ingest_ldir(file)
       if (is.null(image) || !nzchar(image) || !file.exists(image))
         stop("LDIR run needs a companion image with spatial coordinates: ", file)
+      # As in the pipeline: with the Clarity project file (.sam) next to the
+      # Excel, each row at its own outline (exact); the image gives only the
+      # frame's size and its turn. Else the image is analysed and joined.
+      placed <- ldir_place_from_sam(raw, image, list(ldir_path = file))
+      if (!is.null(placed)) {
+        ldir_circle <<- attr(placed, "circle_info")
+        placed
+      } else {
       diam   <- config$ldir_scan_diameter_um %||% 13000
       bounds <- list(x_min = 0, x_max = diam, y_min = 0, y_max = diam)
       ext <- extract_ldir_image_coords(image, scan_bounds = bounds,
                                        expected_count = nrow(raw), config = config)
       ldir_circle <<- ext$circle_info            # captured for image placement
       join_ldir_coords(raw, ext$particles, config = config)
+      }
     },
     stop("Unknown instrument: ", instrument))
   if (!all(c("x_um", "y_um") %in% names(df)))
@@ -503,6 +514,9 @@ if (identical(CONFIG$instrument, "ldir")) {
     meta$ldir_scale_um_per_px <- ci$scale_um_per_px %||% NA_real_
     meta$ldir_image_width_px  <- ci$width           %||% NA_real_
     meta$ldir_image_height_px <- ci$height          %||% NA_real_
+    # Image turned against the .sam (place_ldir_by_sam): the viewer turns it back
+    meta$ldir_image_turn_deg  <- ci$image_turn_deg  %||% 0L
+    meta$ldir_image_flip_y    <- isTRUE(ci$image_flip_y)
   }
   # Every run's own detected circle, so a scan-circle detection drift between
   # repeat runs (a candidate cause of spurious "particles don't match between
