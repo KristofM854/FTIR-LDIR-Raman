@@ -821,6 +821,11 @@ ui <- fluidPage(
                            icon = icon("refresh")),
               uiOutput("repro_browse_ui", inline = TRUE)),
           uiOutput("repro_run_select_ui"),
+          radioButtons("repro_scope", "Particles",
+                       choices = c("Plastics" = "plastics", "All particles" = "all"),
+                       selected = "plastics", inline = TRUE),
+          helpText("Plastics: identified as a synthetic polymer above the quality ",
+                   "cutoff in at least one run. The runs are matched on all particles."),
           hr(),
           checkboxInput("repro_only_nonrepro",
                         "Show only non-reproducible particles", value = FALSE),
@@ -887,9 +892,9 @@ ui <- fluidPage(
           div(class = "info-box",
               h5("Particle Counts per Run"),
               p(class = "text-muted",
-                "Total particles detected in each run (independent of the ",
-                "material filter, non-reproducible-only toggle, and Show ",
-                "Runs selection above)."),
+                "Particles detected in each run, of the chosen Particles ",
+                "(plastics or all; independent of the material filter, ",
+                "non-reproducible-only toggle, and Show Runs selection above)."),
               plotOutput("repro_counts_barplot", height = "280px")),
           hr(),
           div(class = "info-box",
@@ -1570,6 +1575,7 @@ server <- function(input, output, session) {
     selected_run_dir(), passing_only = isTRUE(input$summary_status_passing)))
   observeEvent(summary_status_tb(), {
     tb <- summary_status_tb()
+    if (is.null(tb) || !nrow(tb)) return()             # no run, or no partner_status.csv
     of <- intersect(names(ROLE_LABELS), unique(tb$of))
     ch <- stats::setNames(of, .role_label(of))
     sel <- isolate(input$summary_status_inst)
@@ -1577,20 +1583,25 @@ server <- function(input, output, session) {
                       selected = if (!is.null(sel) && sel %in% of) sel else
                         if ("raman" %in% of) "raman" else of[1])
   })
+  partner_status_drawn <- reactiveVal(FALSE)
   output$summary_partner_status <- plotly::renderPlotly({
     tb <- summary_status_tb()
     shiny::validate(shiny::need(nrow(tb) > 0, "No partner_status.csv in this run (re-run the pipeline)."))
     of <- input$summary_status_inst
     shiny::validate(shiny::need(!is.null(of) && nzchar(of), ""))
+    partner_status_drawn(TRUE)
     plot_partner_status_plotly(tb, of)
   })
   # Click on a segment: those particles highlighted in the overlay, with the
   # two instruments shown and every material visible
   # The plot registers its clicks (plot_partner_status_plotly) only once it
-  # is drawn; until then (Summary tab not opened, or no partner_status.csv)
-  # plotly warns that the source is not registered: nothing to act on.
-  partner_status_click <- reactive(suppressWarnings(
-    plotly::event_data("plotly_click", source = "partner_status")))
+  # is drawn; reading them before (Summary tab not opened, or no
+  # partner_status.csv) makes plotly warn that the source is not registered.
+  # So they are read only after the plot has been drawn.
+  partner_status_click <- reactive({
+    if (!isTRUE(partner_status_drawn())) return(NULL)
+    plotly::event_data("plotly_click", source = "partner_status")
+  })
   observeEvent(partner_status_click(), {
     ev <- partner_status_click()
     key <- ev$customdata
@@ -3299,6 +3310,7 @@ server <- function(input, output, session) {
   observeEvent(input$repro_material,       { zoom$repro <- NULL })
   observeEvent(input$repro_quality_range,  { zoom$repro <- NULL })
   observeEvent(input$repro_only_nonrepro,  { zoom$repro <- NULL })
+  observeEvent(input$repro_scope,          { zoom$repro <- NULL })
   observeEvent(input$repro_run_select,     { zoom$repro <- NULL })
   observeEvent(input$repro_run_visibility, { zoom$repro <- NULL })
   observeEvent(input$repro_img_rotation,   { zoom$repro <- NULL })
@@ -5897,10 +5909,28 @@ server <- function(input, output, session) {
   # Filtered/annotated points shared by the plot AND the hover lookup, so
   # hovering always matches what's actually drawn (mirrors ftir_filtered() /
   # raman_filtered() etc. used the same way for the single-instrument tabs).
+  # The loaded points restricted to the chosen scope (input$repro_scope): every
+  # particle, or the plastics (the `plastic` flag tools/reproducibility.R
+  # writes). An output without the flag (written before the scopes existed)
+  # has every particle.
+  repro_has_scopes <- reactive({
+    d <- repro_data()
+    !is.null(d) && "plastic" %in% names(d$points)
+  })
+  repro_scoped_points <- reactive({
+    d <- repro_data()
+    if (is.null(d)) return(NULL)
+    pts <- d$points
+    if (identical(input$repro_scope, "plastics") && repro_has_scopes())
+      pts <- pts[as.logical(pts$plastic) %in% TRUE, , drop = FALSE]
+    pts
+  })
+
   repro_filtered_pts <- reactive({
     d <- repro_data()
     if (is.null(d)) return(NULL)
-    pts    <- d$points
+    pts    <- repro_scoped_points()
+    if (nrow(pts) == 0) { attr(pts, "empty_reason") <- "scope"; return(pts) }
     n_runs <- if (!is.null(d$meta) && "n_runs" %in% names(d$meta)) d$meta$n_runs[1]
               else max(pts$run, na.rm = TRUE)
 
@@ -6014,6 +6044,8 @@ server <- function(input, output, session) {
         return(.msg("No runs selected \u2014 check at least one run above."))
       if (identical(reason, "quality"))
         return(.msg("No particles pass the quality threshold \u2014 widen the slider."))
+      if (identical(reason, "scope"))
+        return(.msg("No plastic particles in these runs \u2014 choose \"All particles\"."))
       return(.msg("No particles match the material filter."))
     }
 
@@ -6413,10 +6445,9 @@ server <- function(input, output, session) {
   output$repro_counts_barplot <- renderPlot({
     d <- repro_data()
     if (is.null(d)) return(NULL)
-    pts <- d$points
-    if (is.null(pts) || nrow(pts) == 0 || !"run" %in% names(pts)) return(NULL)
-
-    run_levels <- sort(unique(pts$run))
+    if (is.null(d$points) || nrow(d$points) == 0 || !"run" %in% names(d$points)) return(NULL)
+    run_levels <- sort(unique(d$points$run))          # every run, even one without plastics
+    pts <- repro_scoped_points()
     run_pal    <- .repro_run_palette(run_levels)
     counts     <- as.integer(table(factor(pts$run, levels = run_levels)))
     bar_df <- data.frame(
@@ -6428,7 +6459,9 @@ server <- function(input, output, session) {
       ggplot2::geom_text(ggplot2::aes(label = count), vjust = -0.3, size = 5.2) +
       ggplot2::scale_fill_manual(values = run_pal, guide = "none") +
       ggplot2::scale_y_continuous(limits = c(0, max(bar_df$count) * 1.25)) +
-      ggplot2::labs(x = NULL, y = "Particle Count", title = "Particles detected per run") +
+      ggplot2::labs(x = NULL, y = "Particle Count",
+                    title = if (identical(input$repro_scope, "plastics") && repro_has_scopes())
+                              "Plastic particles detected per run" else "Particles detected per run") +
       ggplot2::theme_minimal(base_size = 16) +
       ggplot2::theme(
         plot.title = ggplot2::element_text(hjust = 0.5, face = "bold",
@@ -6443,11 +6476,12 @@ server <- function(input, output, session) {
   # however many runs the reproducibility tool was given (not fixed at 3).
   # Same family colours (family_colour()) and Synthetic+Semi-synthetic filter as
   # the Summary tab's per-instrument pies, for a consistent "polymer
-  # composition" definition app-wide. Unfiltered, like the counts bar chart.
+  # composition" definition app-wide. In the chosen scope (all / plastics),
+  # like the counts bar chart; not filtered by the other controls.
   output$repro_composition_pies <- renderPlot({
     d <- repro_data()
     if (is.null(d)) return(NULL)
-    pts <- d$points
+    pts <- repro_scoped_points()
     if (is.null(pts) || nrow(pts) == 0 || !"material" %in% names(pts)) return(NULL)
 
     fam <- classify_family_vec(pts$material)
@@ -6501,11 +6535,24 @@ server <- function(input, output, session) {
     d <- repro_data()
     if (is.null(d) || is.null(d$summary) || nrow(d$summary) == 0)
       return(tags$p(class = "text-muted", "Load a reproducibility output to see the summary."))
-    s <- d$summary[1, ]
+    # The row of the chosen scope; an output written before the scopes has
+    # one row (all particles)
+    sc <- input$repro_scope %||% "all"
+    has_sc <- "scope" %in% names(d$summary)
+    s <- if (has_sc && sc %in% d$summary$scope) d$summary[d$summary$scope == sc, , drop = FALSE][1, ]
+         else d$summary[1, ]
+    scope_note <- if (!has_sc && identical(sc, "plastics"))
+      tags$tr(tags$td(colspan = 2, class = "text-muted",
+                      "This output has no plastics scope: all particles shown. ",
+                      "Re-run tools/reproducibility.R for it."))
     pct <- function(v) if (is.null(v) || is.na(v)) "\u2014" else paste0(round(100 * v, 1), "%")
     val <- function(nm) if (nm %in% names(s)) s[[nm]] else NA
     tags$table(class = "hover-tbl",
+      scope_note,
       tags$tr(tags$td("Instrument"), tags$td(tags$b(as.character(val("instrument"))))),
+      if (has_sc)
+        tags$tr(tags$td("Particles"), tags$td(if (identical(s$scope, "plastics"))
+          "plastics (synthetic polymer above the cutoff in some run)" else "all")),
       tags$tr(tags$td("Runs"), tags$td(val("n_runs"))),
       tags$tr(tags$td("Physical particles"), tags$td(val("n_consensus"))),
       tags$tr(tags$td("Detected in all"),

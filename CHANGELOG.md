@@ -6,6 +6,10 @@ change results on existing data are marked **(results)**.
 ## [Unreleased]
 
 ### Added
+- Viewer, Multi-Run tab: "Particles: Plastics / All particles" switch
+  (default plastics) for the overlay, the per-run counts, the composition
+  pies and the summary (the summary row of that scope). An output written
+  before the scopes shows all particles, with a note.
 - Reproducibility in two scopes (`R/reproducibility.R`: `REPRO_SCOPES`,
   `repro_scope_keep()`): "all" particles, and "plastics" -- the particles at
   least one run identified as a synthetic polymer (not semi-synthetic,
@@ -137,6 +141,11 @@ change results on existing data are marked **(results)**.
   "Polyester" -> PET (`test-material-families.R`).
 
 ### Fixed
+- Viewer, Summary tab without a run (or without `partner_status.csv`): the
+  partner-status menu errored ("attempt to set an attribute on NULL"), and
+  plotly still warned that the click source was not registered (the
+  `suppressWarnings` of the earlier fix does not reach it: plotly warns after
+  the call). The clicks are now read only once the plot has been drawn.
 - `tools/reproducibility.R` read LDIR replicates without their `.sam`: the
   Excel + image path always analysed the image and joined the rows by size
   and shape, even with the Clarity project file next to the Excel (PP A–C:
