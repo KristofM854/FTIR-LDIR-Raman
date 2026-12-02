@@ -14,6 +14,12 @@
 #   Mode "hardcoded": set ftir_file / raman_file / etc. before sourcing, then
 #                     set input_mode <- "hardcoded"
 #
+# Sample name: names the run folder (output/YYYY-MM-DD_N_<name>) and is
+# written to every particle table. The dialog modes ask for it, pre-filled
+# with the last two folders the input tables share (".../PET/A" -> "PET_A");
+# Enter keeps that. Set sample_id <- "..." before sourcing to skip the
+# question (hardcoded mode: else the same folder default is used).
+#
 # Usage:
 #   source("main.R")
 #
@@ -46,6 +52,10 @@ if (!.input_mode %in% c("all", "explicit", "hardcoded"))
 # Side-file settings from the one-dialog input; reset so a second run in the
 # same R session cannot inherit the previous run's files
 .input_config <- list()
+# Sample name: read once and removed, like input_mode, so a name left in the
+# session by an earlier run cannot name this run's folder
+.sample_id <- if (exists("sample_id", envir = globalenv(), inherits = FALSE)) sample_id else NULL
+if (exists("sample_id", envir = globalenv(), inherits = FALSE)) rm(sample_id, envir = globalenv())
 
 if (.input_mode %in% c("all", "explicit")) {
   # ------ Dialog helpers (both interactive modes) ------
@@ -110,6 +120,35 @@ if (.input_mode %in% c("all", "explicit")) {
       .last_dir <<- dirname(path)
       return(path)
     }
+  }
+
+  # Sample name, pre-filled (Enter keeps it). Cancel or an empty answer keeps
+  # the default; the run is not ended. A Tk entry, else the Windows input box,
+  # else the console.
+  .ask_sample_name <- function(default) {
+    q <- "Sample name (names the run folder):"
+    tk <- tryCatch({
+      if (!isTRUE(capabilities("tcltk")) || !requireNamespace("tcltk", quietly = TRUE)) NULL
+      else {
+        tt <- tcltk::tktoplevel(); tcltk::tkwm.title(tt, "Sample name")
+        v <- tcltk::tclVar(default); done <- tcltk::tclVar(0)
+        tcltk::tkgrid(tcltk::tklabel(tt, text = q), sticky = "w", padx = 10, pady = c(10, 4))
+        e <- tcltk::tkentry(tt, textvariable = v, width = 40)
+        tcltk::tkgrid(e, padx = 10)
+        close <- function(k) function() { tcltk::tclvalue(done) <- k; tcltk::tkdestroy(tt) }
+        tcltk::tkgrid(tcltk::tkbutton(tt, text = "OK", width = 10, command = close(1)),
+                      sticky = "e", padx = 10, pady = 10)
+        tcltk::tkbind(tt, "<Return>", close(1)); tcltk::tkbind(tt, "<Escape>", close(0))
+        tcltk::tcl("wm", "attributes", tt, "-topmost", 1)
+        tcltk::tkfocus(e); tcltk::tkwait.window(tt)
+        if (identical(tcltk::tclvalue(done), "1")) tcltk::tclvalue(v) else default
+      }
+    }, error = function(e) NULL)
+    ans <- if (!is.null(tk)) tk
+           else if (.is_windows) utils::winDialogString(q, default)
+           else readline(paste0(q, " [", default, "] "))
+    ans <- trimws(if (is.null(ans) || !length(ans)) "" else ans[1])
+    if (nzchar(ans)) ans else default
   }
 
   # Last check before the run: the chosen files, Yes to run, No to end.
@@ -286,6 +325,14 @@ if (.input_mode %in% c("all", "explicit")) {
   if (!exists("ftir_bruker_image")) ftir_bruker_image <- NULL
 }
 
+# Sample name: preset sample_id, else asked in the dialog modes (pre-filled
+# with the input folder), else run_pipeline() takes the input folder itself
+if (is.null(.sample_id) && .input_mode %in% c("all", "explicit") && interactive()) {
+  .sample_id <- .ask_sample_name(default_sample_name(
+    list(ftir_file, ftir_bruker_file, raman_file, ldir_file)))
+  message("Sample name: ", .sample_id)
+}
+
 # output_dir may be preset before sourcing (hardcoded mode, examples, tests).
 config <- make_config(
   ftir_path  = ftir_file,
@@ -307,6 +354,7 @@ config$ftir_bruker_image <- if (exists("ftir_bruker_image")) ftir_bruker_image e
 # run_pipeline(config) directly; see R/run_pipeline.R).
 if (exists(".input_config") && length(.input_config))
   config <- utils::modifyList(config, .input_config)
+if (!is.null(.sample_id) && nzchar(trimws(.sample_id))) config$sample_id <- trimws(.sample_id)
 if (exists("config_overrides")) config <- utils::modifyList(config, config_overrides)
 
 # ---------------------------------------------------------------------------

@@ -48,8 +48,19 @@ run_pipeline <- function(config, report = TRUE) {
     log_message("Spectral-library index: not available -- material families ",
                 "come from the built-in name rules only")
 
-  # Create a timestamped run subfolder (output/YYYY-MM-DD_1, _2, ...)
-  config$output_dir <- make_run_dir(config$output_dir)
+  # Sample name: config$sample_id, else the last two folders the input tables
+  # share (default_sample_name(): ".../PET/A" -> "PET_A"). It names the run
+  # folder and is written to every particle table.
+  sid <- config$sample_id
+  if (is.null(sid) || !length(sid) || is.na(sid[1]) || !nzchar(trimws(sid[1]))) {
+    sid <- default_sample_name(config[c("ftir_path", "ftir_bruker_path", "raman_path", "ldir_path")])
+    config$sample_id <- if (nzchar(sid)) sid else NA_character_
+    if (nzchar(sid)) log_message("Sample name from the input folder: ", sid)
+  }
+
+  # Create a timestamped run subfolder named after the sample
+  # (output/YYYY-MM-DD_1_<sample>, _2_<sample>, ...)
+  config$output_dir <- make_run_dir(config$output_dir, name = config$sample_id)
 
   # Segmented PerkinElmer export (temporary, R/ftir_segments.R): stitch it into
   # inputs/ and continue with the stitched table and image

@@ -151,7 +151,15 @@ config$ldir_image <- "ldir.png"
 result <- run_pipeline(config)   # every output also goes to the run folder
 ```
 
-Results are written to a timestamped subfolder under `output/` (e.g. `output/2026-02-19_1/`).
+Results are written to a subfolder under `output/` named by date, the day's
+run number and the sample name, e.g. `output/2026-12-02_1_PET_A/`. The sample
+name is asked once after the files are confirmed, pre-filled with the last two
+folders the input tables share (`…\test-data\PET\A` → `PET_A`); Enter keeps
+it. Set `sample_id <- "..."` before `source("main.R")` to skip the question,
+or `config$sample_id` when calling `run_pipeline()` (without it the same
+folder default is used). The name is also written to every particle table
+(`sample_id`); in the folder name only letters, digits, `-` and `_` are kept,
+at most 40 characters (long OneDrive paths approach the Windows path limit).
 
 ## Input data formats
 
@@ -404,7 +412,7 @@ Triplets need Raman, FTIR (PerkinElmer) and LDIR in the run.
 
 ## Output files
 
-Each run creates a folder under `output/` (e.g. `output/2026-02-19_1/`).
+Each run creates a folder under `output/` (e.g. `output/2026-12-02_1_PET_A/`).
 Pair names: `ftir_perkin`, `ftir_bruker`, `raman`, `ldir`.
 
 | Folder / file | Content |
