@@ -6307,9 +6307,9 @@ server <- function(input, output, session) {
   # LDIR only: coord match cost slider (image↔Excel join confidence).
   # Auto-sized to the actual range in the loaded dataset; returns NULL for
   # FTIR/Raman runs where coord_match_cost is always NA.
-  # Identification-quality gate. The scale is instrument-dependent (AAU 0-1 for
-  # FTIR/LDIR, HQI 0-100 for Raman), so the range is taken from the data rather
-  # than assumed. Rendered only when the loaded run actually carries quality —
+  # Identification-quality gate, on the instrument's scale (FTIR AAU 0-1,
+  # LDIR quality 0-1, Raman HQI 0-100) and starting at the single-instrument
+  # tab's default (0.7, 0.85, 70). Rendered only when the loaded run carries quality —
   # reproducibility outputs written before that column existed simply do not
   # get the slider (re-run tools/reproducibility.R to gain it).
   output$repro_quality_ui <- renderUI({
@@ -6319,16 +6319,22 @@ server <- function(input, output, session) {
     if (is.null(pts) || !"quality" %in% names(pts)) return(NULL)
     q <- pts$quality[is.finite(pts$quality)]
     if (length(q) == 0) return(NULL)
-    lo <- floor(min(q) * 100) / 100
-    hi <- ceiling(max(q) * 100) / 100
-    if (!(hi > lo)) return(NULL)
-    lbl <- switch(as.character(d$meta$instrument[1]),
-                  raman = "HQI", ldir = "LDIR quality",
+    inst <- as.character(d$meta$instrument[1])
+    lbl <- switch(inst, raman = "HQI", ldir = "LDIR quality",
                   ftir_perkin = , ftir_bruker = "AAU Quality", "Quality")
-    step <- if (hi - lo > 10) 1 else 0.01
+    # The single-instrument tabs' scale and default (FTIR 0.7, Raman HQI 70,
+    # LDIR 0.85), so both views start from the same particles
+    sc <- switch(inst, raman = c(0, 100, 70), ldir = c(0, 1, 0.85),
+                 ftir_perkin = , ftir_bruker = c(0, 1, 0.7), NULL)
+    if (is.null(sc)) {                              # unknown instrument: the data range
+      lo <- floor(min(q) * 100) / 100; hi <- ceiling(max(q) * 100) / 100
+      if (!(hi > lo)) return(NULL)
+      sc <- c(lo, hi, lo)
+    }
+    step <- if (sc[2] - sc[1] > 10) 1 else 0.01
     tagList(
       sliderInput("repro_quality_range", paste0(lbl, " — applies to every run"),
-                  min = lo, max = hi, value = c(lo, hi), step = step),
+                  min = sc[1], max = sc[2], value = c(sc[3], sc[2]), step = step),
       helpText(style = "font-size:11px; margin-top:-8px;",
                "One threshold for all runs — a per-run threshold would make the ",
                "runs non-comparable. Particles dropped here stop counting as ",
