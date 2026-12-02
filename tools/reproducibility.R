@@ -297,16 +297,36 @@ if (length(.args) >= 2L && identical(.args[1], "--design")) {
   CONFIG$reference_material <- .inp$reference_material   # may be NULL, scalar, or vector
 }
 
+# The LDIR image placement a pipeline run recorded (manifest ldir_circle), in
+# the fields of a circle_info; NULL when the run has none.
+ldir_circle_from_manifest <- function(run_dir) {
+  m <- tryCatch(jsonlite::fromJSON(file.path(run_dir, "00_manifest", "manifest.json"),
+                                   simplifyVector = FALSE), error = function(e) NULL)
+  ci <- m$ldir_circle
+  if (is.null(ci) || is.null(ci$scale_um_per_px)) return(NULL)
+  list(cx_px = ci$cx_px, cy_px = ci$cy_px, radius_px = ci$radius_px,
+       scale_um_per_px = ci$scale_um_per_px, width = ci$image_width_px,
+       height = ci$image_height_px, method = ci$method %||% NA_character_,
+       detected = isTRUE(ci$detected), export_type = NA_character_,
+       image_turn_deg = ci$image_turn_deg %||% 0L, image_flip_y = isTRUE(ci$image_flip_y))
+}
+
 # --- instrument-agnostic particle acquisition -------------------------------
 # Returns a standardized particle frame (x_um/y_um/material/feret...) for one
 # run, dispatching on instrument. LDIR coordinates come from the image pipeline.
-get_run_particles <- function(instrument, file, image = NULL, config, table = FALSE) {
+get_run_particles <- function(instrument, file, image = NULL, config, table = FALSE,
+                              run_dir = NULL) {
   ldir_circle <- NULL
   # A pipeline run's particle table: already read, translated, stitched
-  # (PerkinElmer segments) and, for LDIR, joined to the image coordinates
+  # (PerkinElmer segments) and, for LDIR, joined to the image coordinates.
+  # For LDIR the image placement (and its turn against the .sam) comes from
+  # the run's manifest, as the LDIR tab reads it.
   if (isTRUE(table)) {
     df <- utils::read.csv(file, stringsAsFactors = FALSE, check.names = FALSE, encoding = "UTF-8")
-    return(df[is.finite(df$x_um) & is.finite(df$y_um), , drop = FALSE])
+    df <- df[is.finite(df$x_um) & is.finite(df$y_um), , drop = FALSE]
+    if (identical(instrument, "ldir") && !is.null(run_dir))
+      attr(df, "ldir_circle") <- ldir_circle_from_manifest(run_dir)
+    return(df)
   }
   df <- switch(instrument,
     ftir_perkin = ingest_ftir(file),
@@ -321,14 +341,14 @@ get_run_particles <- function(instrument, file, image = NULL, config, table = FA
       # frame's size and its turn. Else the image is analysed and joined.
       placed <- ldir_place_from_sam(raw, image, list(ldir_path = file))
       if (!is.null(placed)) {
-        ldir_circle <<- attr(placed, "circle_info")
+        ldir_circle <- attr(placed, "circle_info")
         placed
       } else {
       diam   <- config$ldir_scan_diameter_um %||% 13000
       bounds <- list(x_min = 0, x_max = diam, y_min = 0, y_max = diam)
       ext <- extract_ldir_image_coords(image, scan_bounds = bounds,
                                        expected_count = nrow(raw), config = config)
-      ldir_circle <<- ext$circle_info            # captured for image placement
+      ldir_circle <- ext$circle_info            # captured for image placement
       join_ldir_coords(raw, ext$particles, config = config)
       }
     },
@@ -383,7 +403,8 @@ if (identical(CONFIG$instrument, "raman")) {
 
 log_message("Reproducibility: ", CONFIG$instrument, " — ", length(CONFIG$runs), " runs")
 runs <- lapply(CONFIG$runs, function(r)
-  get_run_particles(CONFIG$instrument, r$file, r$image, cfg, table = isTRUE(r$table)))
+  get_run_particles(CONFIG$instrument, r$file, r$image, cfg, table = isTRUE(r$table),
+                    run_dir = r$run_dir))
 for (i in seq_along(runs))
   log_message("  run", i, ": ", nrow(runs[[i]]), " particles (", CONFIG$runs[[i]]$file, ")")
 
@@ -619,6 +640,7 @@ if (!is.null(CONFIG$run_dirs)) {
     C$runs <- lapply(rows, function(k) {
       img <- file.path(des$run_dir[k], "inputs", paste0(img_key[[role]], "_image_canonical.png"))
       list(file = des$file[k], table = TRUE, raw_file = raw_path(des$run_dir[k], role),
+           run_dir = des$run_dir[k],
            output_root = dirname(des$run_dir[k]),
            image = if (file.exists(img)) img else NULL)
     })
