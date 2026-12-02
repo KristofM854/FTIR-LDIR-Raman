@@ -1602,7 +1602,7 @@ note_supporting_file <- function(config, kind, path, used_for) {
   if (is.null(dir) || !nzchar(dir) || is.null(path) || !length(path)) return(invisible(NULL))
   f <- file.path(dir, "00_manifest", "supporting_files.csv")
   # MD5 like the input files in the manifest: these files change results
-  # (the coordinate swaps move LDIR particles), so a run records which
+  # (the .sam places the LDIR particles), so a run records which
   # version it used
   md5 <- vapply(path, function(p) {
     h <- tryCatch(file_md5(p), error = function(e) NA_character_)

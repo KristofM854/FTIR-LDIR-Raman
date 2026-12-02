@@ -6,6 +6,13 @@ change results on existing data are marked **(results)**.
 ## [Unreleased]
 
 ### Added
+- `tools/strip_ldir_sam.py`: strips a Clarity project file (`.sam`) to the
+  particle records the pipeline reads (ID, outline, area, width, height),
+  byte for byte, with the original's name and MD5 in a header line (dataset
+  A: 171.8 MB -> 170 kB). Python standard library only.
+  `test-strip-ldir-sam.R` checks that the reader gets identical records from
+  the original and the stripped file (synthetic project file; dataset A's
+  file stripped again).
 - `tools/quality_sensitivity.R`: reruns matching, agreement scoring and
   detection rates of a finished run with one instrument's quality cutoff
   shifted at a time (±0.05 on the 0-1 scales, Raman ±5 HQI), alignment and
@@ -28,6 +35,26 @@ change results on existing data are marked **(results)**.
   agreement rows (all earlier values unchanged).
 
 ### Changed
+- **(results)** LDIR positions come from the Clarity project file alone when
+  it fits the table (`place_ldir_by_sam()`, `R/ldir_sam.R`): each row at its
+  own outline, with the pixel size the file's own areas give (dataset A:
+  5.000 µm/px for all 40 particles); the LDIR image only gives the frame and
+  the backdrop. No analysed image and no Python are needed. Before, the `.sam`
+  was read only with the analysed image and picked its blobs, whose
+  Excel-area calibration (4.816 µm/px) left a 3.8% scale for the alignment to
+  absorb: LDIR → Raman scale now 1.0000 (was 1.0381), landmarks 19, FTIR
+  (Bruker)–LDIR 19 pairs (was 18). Without a fitting `.sam` the image path is
+  unchanged. New image provenance "sam".
+- **(results)** Dataset A includes the particle records of its LDIR Clarity
+  project file (`examples/dataset_A/LDIR_data.sam`, 170 kB, stripped from
+  171.8 MB): the LDIR join is exact (40 of 40 rows by their own outline, median
+  outline-to-particle distance 0.0 px). The size/shape join had 33 of 40 rows
+  right; `LDIR_coord_swaps.csv` corrected 7 of them but exchanged 9 the join
+  had right (31 of 40) and is removed from the dataset. LDIR–Raman 32 pairs (was 31), FTIR (Bruker)–LDIR 18 (was 17); LDIR →
+  Raman scale 1.0381, −178.46°; LDIR size agreement tightens (LDIR / Raman 95%
+  limits of agreement 0.80–1.38, CCC 0.97); LDIR agreement at a 0.80 cutoff is
+  100% (the earlier 94–97% were exchanged rows). Only LDIR values of the
+  regression fingerprint change.
 - **(results)** LDIR's "area covered" (detection rates, partner status, the
   viewer's Match Details) is its scan circle (`ldir_scan_diameter_um`, about
   the image origin, the scan centre) clipped to its image, not the whole image
@@ -117,6 +144,15 @@ change results on existing data are marked **(results)**.
   lumped class "Acrylates/Polyurethane/Varnish" (was PU). A pair with a Mixed
   side is Unresolved, Exact only against the same name; the name is kept as
   the exact polymer. Copolymers and filled or pigmented plastics are unchanged.
+
+### Removed
+- Manual LDIR coordinate swaps: `config$ldir_coord_swaps`,
+  `ldir_coord_swaps_suffix`, `ldir_coord_swaps_path`, the `*coord*swap*.csv`
+  sidecar and its recognition in the one-dialog input, and
+  `apply_ldir_coord_swaps()` / `load_ldir_coord_swaps()` /
+  `find_ldir_coord_swaps_file()`. The Clarity project file (`.sam`) places
+  every LDIR row exactly; on dataset A the manual file had exchanged 9 rows the
+  size join had right. Without a `.sam` the size/shape join is used as it is.
 
 ## [1.0.0] — first archived release
 

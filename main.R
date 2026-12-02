@@ -206,8 +206,8 @@ if (.input_mode %in% c("all", "explicit")) {
 
   } else {  # one dialog
   # ------ One dialog for every file of the sample ------
-  # Select the tables, images and side files (.sam, placement .txt,
-  # coordinate swaps) together; extra files are listed as not used. Each is
+  # Select the tables, images and side files (.sam, placement .txt)
+  # together; extra files are listed as not used. Each is
   # recognised by its content (R/00b_file_input.R); a question appears only
   # where the content does not decide (e.g. two Raman tables, or which FTIR
   # table is the Bruker one). The confirmation lists every file, its role and
@@ -257,8 +257,8 @@ if (.input_mode %in% c("all", "explicit")) {
   raman_image       <- .inputs$paths$raman_image
   ldir_file         <- .inputs$paths$ldir_file
   ldir_image        <- .inputs$paths$ldir_image
-  # Side files chosen in the dialog (.sam, Raman placement, coordinate swaps,
-  # analyzed image): passed to the config below
+  # Side files chosen in the dialog (.sam, Raman placement, analyzed image):
+  # passed to the config below
   .input_config <- .inputs$config
 
   .summary <- c(.inputs$lines, if (length(.inputs$notes)) paste("Note:", .inputs$notes))

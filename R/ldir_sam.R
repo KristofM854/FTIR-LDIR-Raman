@@ -1,11 +1,12 @@
 # =============================================================================
 # ldir_sam.R -- LDIR particle positions from the Clarity project file (.sam)
 # =============================================================================
-# The LDIR Excel export has no coordinates, so join_ldir_coords() attaches the
-# table rows to the particles of the analyzed image by size, shape and colour
-# class. The Clarity project file (.sam, Agilent Clarity 1.7) stores each
-# particle with its ID and outline, so the join can be exact: each row takes
-# the analyzed-image particle its own outline covers.
+# The LDIR Excel export has no coordinates. The Clarity project file (.sam,
+# Agilent Clarity 1.7) stores each particle with its ID and outline, so every
+# row is placed exactly at its own outline (place_ldir_by_sam()); the LDIR
+# image only gives the frame's size. Without a .sam, join_ldir_coords()
+# attaches the rows to the particles of the image by size, shape and colour
+# class.
 #
 # Format (decoded from Faanui SW1L R4 A, Clarity 1.7.27): a sequence of
 # serialized objects, each introduced by its assembly and class name as
@@ -127,75 +128,115 @@ find_ldir_sam <- function(config) {
 }
 
 
-#' Exact LDIR join from the .sam outlines.
-#'
-#' Picks the particle group of the .sam whose IDs and areas match the Excel
-#' table, then gives each Excel row the analyzed-image blob its outline
-#' centroid falls on (nearest blob centroid within `max_px`, area within a
-#' factor 2). Returns the table with the columns join_ldir_coords() writes
-#' (coord_source "sam"), or NULL when the file does not fit the table. attr
-#' "outlines": the rows' outline vertices (particle_id, x_um, y_um) in the
-#' same frame as x_um / y_um.
-#'
-#' @param excel_df LDIR rows (particle_id, area_um2)
-#' @param sam read_ldir_sam_particles() result
-#' @param image_df analyzed-image blobs (centroid_px_x / centroid_px_y in
-#'   1-based image columns / rows from the top, x_um, y_um, area_um2)
-#' @param img_h analyzed image height (px)
-#' @param min_share rows that must be positioned for the result to be used
-join_ldir_by_sam <- function(excel_df, sam, image_df, img_h, max_px = 4, min_share = 0.95) {
-  if (is.null(sam) || !nrow(sam) || is.null(image_df$centroid_px_x) || !is.finite(img_h))
-    return(NULL)
-  # The group that describes this table: most IDs whose area agrees
+# The particle analysis of the .sam that describes this table: the group with
+# most IDs whose area agrees within 1%; NULL (with a warning) when fewer than
+# min_share of the rows fit.
+.sam_best_group <- function(excel_df, sam, min_share = 0.95) {
   fit <- vapply(split(sam, sam$group), function(s) {
     k <- match(excel_df$particle_id, s$particle_id)
     sum(!is.na(k) & abs(s$area_um2[k] - excel_df$area_um2) <= 0.01 * pmax(excel_df$area_um2, 1),
         na.rm = TRUE)
   }, numeric(1))
-  best <- as.integer(names(fit)[which.max(fit)])
   if (max(fit) < min_share * nrow(excel_df)) {
     log_message(sprintf("  .sam particles do not fit the LDIR table (best group: %d of %d rows with ID and area)",
                         max(fit), nrow(excel_df)), level = "WARN")
     return(NULL)
   }
-  s <- sam[sam$group == best, , drop = FALSE]
+  list(group = as.integer(names(fit)[which.max(fit)]), n_groups = length(fit))
+}
+
+# Shoelace area of a closed outline (pixels^2)
+.outline_area_px <- function(x, y) abs(sum(x * c(y[-1], y[1]) - c(x[-1], x[1]) * y)) / 2
+
+#' LDIR positions straight from the .sam outlines (no analysed image).
+#'
+#' Picks the particle analysis of the .sam whose IDs and areas match the
+#' table and places each row at its own outline's centroid. The scale comes
+#' from the file itself: Clarity's area (um^2) of every particle is its
+#' outline's area in pixels^2 times the square of the pixel size (dataset A:
+#' exactly 5.000 um/px for all 40). The frame is the one the image paths use:
+#' (0, 0) at the centre of the LDIR image (the scan centre), x to the right,
+#' y up, in 1-based image columns; the outline pixels are those of the LDIR
+#' image, which only gives the frame's size.
+#'
+#' @param excel_df LDIR rows (particle_id, area_um2)
+#' @param sam read_ldir_sam_particles() result
+#' @param img_w,img_h LDIR image size (px)
+#' @param min_share rows that must be positioned for the result to be used
+#' @return The table with x_um, y_um, coord_match_cost (0), coord_source
+#'   ("sam" / "none"), image_area_um2, image_feret_um, coord_join_warning; or
+#'   NULL when the file does not fit. Attributes: "outlines" (particle_id,
+#'   x_um, y_um), "particles" (one row per record of the group, the
+#'   02_joined/ldir_image_extracted.csv table), "circle_info" (frame and
+#'   scale, as the image paths record it), "scale_um_per_px"
+place_ldir_by_sam <- function(excel_df, sam, img_w, img_h, min_share = 0.95) {
+  if (is.null(sam) || !nrow(sam) || !is.finite(img_w) || !is.finite(img_h)) return(NULL)
+  bg <- .sam_best_group(excel_df, sam, min_share)
+  if (is.null(bg)) return(NULL)
+  s  <- sam[sam$group == bg$group, , drop = FALSE]
+  ol <- attr(sam, "outlines")
+  ol <- ol[ol$group == bg$group, , drop = FALSE]
+  # Pixel size from the file: sqrt(area um^2 / outline area px^2), per particle
+  a_px <- vapply(split(ol, factor(ol$particle_id, levels = unique(ol$particle_id))),
+                 function(p) .outline_area_px(p$x_px, p$y_px), numeric(1))
+  r <- sqrt(s$area_um2 / a_px[s$particle_id])
+  r <- r[is.finite(r) & r > 0]
+  if (!length(r)) {
+    log_message("  .sam: no particle gives a pixel size (outline areas of 0)", level = "WARN")
+    return(NULL)
+  }
+  um_px <- stats::median(r)
+  spread <- stats::mad(r) / um_px
+  if (spread > 0.01)
+    log_message(sprintf("  .sam pixel size varies between particles (median %.4f um/px, MAD %.1f%%)",
+                        um_px, 100 * spread), level = "WARN")
+  out_px <- mean(ol$x_px < 0 | ol$x_px > img_w | ol$y_px < 0 | ol$y_px > img_h)
+  if (out_px > 0)
+    log_message(sprintf(paste0("  %.0f%% of the .sam outline points lie outside the %d x %d px LDIR ",
+                               "image: is it the image of this scan?"), 100 * out_px, img_w, img_h),
+                level = "WARN")
+  # 0-based column / y from the bottom -> 1-based column / row from the top ->
+  # um about the image centre, y up
+  to_um <- function(x_px, y_px) list(x = (x_px + 1 - img_w / 2) * um_px,
+                                     y = (img_h / 2 - (img_h - y_px)) * um_px)
+  feret <- vapply(split(ol, factor(ol$particle_id, levels = unique(ol$particle_id))), function(p) {
+    h <- grDevices::chull(p$x_px, p$y_px)
+    if (length(h) < 2) return(0)
+    max(stats::dist(cbind(p$x_px[h], p$y_px[h]))) * um_px
+  }, numeric(1))
   k <- match(excel_df$particle_id, s$particle_id)
-  col <- s$x_px[k] + 1; row <- img_h - s$y_px[k]      # to 1-based column / row from the top
-  ok <- is.finite(col) & is.finite(row)
-  nn <- .nn1(cbind(image_df$centroid_px_x, image_df$centroid_px_y), cbind(col[ok], row[ok]))
-  j <- rep(NA_integer_, nrow(excel_df)); d <- rep(NA_real_, nrow(excel_df))
-  j[ok] <- nn$idx; d[ok] <- nn$dist
-  ar <- image_df$area_um2[j] / pmax(excel_df$area_um2, 1e-6)
-  good <- !is.na(j) & d <= max_px & is.finite(ar) & ar > 0.5 & ar < 2
-  good[good] <- !duplicated(j[good])
+  good <- !is.na(k)
+  xy <- to_um(s$x_px[k], s$y_px[k])
+  out <- excel_df
+  out$x_um <- ifelse(good, xy$x, NA_real_)
+  out$y_um <- ifelse(good, xy$y, NA_real_)
+  out$coord_match_cost <- ifelse(good, 0, NA_real_)
+  out$coord_source <- ifelse(good, "sam", "none")
+  out$image_area_um2 <- ifelse(good, s$area_um2[k], NA_real_)
+  out$image_feret_um <- ifelse(good, unname(feret[s$particle_id[k]]), NA_real_)
+  out$coord_join_warning <- FALSE
   if (sum(good) < min_share * nrow(excel_df)) {
-    log_message(sprintf("  .sam outlines found a blob for only %d of %d LDIR rows -- not used",
+    log_message(sprintf("  .sam has outlines for only %d of %d LDIR rows -- not used",
                         sum(good), nrow(excel_df)), level = "WARN")
     return(NULL)
   }
-  out <- excel_df
-  out$x_um <- ifelse(good, image_df$x_um[j], NA_real_)
-  out$y_um <- ifelse(good, image_df$y_um[j], NA_real_)
-  out$coord_match_cost <- ifelse(good, 0, NA_real_)
-  out$coord_source <- ifelse(good, "sam", "none")
-  out$image_area_um2 <- ifelse(good, image_df$area_um2[j], NA_real_)
-  out$image_feret_um <- ifelse(good, image_df$feret_max_um[j], NA_real_)
-  out$coord_join_warning <- FALSE
-  # Outlines in the same um frame as x_um / y_um: the blobs give the linear
-  # pixel -> um map of the overlay (column -> x, row -> y)
-  ol <- attr(sam, "outlines")
-  if (!is.null(ol) && nrow(image_df) >= 3) {
-    fx <- stats::lm.fit(cbind(1, image_df$centroid_px_x), image_df$x_um)$coefficients
-    fy <- stats::lm.fit(cbind(1, image_df$centroid_px_y), image_df$y_um)$coefficients
-    ol <- ol[ol$group == best & ol$particle_id %in% out$particle_id[good], , drop = FALSE]
-    if (nrow(ol))
-      attr(out, "outlines") <- data.frame(
-        particle_id = ol$particle_id,
-        x_um = fx[[1]] + fx[[2]] * (ol$x_px + 1), y_um = fy[[1]] + fy[[2]] * (img_h - ol$y_px),
-        stringsAsFactors = FALSE)
-  }
-  log_message(sprintf(paste0("  Exact LDIR join from the .sam file: %d of %d rows placed by their ",
-                             "own outline (group %d of %d; median outline-to-blob distance %.1f px)"),
-                      sum(good), nrow(excel_df), best, length(fit), stats::median(d[good])))
+  olu <- to_um(ol$x_px, ol$y_px)
+  keep_ol <- ol$particle_id %in% out$particle_id[good]
+  attr(out, "outlines") <- data.frame(particle_id = ol$particle_id[keep_ol],
+                                      x_um = olu$x[keep_ol], y_um = olu$y[keep_ol],
+                                      stringsAsFactors = FALSE)
+  pxy <- to_um(s$x_px, s$y_px)
+  attr(out, "particles") <- data.frame(
+    particle_id = s$particle_id, centroid_px_x = s$x_px + 1, centroid_px_y = img_h - s$y_px,
+    x_um = pxy$x, y_um = pxy$y, area_um2 = s$area_um2,
+    feret_max_um = unname(feret[s$particle_id]), coord_source = "sam", stringsAsFactors = FALSE)
+  attr(out, "circle_info") <- list(
+    cx_px = img_w / 2, cy_px = img_h / 2, radius_px = min(img_w, img_h) / 2,
+    width = img_w, height = img_h, edge_gap_px = 0, export_type = "sam",
+    detected = TRUE, method = "sam", scale_um_per_px = um_px)
+  attr(out, "scale_um_per_px") <- um_px
+  log_message(sprintf(paste0("  LDIR positions from the .sam file: %d of %d rows placed by their own ",
+                             "outline (analysis %d of %d), %.4f um/px from the file's areas"),
+                      sum(good), nrow(excel_df), bg$group, bg$n_groups, um_px))
   out
 }

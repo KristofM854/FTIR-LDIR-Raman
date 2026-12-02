@@ -77,7 +77,7 @@ coordinates usually come from its image), so LDIR needs Raman or an FTIR.
 
 **Option A — One dialog** (default): `source("main.R")` opens one file dialog;
 select every file of the sample at once: the instruments' tables and images
-and their side files (`.sam`, placement `.txt`, coordinate swaps). Other files
+and their side files (`.sam`, placement `.txt`). Other files
 in the selection are listed as not used. Each file is recognised by its
 content (`R/00b_file_input.R`), not its name:
 
@@ -91,7 +91,7 @@ content (`R/00b_file_input.R`), not its name:
 | Bruker image | 32-bit BMP (Lumos camera); any image format (e.g. the lossless PNG copy of that BMP) with an OPUS placement `.txt` of the same name next to it, or named like the Bruker table |
 | Raman image | BMP mosaic without a resolution field, or the aspect ratio of the WITec `.txt` |
 | Bruker OPUS values (`.txt`) | `PixelSizeX`, `Pos. X`, `Map Origin X`, … lines (see below) |
-| `.sam`, WITec `.txt`, FTIR placement `.txt`, coordinate swaps | their content (Clarity signature; `Width`/`Height`/`X`/`Y`; first line; `id_clarity`/`id_R` header) |
+| `.sam`, WITec `.txt`, FTIR placement `.txt` | their content (Clarity signature; `Width`/`Height`/`X`/`Y`; first line) |
 
 A question appears only where the content cannot decide: two candidates for
 one role (e.g. two Raman tables from different spectral libraries, or two
@@ -133,7 +133,7 @@ source("main.R")
 
 Side files are found next to the tables and images by their names. One with
 another name or folder is set in `config_overrides`: `ldir_sam_path`,
-`ldir_processed_image_path` (the analyzed image), `ldir_coord_swaps_path`,
+`ldir_processed_image_path` (the analyzed image),
 `raman_image_metadata` (the WITec `.txt`), `ftir_bruker_opus_path` (the OPUS
 values `.txt`).
 
@@ -308,7 +308,20 @@ sample this tells whether the pairs can be interpreted at all.
 
 ### LDIR coordinate extraction
 
-Since the Agilent 8700 LDIR does not export particle coordinates, the pipeline extracts them from the companion PNG image:
+The Agilent 8700 LDIR does not export particle coordinates.
+
+**With the Clarity project file (`.sam`)** — the only `.sam` next to the LDIR
+Excel, or `ldir_sam_path` in the config — every row is placed exactly: the
+file stores each particle's ID and outline, so each row is put at its own
+outline (log line "LDIR positions from the .sam file"). The pixel size comes
+from the file itself (Clarity's area of every particle is its outline area in
+pixels² times the pixel size squared; dataset A: 5.000 µm/px). The LDIR image
+(the normal export) only gives the frame's size and the viewer's backdrop:
+no analysed image and no image analysis (Python) are needed. When the `.sam`
+does not fit the table (IDs and areas of the rows), the image is analysed as
+below.
+
+**Without a `.sam`** the pipeline extracts positions from the companion PNG image:
 
 **Detection (Python, required)**:
 - Per-tile iterative sigma-clipping background correction (4×4 grid, scipy Gaussian)
@@ -324,33 +337,43 @@ is therefore 100 % by construction and says nothing about join correctness.
 When the LDIR software's processed overlay (`<image>_analyzed.<ext>`) is
 present, its coloured blobs are segmented in R instead (the machine's own
 segmentation), and its scale is calibrated so the blob areas sum to the Excel
-areas. Python is required for every LDIR image run. The overlay colours each
+areas. Python is required for every LDIR image analysis. The overlay colours each
 particle by its identification class; the join keeps every row on a particle
 of its own colour class (colours matched to the classes by count).
 
-With the Clarity project file (`.sam`, the only one next to the LDIR Excel, or
-`ldir_sam_path` in the config) the join is exact: the file stores every
-particle's ID and outline in pixels of the analyzed overlay, so each row takes
-the particle its own outline covers (log line "Exact LDIR join from the .sam
-file"). The size / shape / colour join is used when there is no `.sam` file or
-it does not fit the table.
+The `.sam` holds the scan's images and spectra too
+(dataset A: 172 MB); `tools/strip_ldir_sam.py` copies only the particle records
+the pipeline reads into a small file it reads identically (dataset A: 170 kB),
+with the original's name and MD5 in its first line. It needs only the Python
+standard library:
+
+```bash
+python tools/strip_ldir_sam.py "<original>.sam" LDIR_data.sam
+```
+
+Where `python` is not on PATH (Windows), call the interpreter the pipeline uses
+by its full path (`source("R/utils_python.R"); configure_python()` in R prints
+it), in PowerShell with `&`, for example
+`& "C:\Program Files\Python314\python.exe" tools\strip_ldir_sam.py "<original>.sam" LDIR_data.sam`.
+Keep the original as the raw data, and put only one `.sam` next to the LDIR
+table.
 
 > **Without a `.sam` file the LDIR join is not exact.** The size / shape /
 > colour join places every row on a particle, but it can exchange particles of
 > similar size and the same colour class, and the join check does not see such
 > exchanges (it compares size ranks, which an exchange between similar
-> particles leaves unchanged). On the example dataset, which has no `.sam`
-> file, 16 of the 40 LDIR rows needed a manual correction
-> (`LDIR_coord_swaps.csv`, 10 rows); without it the join check reads the same
-> (size Spearman 0.97). Export the Clarity project file with the scan whenever
-> possible; a run without it logs no "Exact LDIR join" line, and its LDIR
+> particles leaves unchanged). On the example dataset the size / shape join
+> puts 33 of the 40 LDIR rows on the right particle, as its `.sam`
+> (`examples/dataset_A/LDIR_data.sam`) shows, and its join check still reads
+> size Spearman 0.97. Export the Clarity project file with the scan whenever
+> possible; a run without it logs no "LDIR positions from the .sam file" line, and its LDIR
 > positions should be checked by eye in the viewer's LDIR tab before the LDIR
 > pairs are used.
 
 Pixel centroids are mapped to µm with the image's placement (scan circle =
 scan diameter, or the calibrated overlay), recorded per run in
-`00_manifest/images.json`. Manual corrections of the join can be given in a
-`*coord*swap*.csv` file next to the LDIR Excel.
+`00_manifest/images.json`. There are no manual corrections of the join: put
+the scan's `.sam` next to the LDIR table instead.
 
 **Join check.** After alignment, each run compares what the LDIR table says
 about each particle (size, family) with what Raman found at the same place,
@@ -389,7 +412,7 @@ Pair names: `ftir_perkin`, `ftir_bruker`, `raman`, `ldir`.
 | `00_manifest/manifest.json` | Run ID, git commit, input files with MD5, image assets, stage |
 | `00_manifest/config_full.json`, `session_info.txt` | Every parameter as run; R and package versions |
 | `00_manifest/images.json` | Placement of every image (pixel size, origin, extent, how it was obtained) |
-| `00_manifest/supporting_files.csv` | Side files the run used (LDIR analyzed image, `.sam`, coordinate swaps, placement files) with their MD5 |
+| `00_manifest/supporting_files.csv` | Side files the run used (LDIR analyzed image, `.sam`, placement files) with their MD5 |
 | `01_ingested/<instrument>_ingested.csv` | Canonical particle table per instrument, as read |
 | `02_joined/ldir_joined_raw.csv`, `ldir_image_extracted.csv`, `ldir_coord_quality.csv`, `ldir_outlines.csv` | LDIR: image blobs, the joined table, per-particle join cost; particle outlines when the run had a `.sam` file |
 | `03_prefiltered/<instrument>_prefiltered.csv` | After the coordinate / size / quality prefilter |

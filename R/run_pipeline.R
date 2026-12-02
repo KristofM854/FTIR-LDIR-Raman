@@ -351,13 +351,6 @@ run_pipeline <- function(config, report = TRUE) {
     # Low-HQI identifications are relabelled "unknown" (kept, not dropped) to
     # mirror the LDIR software; see read_instrument().
     ldir_raw <- read_instrument("ldir", config)
-    # Auto-load coordinate-swap corrections from the CSV sidecar next to the LDIR
-    # Excel (<stem>_coord_swaps.csv), unless swaps were set explicitly in config.
-    # [[ ]] and list(): `config$ldir_coord_swaps <- NULL` would DELETE the
-    # element, after which config$ldir_coord_swaps partial-matches
-    # ldir_coord_swaps_suffix and returns "_coord_swaps" as a bogus swap.
-    if (is.null(config[["ldir_coord_swaps"]]))
-      config["ldir_coord_swaps"] <- list(load_ldir_coord_swaps(config$ldir_path, config))
     write.csv(ldir_raw, file.path(.out_dirs$ingested, "ldir_ingested.csv"), row.names = FALSE)
     log_message("LDIR data loaded: ", nrow(ldir_raw), " particles",
                 if (all(is.na(ldir_raw$x_um))) " (no coordinates)" else "")
@@ -990,7 +983,7 @@ run_pipeline <- function(config, report = TRUE) {
   }
   log_message("  Results in: ", config$output_dir)
   # Rewrite the parameter dump with the values the run ended with (the Raman
-  # image auto-calibration and LDIR coordinate-swap loading update config).
+  # image auto-calibration updates config).
   write_run_environment(config$output_dir, config)
   write_image_objects(config$output_dir, .image_objects)
 

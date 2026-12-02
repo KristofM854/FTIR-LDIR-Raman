@@ -21,7 +21,6 @@
 #   LDIR table      Excel workbook with a Particles sheet (Identification,
 #                   Quality, Width / Diameter); its Info sheet names the 8700
 #   LDIR .sam       "Agilent.Clarity" in its first kilobytes (byte 112 on Faanui)
-#   coordinate swaps  two-column table with id_clarity / id_R style headers
 #   WITec placement   .txt with Width, Height, X, Y lines
 #   OPUS placement    .txt with the Lumos scan's OPUS values (PixelSizeX, Pos. X,
 #                     Map Origin X, ...; inst/templates/opus_placement.txt)
@@ -44,11 +43,6 @@ INPUT_ROLE_LABELS <- c(ftir = "FTIR (PerkinElmer)", ftir_bruker = "FTIR (Bruker)
   ldir        = "ldir|8700|clarity")
 
 .INPUT_IMAGE_EXT <- c("png", "jpg", "jpeg", "tif", "tiff", "bmp", "webp")
-
-# Header names the coordinate-swap loader accepts (load_ldir_coord_swaps())
-.SWAP_HEADERS <- c("id_a", "from", "id1", "particle_a", "id_clarity", "clarity", "software",
-                   "correct", "true", "id_b", "to", "id2", "particle_b", "id_r",
-                   "id_pipeline", "pipeline", "assigned", "current")
 
 .norm_header <- function(x) gsub("[^a-z0-9]+", "", tolower(iconv(x, "", "ASCII", sub = "")))
 
@@ -78,7 +72,6 @@ INPUT_ROLE_LABELS <- c(ftir = "FTIR (PerkinElmer)", ftir_bruker = "FTIR (Bruker)
   if (has("identifier") && has("coord") && has("maxaauscore")) return("ftir_table")
   if (any(h %in% c("identification")) && any(h %in% c("quality")) &&
       (has("width") || has("diameter"))) return("ldir_table")
-  if (length(h) <= 4 && sum(h %in% .norm_header(.SWAP_HEADERS)) >= 2) return("ldir_coord_swaps")
   NA_character_
 }
 
@@ -119,7 +112,7 @@ INPUT_ROLE_LABELS <- c(ftir = "FTIR (PerkinElmer)", ftir_bruker = "FTIR (Bruker)
 #'
 #' @param path File
 #' @return list(path, kind, role, reason, info): kind one of ftir_table,
-#'   ftir_segment_table, raman_table, ldir_table, ldir_coord_swaps, ldir_sam,
+#'   ftir_segment_table, raman_table, ldir_table, ldir_sam,
 #'   raman_placement, ftir_placement, image, ldir_analyzed_image, unknown; role
 #'   the instrument when the content (or, failing that, the name) says so, else
 #'   NA; reason a short explanation for the confirmation list; info the image
@@ -198,7 +191,6 @@ classify_input_file <- function(path) {
   switch(kind,
     raman_table = out(kind, "raman", "WITec columns (Particle Name, HQI, Visual Center Point)"),
     ldir_table  = out(kind, "ldir", "LDIR Particles sheet (Identification, Quality)"),
-    ldir_coord_swaps = out(kind, "ldir", "coordinate-swap table (id_clarity / id_R)"),
     ftir_table  = {
       hint <- .name_hint(path)
       hint <- if (hint %in% c("ftir", "ftir_bruker")) hint else NA_character_
@@ -216,7 +208,7 @@ classify_input_file <- function(path) {
 #' @return list(paths = list(ftir_file, ftir_image, ftir_bruker_file,
 #'   ftir_bruker_image, raman_file, raman_image, ldir_file, ldir_image),
 #'   config = settings for the side files (ldir_sam_path,
-#'   raman_image_metadata, ldir_coord_swaps_path, ldir_processed_image_path),
+#'   raman_image_metadata, ldir_processed_image_path),
 #'   lines = one line per file for the confirmation, notes = warnings)
 assign_input_roles <- function(files, ask) {
   cls <- lapply(unique(files), classify_input_file)
@@ -439,7 +431,6 @@ assign_input_roles <- function(files, ask) {
   }
   side("ldir_sam", "ldir_sam_path", "LDIR project files (.sam)", "ldir")
   side("raman_placement", "raman_image_metadata", "Raman placement files", "raman")
-  side("ldir_coord_swaps", "ldir_coord_swaps_path", "coordinate-swap tables", "ldir")
   side("opus_placement", "ftir_bruker_opus_path", "OPUS placement files", "ftir_bruker")
   # FTIR placement files are read next to their image, by its name
   for (i in which(kind == "ftir_placement")) {
@@ -459,7 +450,7 @@ assign_input_roles <- function(files, ask) {
                 raman_file = "Raman table", raman_image = "Raman image",
                 ldir_file = "LDIR table", ldir_image = "LDIR image",
                 ldir_analyzed = "LDIR analyzed image", ldir_sam_path = "LDIR project file",
-                raman_image_metadata = "Raman placement", ldir_coord_swaps_path = "LDIR coordinate swaps",
+                raman_image_metadata = "Raman placement",
                 ftir_bruker_opus_path = "FTIR (Bruker) OPUS values",
                 `ftir placement` = "FTIR image placement")
   ord <- order(match(used, names(label_of)), na.last = TRUE)

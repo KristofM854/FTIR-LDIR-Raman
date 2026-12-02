@@ -30,7 +30,7 @@
   d <- withr::local_tempdir(.local_envir = parent.frame())
   a <- file.path(REPO_ROOT, "examples", "dataset_A")
   map <- c(FTIR_perkin.csv = "t1.csv", FTIR_bruker.csv = "t2.csv", Raman_data.csv = "t3.csv",
-           LDIR_data.xlsx = "t4.xlsx", LDIR_coord_swaps.csv = "t5.csv",
+           LDIR_data.xlsx = "t4.xlsx",
            FTIR_image.png = "i1.png", LDIR_image.png = "i2.png",
            LDIR_image_analyzed.png = "i3.png", Raman_image_small.png = "i4.png",
            README.md = "notes.md")
@@ -96,7 +96,6 @@ test_that("each kind of file is recognised from its content", {
   expect_equal(k("t1.csv")$kind, "ftir_table"); expect_true(is.na(k("t1.csv")$role))
   expect_equal(k("t3.csv")$kind, "raman_table")
   expect_equal(k("t4.xlsx")$kind, "ldir_table")
-  expect_equal(k("t5.csv")$kind, "ldir_coord_swaps")
   expect_equal(k("i3.png")$kind, "ldir_analyzed_image")
   expect_equal(k("i2.png")$kind, "image")                  # the raw LDIR scan is not a palette image
   expect_equal(k("notes.md")$kind, "unknown")
@@ -122,7 +121,6 @@ test_that("dataset A under neutral names: content decides, the rest is asked", {
   expect_equal(p$raman_image, "i4.png")
   # The analyzed image is paired with its raw image by size, so its path is passed on
   expect_equal(basename(r$config$ldir_processed_image_path), "i3.png")
-  expect_equal(basename(r$config$ldir_coord_swaps_path), "t5.csv")
   # Asked once for the FTIR tables (the second follows) and once per plain PNG
   expect_length(a$asked(), 3)
   expect_true(any(grepl("not used .*notes.md", r$lines)))

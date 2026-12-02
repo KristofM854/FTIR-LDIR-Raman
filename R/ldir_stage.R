@@ -5,9 +5,11 @@
 #
 # The LDIR export has no particle coordinates (unless a column-mapping reader
 # supplied them). This stage
-#   12a  extracts particle positions from the LDIR image (analyzed overlay if
+#   12a  places the table rows: from the Clarity project file (.sam) when it
+#        is there, each row at its own outline (place_ldir_by_sam); else it
+#        extracts particle positions from the LDIR image (analyzed overlay if
 #        present, else the optical image with its scan circle) and joins them
-#        to the table by size (join_ldir_coords) plus manual swaps
+#        to the table by size and shape (join_ldir_coords)
 #   12b  prefilters
 #   12c  normalises (normalize_coords_ldir)
 #   12d  aligns to the reference (below "Raman"; FTIR when the run has no
@@ -73,11 +75,6 @@ run_ldir_stage <- function(ldir_raw, ref, ftir_pair, config, out_dirs) {
     log_message("LDIR coordinates taken from the particle table (no image join)")
     has_ldir_coords <- TRUE
   } else if (!is.null(config$ldir_image) && nzchar(config$ldir_image)) {
-    log_message("Extracting LDIR coordinates from companion image")
-    # Python is required for LDIR image analysis: fail here, with what is
-    # missing, rather than partway through the detection.
-    setup_python_detector()
-
     # Prefer the canonical PNG (format-guaranteed) produced by canonicalize_ldir_image().
     # Fall back to the original path if canonicalization was skipped.
     ldir_img_for_extraction <- if (!is.null(config$ldir_image_canonical) &&
@@ -89,49 +86,102 @@ run_ldir_stage <- function(ldir_raw, ref, ftir_pair, config, out_dirs) {
       config$ldir_image
     }
 
-    # Compute scan bounds from configured scan diameter (circular filter)
-    ldir_scan_diam <- config$ldir_scan_diameter_um
-    if (is.null(ldir_scan_diam)) ldir_scan_diam <- 13000
-    ldir_scan_bounds <- list(
-      x_min = 0, x_max = ldir_scan_diam,
-      y_min = 0, y_max = ldir_scan_diam
-    )
+    # 1. The Clarity project file (.sam) next to the LDIR table: every row is
+    #    placed at its own outline (particle ID), with the pixel size the file
+    #    itself gives; the LDIR image only gives the frame's size. No analysed
+    #    image and no image analysis (Python) are needed.
+    ldir_with_coords <- NULL
+    sam_path <- find_ldir_sam(config)
+    if (!is.null(sam_path)) {
+      log_message("Reading LDIR particle outlines from the project file: ", basename(sam_path))
+      note_supporting_file(config, "ldir_sam", sam_path,
+        "LDIR positions: each row placed at its own outline (particle ID); outlines drawn in the viewer")
+      sam <- tryCatch(read_ldir_sam_particles(sam_path), error = function(e) {
+        log_message("  Could not read ", basename(sam_path), ": ", conditionMessage(e),
+                    level = "WARN"); NULL })
+      if (is.null(sam)) {
+        log_message(sprintf(paste0("  No LDIR particle records in %s (%.0f MB): the LDIR image is ",
+                                   "analysed instead. Is it the project file saved after the particle ",
+                                   "analysis?"), basename(sam_path), file.info(sam_path)$size / 1024^2),
+                    level = "WARN")
+      } else {
+        log_message(sprintf("  %d particle records in %d analysis group(s) (%s)", nrow(sam),
+                            length(unique(sam$group)),
+                            paste(sprintf("group %d: %d", as.integer(names(table(sam$group))),
+                                          as.integer(table(sam$group))), collapse = ", ")))
+        img_dim <- dim(read_image_any(ldir_img_for_extraction, verbose = FALSE))
+        if (length(img_dim) >= 2)
+          ldir_with_coords <- place_ldir_by_sam(ldir_raw, sam, img_w = img_dim[2], img_h = img_dim[1])
+        else log_message("  LDIR image could not be read: the .sam is not used", level = "WARN")
+      }
+    }
 
-    # Prefer the LDIR software's analyzed particle-overlay image when present.
-    # Its coloured blobs are the machine's own segmentation and carry
-    # correctly-scaled sizes (the optical image over-sizes large particles ~3x),
-    # so feeding them to join_ldir_coords fixes size-based matching for large
-    # particles.  Falls back to optical-image circle-calibrated extraction.
-    #
-    # Search next to the ORIGINAL selected image (config$ldir_image), where the
-    # user's "<name>_analyzed.<ext>" export lives -- not ldir_img_for_extraction,
-    # which may point at the canonicalized copy in the run's inputs/ folder.
-    processed_img <- find_ldir_processed_image(config$ldir_image, config)
-    if (!is.null(processed_img)) {
-      log_message("Using LDIR processed image for coordinate extraction: ",
-                  basename(processed_img))
-      note_supporting_file(config, "ldir_analyzed_image", processed_img,
-        "Particle positions: the LDIR table has none, so its rows are joined to the particles of this image")
-      ldir_proc_result     <- extract_ldir_processed_image_coords(
-        processed_img, scan_bounds = ldir_scan_bounds,
-        expected_count = nrow(ldir_raw),
-        expected_total_area_um2 = sum(ldir_raw$area_um2, na.rm = TRUE),
-        config = config
-      )
-      ldir_image_particles <- ldir_proc_result$particles
-      .ldir_circle_info    <- ldir_proc_result$circle_info
-      .ldir_image_object   <- ldir_proc_result$image
+    if (!is.null(ldir_with_coords)) {
+      ldir_image_particles <- attr(ldir_with_coords, "particles")
+      .ldir_circle_info    <- attr(ldir_with_coords, "circle_info")
+      .ldir_image_object   <- tryCatch(new_image_object(
+        "ldir", config$ldir_image, .ldir_circle_info$width, .ldir_circle_info$height,
+        pixel_size_um = .ldir_circle_info$scale_um_per_px,
+        origin_px = c(.ldir_circle_info$cx_px, .ldir_circle_info$cy_px), provenance = "sam"),
+        error = function(e) {
+          log_message("  LDIR image object not recorded: ", conditionMessage(e), level = "WARN")
+          NULL })
     } else {
-      # Circle-calibrated extraction -- expected_count uses RAW count for best matching
-      ldir_extract_result  <- extract_ldir_image_coords(
-        ldir_img_for_extraction,
-        scan_bounds    = ldir_scan_bounds,
-        expected_count = nrow(ldir_raw),
-        config         = config
+      # 2. Without a (fitting) .sam: analyse the LDIR image and join the rows
+      #    to its particles by size, shape and colour class.
+      log_message("Extracting LDIR coordinates from companion image")
+      # Python is required for LDIR image analysis: fail here, with what is
+      # missing, rather than partway through the detection.
+      setup_python_detector()
+      # Compute scan bounds from configured scan diameter (circular filter)
+      ldir_scan_diam <- config$ldir_scan_diameter_um
+      if (is.null(ldir_scan_diam)) ldir_scan_diam <- 13000
+      ldir_scan_bounds <- list(
+        x_min = 0, x_max = ldir_scan_diam,
+        y_min = 0, y_max = ldir_scan_diam
       )
-      ldir_image_particles <- ldir_extract_result$particles
-      .ldir_circle_info    <- ldir_extract_result$circle_info
-      .ldir_image_object   <- ldir_extract_result$image
+
+      # Prefer the LDIR software's analyzed particle-overlay image when present.
+      # Its coloured blobs are the machine's own segmentation and carry
+      # correctly-scaled sizes (the optical image over-sizes large particles ~3x),
+      # so feeding them to join_ldir_coords fixes size-based matching for large
+      # particles.  Falls back to optical-image circle-calibrated extraction.
+      #
+      # Search next to the ORIGINAL selected image (config$ldir_image), where the
+      # user's "<name>_analyzed.<ext>" export lives -- not ldir_img_for_extraction,
+      # which may point at the canonicalized copy in the run's inputs/ folder.
+      processed_img <- find_ldir_processed_image(config$ldir_image, config)
+      if (!is.null(processed_img)) {
+        log_message("Using LDIR processed image for coordinate extraction: ",
+                    basename(processed_img))
+        note_supporting_file(config, "ldir_analyzed_image", processed_img,
+          "Particle positions: the LDIR table has none, so its rows are joined to the particles of this image")
+        ldir_proc_result     <- extract_ldir_processed_image_coords(
+          processed_img, scan_bounds = ldir_scan_bounds,
+          expected_count = nrow(ldir_raw),
+          expected_total_area_um2 = sum(ldir_raw$area_um2, na.rm = TRUE),
+          config = config
+        )
+        ldir_image_particles <- ldir_proc_result$particles
+        .ldir_circle_info    <- ldir_proc_result$circle_info
+        .ldir_image_object   <- ldir_proc_result$image
+      } else {
+        # Circle-calibrated extraction -- expected_count uses RAW count for best matching
+        ldir_extract_result  <- extract_ldir_image_coords(
+          ldir_img_for_extraction,
+          scan_bounds    = ldir_scan_bounds,
+          expected_count = nrow(ldir_raw),
+          config         = config
+        )
+        ldir_image_particles <- ldir_extract_result$particles
+        .ldir_circle_info    <- ldir_extract_result$circle_info
+        .ldir_image_object   <- ldir_extract_result$image
+      }
+      log_message("  LDIR join WITHOUT the Clarity project file (.sam): rows are placed by ",
+                  "size, shape and colour class, which can exchange similar particles and ",
+                  "which the join check cannot see. Check the LDIR positions in the viewer, ",
+                  "or put the scan's .sam file next to the LDIR table.", level = "WARN")
+      ldir_with_coords <- join_ldir_coords(ldir_raw, ldir_image_particles, config = config)
     }
 
     # Persist circle calibration to manifest
@@ -143,52 +193,10 @@ run_ldir_stage <- function(ldir_raw, ref, ftir_pair, config, out_dirs) {
 
     ldir_image_object <- .ldir_image_object
 
-    # Save raw image-extracted coordinates (before join) for Shiny viewer
+    # Positions before the prefilter, for the viewer: the image-extracted
+    # particles, or the .sam records
     ldir_image_extracted <- ldir_image_particles
 
-    # Exact join from the Clarity project file (.sam) when it is there: each
-    # row takes the analyzed-image blob its own outline covers. Otherwise (or
-    # when the file does not fit the table) the size / shape / colour join.
-    ldir_with_coords <- NULL
-    sam_path <- if (!is.null(processed_img)) find_ldir_sam(config) else NULL
-    if (!is.null(sam_path)) {
-      log_message("Reading LDIR particle outlines from the project file: ", basename(sam_path))
-      note_supporting_file(config, "ldir_sam", sam_path,
-        "Exact LDIR join: each row's own outline (particle ID) picks its particle on the analyzed image; outlines drawn in the viewer")
-      sam <- tryCatch(read_ldir_sam_particles(sam_path), error = function(e) {
-        log_message("  Could not read ", basename(sam_path), ": ", conditionMessage(e),
-                    level = "WARN"); NULL })
-      if (is.null(sam)) {
-        log_message(sprintf(paste0("  No LDIR particle records in %s (%.0f MB): the join uses the ",
-                                   "image instead. Is it the project file saved after the particle ",
-                                   "analysis?"), basename(sam_path), file.info(sam_path)$size / 1024^2),
-                    level = "WARN")
-      } else {
-        log_message(sprintf("  %d particle records in %d group(s) (%s)", nrow(sam),
-                            length(unique(sam$group)),
-                            paste(sprintf("group %d: %d", as.integer(names(table(sam$group))),
-                                          as.integer(table(sam$group))), collapse = ", ")))
-        ldir_with_coords <- join_ldir_by_sam(ldir_raw, sam, ldir_image_particles,
-                                             .ldir_circle_info$height)
-      }
-    }
-    # Join image coordinates with RAW Excel data via size-based Hungarian matching
-    if (is.null(ldir_with_coords)) {
-      log_message("  LDIR join WITHOUT the Clarity project file (.sam): rows are placed by ",
-                  "size, shape and colour class, which can exchange similar particles and ",
-                  "which the join check cannot see. Check the LDIR positions in the viewer, ",
-                  "or put the scan's .sam file next to the LDIR table.", level = "WARN")
-      ldir_with_coords <- join_ldir_coords(ldir_raw, ldir_image_particles, config = config)
-    }
-    # Apply any manual coordinate-join corrections (config$ldir_coord_swaps)
-    # (Not after the exact .sam join: the corrections fix the image join and
-    # would move rows that now sit on their own particle.)
-    if (!any(ldir_with_coords$coord_source %in% "sam")) {
-      ldir_with_coords <- apply_ldir_coord_swaps(ldir_with_coords, config)
-    } else if (length(config[["ldir_coord_swaps"]])) {
-      log_message("  Manual LDIR join corrections ignored: the .sam join places every row by its ",
-                  "own outline", level = "WARN")
-    }
     write.csv(ldir_with_coords, file.path(.out_dirs$joined, "ldir_joined_raw.csv"), row.names = FALSE)
     # Particle outlines from the .sam file (native LDIR frame), for the viewer
     if (!is.null(attr(ldir_with_coords, "outlines"))) {
