@@ -1006,7 +1006,7 @@ server <- function(input, output, session) {
         list(element = "a[data-value='FTIR (PerkinElmer)']",
              intro   = "The <strong>FTIR (PerkinElmer)</strong> tab displays particles detected by the PerkinElmer FTIR instrument. Each dot is one particle in the instrument's colour: filled above the quality cutoff, open below."),
         list(element = "#ftir_tour_quality",
-             intro   = "The <strong>Quality slider</strong> filters particles by spectral match score (AAU for FTIR/LDIR, HQI for Raman). Drag either handle to set a minimum/maximum range."),
+             intro   = "The <strong>Quality slider</strong> filters particles by spectral match score (AAU for FTIR, quality for LDIR, HQI for Raman). Drag either handle to set a minimum/maximum range."),
         list(element = "#ftir_tour_size",
              intro   = "The <strong>Feret Max slider</strong> filters by maximum particle diameter in \u00b5m \u2014 a proxy for particle size. Use it to isolate a specific size class."),
         list(element = "#ftir_tour_material",
@@ -6323,7 +6323,7 @@ server <- function(input, output, session) {
     hi <- ceiling(max(q) * 100) / 100
     if (!(hi > lo)) return(NULL)
     lbl <- switch(as.character(d$meta$instrument[1]),
-                  raman = "HQI", ldir = "Quality (AAU)",
+                  raman = "HQI", ldir = "LDIR quality",
                   ftir_perkin = , ftir_bruker = "AAU Quality", "Quality")
     step <- if (hi - lo > 10) 1 else 0.01
     tagList(
