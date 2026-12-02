@@ -333,7 +333,22 @@ With the Clarity project file (`.sam`, the only one next to the LDIR Excel, or
 particle's ID and outline in pixels of the analyzed overlay, so each row takes
 the particle its own outline covers (log line "Exact LDIR join from the .sam
 file"). The size / shape / colour join is used when there is no `.sam` file or
-it does not fit the table.
+it does not fit the table. The `.sam` holds the scan's images and spectra too
+(dataset A: 172 MB); `tools/strip_ldir_sam.py` copies only the particle records
+the pipeline reads into a small file it reads identically (dataset A: 170 kB),
+with the original's name and MD5 in its first line. It needs only the Python
+standard library:
+
+```bash
+python tools/strip_ldir_sam.py "<original>.sam" LDIR_data.sam
+```
+
+Where `python` is not on PATH (Windows), call the interpreter the pipeline uses
+by its full path (`source("R/utils_python.R"); configure_python()` in R prints
+it), in PowerShell with `&`, for example
+`& "C:\Program Files\Python314\python.exe" tools\strip_ldir_sam.py "<original>.sam" LDIR_data.sam`.
+Keep the original as the raw data, and put only one `.sam` next to the LDIR
+table.
 
 > **Without a `.sam` file the LDIR join is not exact.** The size / shape /
 > colour join places every row on a particle, but it can exchange particles of

@@ -6,6 +6,13 @@ change results on existing data are marked **(results)**.
 ## [Unreleased]
 
 ### Added
+- `tools/strip_ldir_sam.py`: strips a Clarity project file (`.sam`) to the
+  particle records the pipeline reads (ID, outline, area, width, height),
+  byte for byte, with the original's name and MD5 in a header line (dataset
+  A: 171.8 MB -> 170 kB). Python standard library only.
+  `test-strip-ldir-sam.R` checks that the reader gets identical records from
+  the original and the stripped file (synthetic project file; dataset A's
+  file stripped again).
 - `tools/quality_sensitivity.R`: reruns matching, agreement scoring and
   detection rates of a finished run with one instrument's quality cutoff
   shifted at a time (±0.05 on the 0-1 scales, Raman ±5 HQI), alignment and
