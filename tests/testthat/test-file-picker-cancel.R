@@ -161,3 +161,16 @@ test_that("input_mode is read once and removed, so a leftover cannot choose the 
   expect_false(exists("input_mode", envir = e, inherits = FALSE))
   expect_identical(run(e)$.input_mode, "all")        # the next run: the default again
 })
+
+test_that("the sample-name question keeps the default on Enter or Cancel and takes an edit", {
+  r <- .run_input_block(c("Raman", "LDIR"), c("r.csv", "", "l.csv", "l.png"))
+  env <- r$env
+  env$capabilities <- function(...) FALSE                  # no Tk: the Windows input box
+  for (case in list(list(ans = "PET_A", want = "PET_A"),  # Enter on the pre-filled value
+                    list(ans = "  PC A ref ", want = "PC A ref"),
+                    list(ans = NULL, want = "PET_A"),       # Cancel
+                    list(ans = "   ", want = "PET_A"))) {
+    env$winDialogString <- function(message, default) case$ans
+    expect_identical(env$.ask_sample_name("PET_A"), case$want)
+  }
+})

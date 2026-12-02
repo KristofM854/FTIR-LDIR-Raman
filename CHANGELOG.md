@@ -35,6 +35,15 @@ change results on existing data are marked **(results)**.
   agreement rows (all earlier values unchanged).
 
 ### Changed
+- Run folders carry the sample name after the date and the day's run number:
+  `output/YYYY-MM-DD_N_<sample>` (`make_run_dir()`). The name is
+  `config$sample_id`; `main.R` asks for it once after the files are confirmed,
+  pre-filled with the last two folders the input tables share
+  (`default_sample_name()`: `.../PET/A` -> `PET_A`), and a preset `sample_id`
+  skips the question (read once, like `input_mode`). Without one,
+  `run_pipeline()` takes the folder default and writes it to the particle
+  tables' `sample_id`. Folder names keep letters, digits, `-` and `_`, at most
+  40 characters (`run_name_slug()`).
 - **(results)** LDIR positions come from the Clarity project file alone when
   it fits the table (`place_ldir_by_sam()`, `R/ldir_sam.R`): each row at its
   own outline, with the pixel size the file's own areas give (dataset A:

@@ -8,31 +8,80 @@
 
 #' Create a timestamped run subfolder inside the base output directory
 #'
-#' Format: output/YYYY-MM-DD_1, output/YYYY-MM-DD_2, etc.
-#' Automatically increments the run number for multiple runs on the same day.
+#' Format: output/YYYY-MM-DD_N_<name>, N counting the runs of the day
+#' (1, 2, ...) whatever their names; without a name output/YYYY-MM-DD_N.
 #'
 #' @param base_dir Base output directory (e.g., "output")
+#' @param name Sample name for the folder (run_name_slug() is applied);
+#'   NULL / "" for none
 #' @return Path to the new run-specific subfolder (already created)
-make_run_dir <- function(base_dir = "output") {
+make_run_dir <- function(base_dir = "output", name = NULL) {
   if (!dir.exists(base_dir)) dir.create(base_dir, recursive = TRUE)
 
   today <- format(Sys.Date(), "%Y-%m-%d")
   existing <- list.dirs(base_dir, full.names = FALSE, recursive = FALSE)
 
-  # Find existing run numbers for today
-  pattern <- paste0("^", gsub("-", "\\\\-", today), "_(\\d+)$")
+  # Find existing run numbers for today (named or not)
+  pattern <- paste0("^", gsub("-", "\\\\-", today), "_(\\d+)(_.*)?$")
   matches <- regmatches(existing, regexec(pattern, existing))
   run_numbers <- as.integer(vapply(matches, function(m) {
-    if (length(m) == 2) m[2] else NA_character_
+    if (length(m) >= 2) m[2] else NA_character_
   }, character(1)))
   run_numbers <- run_numbers[!is.na(run_numbers)]
 
   next_run <- if (length(run_numbers) == 0) 1L else max(run_numbers) + 1L
-  run_dir <- file.path(base_dir, paste0(today, "_", next_run))
+  slug <- run_name_slug(name)
+  run_dir <- file.path(base_dir, paste0(today, "_", next_run, if (nzchar(slug)) paste0("_", slug)))
   dir.create(run_dir, recursive = TRUE)
 
   log_message("Run output directory: ", run_dir)
   run_dir
+}
+
+#' A sample name made safe for a folder name: letters, digits, "-" and "_"
+#' only (other characters, spaces and accents become "_" or their ASCII
+#' letter), no leading or trailing separators, at most max_chars characters
+#' (the run folder's subfolders and long OneDrive paths approach the Windows
+#' 260-character path limit).
+#' @return Character scalar ("" for NULL / NA / nothing left)
+run_name_slug <- function(x, max_chars = 40L) {
+  if (is.null(x) || !length(x) || is.na(x[1])) return("")
+  x <- as.character(x[1])
+  # Accents to their ASCII letter where the locale can (a UTF-8 locale, as R
+  # on Windows); else non-ASCII characters are dropped
+  # (outside one, iconv() may return "?" or the bytes spelled out as "<e2>")
+  a <- suppressWarnings(iconv(enc2utf8(x), "UTF-8", "ASCII//TRANSLIT"))
+  ok <- !is.na(a) && !grepl("?", a, fixed = TRUE) && !grepl("<[0-9A-Fa-f]{2}>", a)
+  x <- if (ok) a else gsub("[^ -~]", "_", x)
+  x <- gsub("[^A-Za-z0-9-]+", "_", x)
+  x <- gsub("[_-]*_[_-]*", "_", x)
+  x <- gsub("^[_-]+|[_-]+$", "", x)
+  if (nchar(x) > max_chars) x <- gsub("[_-]+$", "", substr(x, 1L, max_chars))
+  x
+}
+
+#' Default sample name of a run: the last `n` folders the input tables share
+#' (one folder per filter: ".../test-data/PET/A" -> "PET_A",
+#' ".../Field_samples/Bora2025/A" -> "Bora2025_A").
+#' @param paths Input file paths (NULL / "" entries are ignored)
+#' @param n Folders to keep
+#' @return Character scalar, run_name_slug() applied; "" when there is none
+default_sample_name <- function(paths, n = 2L) {
+  paths <- unlist(paths, use.names = FALSE)
+  paths <- paths[!is.na(paths) & nzchar(paths)]
+  if (!length(paths)) return("")
+  dirs <- normalizePath(dirname(paths), winslash = "/", mustWork = FALSE)
+  parts <- lapply(strsplit(dirs, "/", fixed = TRUE), function(p) p[nzchar(p)])
+  k <- min(lengths(parts))
+  common <- character(0)
+  for (i in seq_len(k)) {
+    v <- unique(vapply(parts, `[`, "", i))
+    if (length(v) != 1) break
+    common <- c(common, v)
+  }
+  if (!length(common)) return("")
+  common <- common[!grepl(":$", common)]                 # a bare drive letter
+  run_name_slug(paste(utils::tail(common, n), collapse = "_"))
 }
 
 #' Build and create standardized stage-based output subdirectories for a run.
