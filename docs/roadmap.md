@@ -6,8 +6,12 @@ The method is validated on one reference filter measured by all four
 instruments (dataset A), a polycarbonate reference filter and the first field
 samples (see [validation.md](validation.md)). Next:
 
-- Field samples with the LDIR analysed (labelled) image, so that every LDIR
-  table row is tied to its image particle without the size-and-shape join.
+- Field samples with their Clarity project file (`.sam`, stripped with
+  `tools/strip_ldir_sam.py`), so that every LDIR row is placed at its own
+  outline, with the file's own pixel size, instead of by the size-and-shape
+  join. So far the `.sam` path has run on dataset A only (40 of 40 rows,
+  5.000 µm/px, LDIR → Raman scale 1.0000); check that the file's pixel size
+  and the analysis group are found as reliably on dense field scans.
 - Field samples with unfiltered FTIR exports. A list already reduced to
   plastics in the instrument software is too short to fix the alignment
   against a dense Raman field (field sample A: 15 and 5 particles; both
