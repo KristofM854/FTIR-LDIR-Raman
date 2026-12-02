@@ -207,3 +207,38 @@ test_that("two identifications of one scan are linked by particle ID and compare
   r2 <- suppressMessages(run_reproducibility(list(libA, moved), gate = 50))
   expect_equal(r2$summary$link, "spatial")
 })
+
+# Scopes: "plastics" counts the particles some run identified as a synthetic
+# polymer above the cutoff; the runs are matched on all particles first.
+test_that("the plastics scope counts identified synthetic particles, matched on all", {
+  run1 <- .base_filter()                                   # all PET, quality 0.9
+  run1$material[1:3] <- "Cellulose"                        # natural: not plastic
+  run1$material[4] <- "unknown"
+  run1$quality[5] <- 0.5                                   # PET below the cutoff
+  run2 <- .move(run1, deg = 3, tx = 120, ty = -80, seed = 2)
+  run3 <- .move(run1, deg = -2, tx = -70, ty = 140, seed = 3)
+  # p4: unknown in runs 1 and 2, PET above the cutoff in run 3 -> plastic, and
+  # still one particle seen in 3 runs (matched before the scope is applied)
+  run3$material[4] <- "Polyethylene terephthalate"
+  # p6 missing from run 2
+  run2 <- run2[run2$particle_id != "p6", ]
+  res <- run_reproducibility(list(run1, run2, run3), gate = 50, quality_cutoff = 0.7)
+  expect_setequal(names(res$summaries), c("all", "plastics"))
+  sa <- res$summaries$all; sp <- res$summaries$plastics
+  expect_equal(sa$n_consensus, 12L)
+  # plastic: p4 .. p12 except p5 (PET only below the cutoff) -> 8
+  expect_equal(sp$n_consensus, 8L)
+  expect_equal(sum(res$consensus$plastic), 8L)
+  expect_equal(unname(sp$detection_breakdown["3"]), 7L)   # p6 in 2 runs
+  expect_equal(sp$counts_per_run, c(8L, 7L, 8L))
+  expect_identical(res$summary, sa)
+  # the plastic flag reaches the viewer's table
+  long <- repro_long_table(res)
+  expect_true(all(long$plastic[long$consensus_id %in% which(res$consensus$plastic)]))
+  # plots of both scopes
+  skip_if_not_installed("ggplot2")
+  d <- withr::local_tempdir()
+  f <- c(repro_plots(res, d), repro_plots(res, d, scope = "plastics"))
+  expect_true(all(file.exists(f)))
+  expect_true(file.exists(file.path(d, "repro_detection_consistency_plastics.png")))
+})

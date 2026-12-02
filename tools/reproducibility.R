@@ -415,8 +415,13 @@ dir.create(out, recursive = TRUE, showWarnings = FALSE)
 write.csv(res$consensus, file.path(out, "reproducibility_particles.csv"),
           row.names = FALSE)
 
-s <- res$summary
-summary_df <- data.frame(
+# One row per scope (R/reproducibility.R: REPRO_SCOPES): "all" particles, and
+# "plastics" -- those some run identified as a synthetic polymer above the
+# quality cutoff (the runs are matched on all particles either way)
+scope_row <- function(scope) {
+s <- res$summaries[[scope]]
+data.frame(
+  scope                 = scope,
   instrument            = CONFIG$instrument,
   n_runs                = s$n_runs,
   count_mean            = round(s$count_mean, 2),
@@ -446,7 +451,10 @@ summary_df <- data.frame(
   max_chance_share      = round(s$max_chance_share, 4),
   n_link_conflicts      = s$n_link_conflicts,
   stringsAsFactors = FALSE)
+}
+summary_df <- do.call(rbind, lapply(names(res$summaries), scope_row))
 write.csv(summary_df, file.path(out, "reproducibility_summary.csv"), row.names = FALSE)
+s <- res$summary
 if (!is.null(s$run_pairs))
   write.csv(s$run_pairs, file.path(out, "reproducibility_run_pairs.csv"), row.names = FALSE)
 # Material family of run 1 against each other run (two libraries: what B
@@ -544,7 +552,8 @@ for (i in seq_along(res$runs)[-1]) {
 }
 write.csv(meta, file.path(out, "reproducibility_meta.csv"), row.names = FALSE)
 
-plots <- repro_plots(res, out, title_prefix = CONFIG$instrument)
+plots <- unlist(lapply(names(res$summaries), function(sc)
+  repro_plots(res, out, title_prefix = CONFIG$instrument, scope = sc)))
 
 # --- console overview --------------------------------------------------------
 log_message(strrep("=", 60))
@@ -567,6 +576,12 @@ log_message("  Above the cutoff (", q_cut, ") in every run: ", s$n_all_pass, " p
 if (!is.na(s$accuracy_vs_reference))
   log_message("  Accuracy vs {", paste(CONFIG$reference_material, collapse = ", "), "}: ",
               round(100 * s$accuracy_vs_reference, 1), "%")
+sp <- res$summaries$plastics
+if (!is.null(sp))
+  log_message("  Plastics only:        ", sp$n_consensus, " particles (identified as a synthetic ",
+              "polymer above the cutoff in some run), in all runs: ", sp$detected_in_all,
+              " (", round(100 * sp$detected_in_all_frac, 1), "%), counts ",
+              paste(sp$counts_per_run, collapse = ", "))
 log_message("  Median Feret CV:      ", round(100 * s$median_feret_cv, 1), "%")
 log_message("  Median jitter:        ", round(s$median_pos_jitter_um, 1), " um")
 if (!is.null(s$run_pairs))

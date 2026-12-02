@@ -340,14 +340,55 @@ repro_consensus_table <- function(runs, memb, cutoff = 0) {
   out
 }
 
+# ---- scopes -------------------------------------------------------------------
+
+# "all": every particle. "plastics": the particles at least one run identified
+# as a synthetic polymer (category "Synthetic" of classify_category(); not
+# semi-synthetic, natural, mineral or unknown) above the instrument's quality
+# cutoff. The runs are always matched on all particles and the scope only
+# chooses which matched particles are counted: filtering before matching would
+# turn a particle called PP in one run and unknown in another into two
+# single-run particles.
+REPRO_SCOPES <- c("all", "plastics")
+
+#' Which consensus particles a scope counts.
+#' @param consensus repro_consensus_table() result
+#' @param scope One of REPRO_SCOPES
+#' @return logical, one per consensus particle
+repro_scope_keep <- function(consensus, scope = "all") {
+  scope <- match.arg(scope, REPRO_SCOPES)
+  n <- nrow(consensus)
+  if (scope == "all") return(rep(TRUE, n))
+  runs <- sub("_family$", "", grep("^run[0-9]+_family$", names(consensus), value = TRUE))
+  keep <- rep(FALSE, n)
+  for (r in runs) {
+    fam <- consensus[[paste0(r, "_family")]]
+    pass <- consensus[[paste0(r, "_passes")]] %in% TRUE
+    syn <- !is.na(fam) & classify_category_vec(ifelse(is.na(fam), "", fam)) == "Synthetic"
+    keep <- keep | (syn & pass)
+  }
+  keep
+}
+
 #' Aggregate reproducibility (and, if reference_family given, accuracy) metrics.
 #'
 #' `reference_family` may be a single polymer-family string (monotype filter) or
 #' a character vector of expected families (mixed-polymer reference standard).
 #' Accuracy = fraction of all per-run calls whose family is in that set.
-repro_summary <- function(runs, consensus, reference_family = NULL, memb = NULL) {
+#' `keep` (repro_scope_keep()) restricts every number to those consensus
+#' particles: counts per run are then the run's detections among them.
+repro_summary <- function(runs, consensus, reference_family = NULL, memb = NULL,
+                          keep = NULL) {
   n_runs  <- length(runs)
   counts  <- vapply(runs, nrow, integer(1))
+  run_fams <- function() unlist(lapply(runs, function(d) .repro_family(d$material)))
+  if (!is.null(keep)) {
+    consensus <- consensus[keep %in% TRUE, , drop = FALSE]
+    counts <- vapply(seq_len(n_runs), function(r)
+      sum(consensus[[paste0("run", r, "_detected")]] %in% TRUE), integer(1))
+    run_fams <- function() unlist(lapply(seq_len(n_runs), function(r)
+      consensus[[paste0("run", r, "_family")]][consensus[[paste0("run", r, "_detected")]] %in% TRUE]))
+  }
   det     <- consensus$n_runs_detected
   multi   <- consensus[det >= 2, , drop = FALSE]
 
@@ -360,7 +401,7 @@ repro_summary <- function(runs, consensus, reference_family = NULL, memb = NULL)
               else rep(NA, nrow(multi))
   accuracy <- NA_real_
   if (!is.null(reference_family) && length(reference_family) > 0) {
-    all_fams <- unlist(lapply(runs, function(d) .repro_family(d$material)))
+    all_fams <- run_fams()
     all_fams <- all_fams[!is.na(all_fams)]
     accuracy <- if (length(all_fams) > 0) mean(all_fams %in% reference_family) else NA_real_
   }
@@ -418,11 +459,17 @@ run_reproducibility <- function(runs, gate = 75, align_gate = 300,
     attr(memb, "link") <- "spatial"
   }
   consensus <- repro_consensus_table(runs, memb, cutoff = quality_cutoff)
-  summary   <- repro_summary(runs, consensus, reference_family = reference_family, memb = memb)
+  consensus$plastic <- repro_scope_keep(consensus, "plastics")
+  # One summary per scope (REPRO_SCOPES); `summary` is the "all" one
+  summaries <- lapply(stats::setNames(REPRO_SCOPES, REPRO_SCOPES), function(sc)
+    repro_summary(runs, consensus, reference_family = reference_family, memb = memb,
+                  keep = repro_scope_keep(consensus, sc)))
+  summary   <- summaries$all
   if (summary$n_link_conflicts > 0)
     log_message("  ", summary$n_link_conflicts, " run-to-run link(s) skipped: they would have ",
                 "joined two particles of the same run", level = "WARN")
-  list(runs = runs, membership = memb, consensus = consensus, summary = summary)
+  list(runs = runs, membership = memb, consensus = consensus, summary = summary,
+       summaries = summaries)
 }
 
 # ---- run x run material table ------------------------------------------------
@@ -491,6 +538,7 @@ repro_long_table <- function(res) {
       image_feret_um      = opt("image_feret_um"),
       n_runs_detected     = cons$n_runs_detected[ci],
       material_concordant = cons$material_concordant[ci],
+      plastic             = if (!is.null(cons$plastic)) cons$plastic[ci] else NA,
       coord_match_cost    = opt("coord_match_cost"),
       stringsAsFactors = FALSE)
   })
@@ -505,7 +553,9 @@ repro_long_table <- function(res) {
 #' Write the four overview plots (detection consistency, per-run material
 #' counts, Feret CV, positional jitter) as PNGs into out_dir. No-op with a
 #' warning when ggplot2 is unavailable. Returns the file paths (invisibly).
-repro_plots <- function(res, out_dir, title_prefix = "") {
+#' `scope` (REPRO_SCOPES) restricts them to those particles; files of a scope
+#' other than "all" are named repro_<plot>_<scope>.png.
+repro_plots <- function(res, out_dir, title_prefix = "", scope = "all") {
   if (!requireNamespace("ggplot2", quietly = TRUE)) {
     warning("ggplot2 not available — skipping reproducibility plots")
     return(invisible(character(0)))
@@ -515,13 +565,17 @@ repro_plots <- function(res, out_dir, title_prefix = "") {
   aes <- ggplot2::aes
   written <- character(0)
   save <- function(name, plot, w = 7, h = 5) {
+    if (scope != "all") name <- sub("\\.png$", paste0("_", scope, ".png"), name)
     fp <- file.path(out_dir, name)
     ggplot2::ggsave(fp, plot, width = w, height = h, dpi = 120)
     written <<- c(written, fp)
   }
   n_runs    <- res$summary$n_runs
   consensus <- res$consensus
-  ttl <- function(s) if (nzchar(title_prefix)) paste0(title_prefix, " — ", s) else s
+  keep <- repro_scope_keep(consensus, scope)
+  consensus <- consensus[keep, , drop = FALSE]
+  sc_lbl <- if (scope == "all") "" else paste0(" (", scope, ")")
+  ttl <- function(s) paste0(if (nzchar(title_prefix)) paste0(title_prefix, " — ") else "", s, sc_lbl)
 
   # 1. Detection consistency: how many particles were seen in k of N runs.
   det_df <- as.data.frame(table(factor(consensus$n_runs_detected,
@@ -538,7 +592,8 @@ repro_plots <- function(res, out_dir, title_prefix = "") {
 
   # 2. Per-run particle count by polymer family.
   fam_rows <- do.call(rbind, lapply(seq_len(n_runs), function(r) {
-    fam <- .repro_family(res$runs[[r]]$material)
+    fam <- if (scope == "all") .repro_family(res$runs[[r]]$material)
+           else consensus[[paste0("run", r, "_family")]][consensus[[paste0("run", r, "_detected")]] %in% TRUE]
     d <- as.data.frame(table(family = fam))
     if (nrow(d) == 0) return(NULL)
     data.frame(run = paste0("run", r), family = d$family, n = d$Freq)

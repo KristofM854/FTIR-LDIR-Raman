@@ -6,6 +6,17 @@ change results on existing data are marked **(results)**.
 ## [Unreleased]
 
 ### Added
+- Reproducibility in two scopes (`R/reproducibility.R`: `REPRO_SCOPES`,
+  `repro_scope_keep()`): "all" particles, and "plastics" -- the particles at
+  least one run identified as a synthetic polymer (not semi-synthetic,
+  natural or unknown) above the quality cutoff. The runs are matched on all
+  particles first, and the scope only chooses which matched particles count
+  (filtering before matching would split a particle called PP in one run and
+  unknown in another). `reproducibility_summary.csv` has one row per scope
+  (`scope` column), the plots are written for both
+  (`repro_<plot>_plastics.png`), and the particle and point tables carry a
+  `plastic` flag. PP A–C (LDIR): all particles 78, in all 3 runs 27 (35%);
+  plastics 24, in all 3 runs 16 (67%).
 - `tools/strip_ldir_sam.R`: strips a `.sam` from within R (runs
   `tools/strip_ldir_sam.py` with the pipeline's Python) and copies the
   stripped file into every run folder that shares the project file
