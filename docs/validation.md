@@ -30,11 +30,8 @@ Raman frame.)
 | LDIR → Raman | −178.45° | 1.0384 | landmarks (16; 0.32) |
 
 Without a transform no FTIR particle matches its Raman partner (0 pairs): the
-instruments' frames differ by ~180° and millimetres of offset. ICP, on top of
-the landmark transform, leaves the matched pairs unchanged on this sparse
-filter but tightens them (historical, measured at the former 100 µm gate,
-not produced by the example scripts: PerkinElmer median distance 12.9 →
-8.7 µm, Bruker 19.0 → 15.8 µm).
+instruments' frames differ by ~180° and millimetres of offset. ICP then
+refines the landmark transform.
 
 The FTIR (Bruker) image (`FTIR_bruker_image.png`) is placed from its OPUS
 values (`FTIR_bruker_image.txt`: pixel size, stage position and size from
@@ -44,8 +41,7 @@ annotation rather than a value OPUS labels as map origin). The Bruker table is
 then fitted to its image, close to identity (x' = 0.9992 x + 8.0 µm,
 y' = 1.0006 y + 29.3 µm; 38 of 42 particles on an image spot): the offsets
 absorb the 5 / 32 µm by which the annotation origin differs from the origin
-the particles fit best; without the image the Bruker transform was +1.62°, 1.0021 with the
-same 20 pairs.
+the particles fit best.
 
 The LDIR scale (+3.8%) reflects the LDIR overlay's scale calibration from the
 Excel areas; a < 5% size discrepancy is accepted for LDIR.
@@ -128,16 +124,6 @@ size when one centre lies within the other particle, 0.5 × the larger major
 axis. The extent rule gives 2 of the 33 PerkinElmer–Raman pairs, 2 of the 20
 Bruker–Raman and 3 of the 31 LDIR–Raman pairs, up to 113 µm apart.)
 
-History (not produced by the example scripts): before the field-sample
-changes (gates 100 / 150 µm, all particles matched) the three Raman pairs were
-32 / 29 / 34 with 32 / 21 / 31 scored; the quality filter removed only pairs
-that were never scored, the tighter gate one scored pair per instrument. The
-20 µm minimum and the 5× size limit then removed two FTIR (Bruker)–Raman pairs
-and one LDIR–Raman pair (Raman partners of 6–7 µm; a Bruker particle sized
-18 µm that the other instruments size 98–120 µm), and the 20 µm LDIR gate one
-more LDIR–Raman pair (then 31 / 18 / 28). The extent rule then added the
-large-particle pairs above.
-
 **How many of these could be chance?** The aligned source cloud is displaced
 so that true correspondences are destroyed while density and overlap are kept,
 and re-matched (200 displacements each): a random rotation about the Raman
@@ -174,15 +160,20 @@ the fit is not used for this: where the error is not normal (large particles,
 whose centres differ between instruments) it counts distant true pairs as
 chance. On dataset A the expected wrong pairs, Σ(1 − p_true), are 0.26 / 0.48
 / 0.09 (FTIR PerkinElmer, FTIR Bruker, LDIR with Raman), below the chance
-estimate of 0.6 / 0.5 / 0.1 pairs (historical: with the fitted weight they
-were 1.4 / 3.0 / 1.0). The synthetic field sample (`test-pipeline-field.R`) checks that
+estimate of 0.6 / 0.5 / 0.1 pairs. The synthetic field sample (`test-pipeline-field.R`) checks that
 Σ(1 − p_true) stays within 3 of the actual number of wrong pairs. Detection rates
 (`07_diagnostics/detection_rates.csv`) give, per instrument pair and
 direction, the share of one instrument's particles that the other also found,
 by size class, with Wilson 95% intervals. A particle counts only inside the
 area the other instrument covered: its image (`00_manifest/images.json`),
 mapped into the shared frame with that instrument's transform (an affine map
-recovered from its own particles; residual 0.0 µm on dataset A). The convex
+recovered from its own particles; residual 0.0 µm on dataset A). LDIR scans
+a circle, the filter (`ldir_scan_diameter_um`, 13 mm), about its image origin:
+its area is that circle clipped to its image, since the corners of an image
+showing the whole field lie outside the scan and a particle there would count
+as an LDIR miss (up to 1 − π/4 ≈ 21% of the image). The configured diameter is
+used, not the detected circle, which runs ~12% large. On dataset A the 4.8 mm
+LDIR overlay lies inside the circle and keeps its rectangle. The convex
 hull of the other's particles stands in only when it has no image, or an image
 placed from the particle extent (provenance `particle_extent_approx`); the
 column `found_by_area` says which. On a sparse filter the hull is much smaller
@@ -205,9 +196,7 @@ the Raman partner's, against the same with the LDIR rows randomly re-assigned
 
 Dataset A (31 pairs): size Spearman **0.97** (random join 0.00, 95th
 percentile 0.28; p < 0.001, 1000 permutations), circularity Spearman 0.79
-(random 0.00, 95th percentile 0.28; p < 0.001);
-historically 0.79 for size with 30 pairs, before the 5× size limit removed a
-318 µm LDIR particle paired with a 6 µm Raman one. The family statistic is not
+(random 0.00, 95th percentile 0.28; p < 0.001). The family statistic is not
 informative here (100% vs 100% for a random join — the sample is almost all PET). The size
 statistic is biased upward because the matcher slightly prefers similar sizes;
 the null keeps the matched positions, so the bias does not make a random join
@@ -279,10 +268,9 @@ particles, stitched): FTIR–Raman landmarks 35 pairs against 1.1 expected by
 chance (p = 4e-40), rotation 175.6°, scale 1.002, ICP RMS 18 µm, σ = 12.4 µm.
 At the fixed 50 µm gate 39% of the 108 pairs were expected by chance; hence
 the per-run gate (3σ ≈ 37 µm) for FTIR when the fixed gate lets in more than
-20% chance pairs. Not always: on dataset A a 3σ gate (24 and 37 µm) lost 3 of
-49 true PET–PET pairs, at 41–48 µm (4–6σ), with 0–3% chance pairs at 50 µm
-(historical: the 31 + 18 PerkinElmer and Bruker pairs of that time; the
-fixed-gate chance share is now 1.8% / 2.3%, `chance_pairs.csv`). Family agreement 7%:
+20% chance pairs. Not always: on a sparse filter such as dataset A, with about
+2% chance pairs at 50 µm (`chance_pairs.csv`), a 3σ gate would drop true pairs
+that lie a little further apart. Family agreement 7%:
 79 of the 108 Raman partners are non-polymer library compounds where FTIR
 reports cellulose or protein, also among the pairs with p_true ≥ 0.9.
 The nine Raman libraries hold almost no natural-fibre references (one cotton,

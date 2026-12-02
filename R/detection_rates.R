@@ -42,8 +42,11 @@ DETECTION_SIZE_BREAKS <- c(20, 50, 100, 200, Inf)
 #' from the instrument's own particles by least squares (exact for that chain);
 #' after a TPS refinement it is the best affine approximation, and the largest
 #' particle residual is reported.
+#' @param scan_radius_um For LDIR: the scan field is a circle of this radius
+#'   about the image origin (the scan centre, as the LDIR placement puts it),
+#'   and the area is that circle clipped to the image. NULL: the image.
 #' @return list(x, y, source = "image", max_residual_um) or NULL
-.image_area_aligned <- function(d, img) {
+.image_area_aligned <- function(d, img, scan_radius_um = NULL) {
   ok <- is.finite(d$x_um) & is.finite(d$y_um) & is.finite(d$x_aligned) & is.finite(d$y_aligned)
   if (sum(ok) < 3) return(NULL)
   X <- cbind(1, d$x_um[ok], d$y_um[ok])
@@ -59,9 +62,52 @@ DETECTION_SIZE_BREAKS <- c(20, 50, 100, 200, Inf)
     e <- unlist(img$extent_um)
     data.frame(x_um = e[c(1, 2, 2, 1)], y_um = e[c(3, 3, 4, 4)])
   }
+  if (length(scan_radius_um) == 1 && is.finite(scan_radius_um) && scan_radius_um > 0) {
+    corners <- .clip_to_box(.circle_polygon(scan_radius_um), range(corners$x_um),
+                            range(corners$y_um))
+    if (is.null(corners)) return(NULL)
+  }
   C <- cbind(1, corners$x_um, corners$y_um)
   list(x = as.vector(C %*% cx), y = as.vector(C %*% cy), source = "image",
        max_residual_um = res)
+}
+
+# A circle about (0, 0) as a polygon (vertices on the circle; the chord error
+# is below r x (1 - cos(pi / n)), 0.25 um for a 6.5 mm radius at n = 360)
+.circle_polygon <- function(r, n = 360L) {
+  a <- 2 * pi * (seq_len(n) - 1) / n
+  data.frame(x_um = r * cos(a), y_um = r * sin(a))
+}
+
+# Convex polygon clipped to an axis-aligned box (Sutherland-Hodgman, one box
+# edge at a time); NULL when nothing is left
+.clip_to_box <- function(poly, xr, yr) {
+  x <- poly$x_um; y <- poly$y_um
+  clip <- function(x, y, inside, cut) {
+    n <- length(x)
+    if (!n) return(list(x = x, y = y))
+    ox <- oy <- numeric(0)
+    for (i in seq_len(n)) {
+      j <- if (i == 1) n else i - 1           # edge from vertex j to vertex i
+      a_in <- inside(x[j], y[j]); b_in <- inside(x[i], y[i])
+      if (b_in) {
+        if (!a_in) { p <- cut(x[j], y[j], x[i], y[i]); ox <- c(ox, p[1]); oy <- c(oy, p[2]) }
+        ox <- c(ox, x[i]); oy <- c(oy, y[i])
+      } else if (a_in) {
+        p <- cut(x[j], y[j], x[i], y[i]); ox <- c(ox, p[1]); oy <- c(oy, p[2])
+      }
+    }
+    list(x = ox, y = oy)
+  }
+  at_x <- function(x0) function(x1, y1, x2, y2) c(x0, y1 + (y2 - y1) * (x0 - x1) / (x2 - x1))
+  at_y <- function(y0) function(x1, y1, x2, y2) c(x1 + (x2 - x1) * (y0 - y1) / (y2 - y1), y0)
+  r <- list(x = x, y = y)
+  r <- clip(r$x, r$y, function(px, py) px >= xr[1], at_x(xr[1]))
+  r <- clip(r$x, r$y, function(px, py) px <= xr[2], at_x(xr[2]))
+  r <- clip(r$x, r$y, function(px, py) py >= yr[1], at_y(yr[1]))
+  r <- clip(r$x, r$y, function(px, py) py <= yr[2], at_y(yr[2]))
+  if (length(r$x) < 3) return(NULL)
+  data.frame(x_um = r$x, y_um = r$y)
 }
 
 #' The area each instrument covered, in the shared frame.
@@ -70,8 +116,13 @@ DETECTION_SIZE_BREAKS <- c(20, 50, 100, 200, Inf)
 #' @param images Named list of image objects as run_pipeline() records them
 #'   (keys ftir, ftir_bruker, raman, ldir; see .COVERAGE_IMAGE_KEY)
 #' @param quiet Do not log
+#' @param ldir_scan_diameter_um Diameter of the LDIR scan field (config
+#'   ldir_scan_diameter_um): LDIR scans a circle about its image origin, so
+#'   its area is that circle clipped to its image, not the image's corners
+#'   (the corners of a full-field image lie outside the scan). NULL: the image.
 #' @return Named list, role -> list(x, y, source ("image" / "hull"), note)
-coverage_areas <- function(aligned, images = list(), quiet = FALSE) {
+coverage_areas <- function(aligned, images = list(), quiet = FALSE,
+                           ldir_scan_diameter_um = NULL) {
   out <- list()
   for (role in names(aligned)) {
     d <- aligned[[role]]
@@ -84,15 +135,20 @@ coverage_areas <- function(aligned, images = list(), quiet = FALSE) {
       if (identical(img$provenance, "particle_extent_approx")) {
         why <- "its image is placed only approximately, from the particle extent"
       } else {
-        area <- tryCatch(.image_area_aligned(d, img), error = function(e) NULL)
+        r_scan <- if (role == "ldir" && length(ldir_scan_diameter_um) == 1 &&
+                      is.finite(ldir_scan_diameter_um)) ldir_scan_diameter_um / 2
+        area <- tryCatch(.image_area_aligned(d, img, scan_radius_um = r_scan),
+                         error = function(e) NULL)
         if (is.null(area)) why <- "its image could not be mapped into the shared frame"
       }
     }
     if (!is.null(area)) {
-      area$note <- sprintf("image (%s placement)", img$provenance)
+      circ <- if (role == "ldir" && !is.null(r_scan))
+        sprintf(", within the %g um scan circle", 2 * r_scan) else ""
+      area$note <- sprintf("image (%s placement)%s", img$provenance, circ)
       if (!quiet)
-        log_message(sprintf("  Area of %s: its image (%s), max. particle residual of the map %.1f um",
-                            .file_role_name(role), img$provenance, area$max_residual_um))
+        log_message(sprintf("  Area of %s: its image (%s)%s, max. particle residual of the map %.1f um",
+                            .file_role_name(role), img$provenance, circ, area$max_residual_um))
     } else {
       fin <- is.finite(d$x_aligned) & is.finite(d$y_aligned)
       if (sum(fin) < 3) next
