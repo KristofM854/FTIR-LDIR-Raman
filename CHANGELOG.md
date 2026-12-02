@@ -115,6 +115,20 @@ change results on existing data are marked **(results)**.
   "Polyester" -> PET (`test-material-families.R`).
 
 ### Fixed
+- LDIR image turned against the `.sam`: an exported LDIR image can be turned
+  by a quarter turn (or mirrored) against the scan the `.sam` describes (PP A
+  field sample: a quarter turn counter-clockwise; all 15 identified
+  particles within 6 µm of the image's particles once turned, none within
+  100 µm as placed). The native LDIR view then showed the particles off the
+  image, and the "auto" rotation turned the image a second time.
+  `place_ldir_by_sam()` now measures the turn (of the 8 turns and mirrors,
+  the one with the image brightest at the outline centroids, clearly ahead
+  of all others; else taken as not turned, with a warning), logs it, and
+  records it in the manifest (`ldir_circle$image_turn_deg`, `image_flip_y`);
+  the viewer turns the image back (`turn_ldir_raster()`). The positions,
+  alignment and matching do not use the image and are unchanged; dataset A
+  fingerprint unchanged (image not turned). Test: dataset A's image turned
+  and mirrored all 7 ways.
 - `main.R`: the input questions (which instrument made a table or an image,
   which file of several, the instruments of the run) open in a window sized
   to the question, which wraps above the list. The Windows `select.list()`

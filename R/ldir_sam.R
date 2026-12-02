@@ -148,6 +148,67 @@ find_ldir_sam <- function(config) {
 # Shoelace area of a closed outline (pixels^2)
 .outline_area_px <- function(x, y) abs(sum(x * c(y[-1], y[1]) - c(x[-1], x[1]) * y)) / 2
 
+# One of the 8 turns of the plane about the origin: mirror y (flip), then
+# rotate counter-clockwise by deg (a multiple of 90)
+.turn_xy <- function(x, y, deg, flip = FALSE) {
+  if (isTRUE(flip)) y <- -y
+  switch(as.character(((deg %% 360) + 360) %% 360),
+         "90"  = list(x = -y, y =  x),
+         "180" = list(x = -x, y = -y),
+         "270" = list(x =  y, y = -x),
+         list(x = x, y = y))
+}
+
+#' How the LDIR image is turned compared with the .sam outlines.
+#'
+#' An exported LDIR image can be turned by a quarter turn (or mirrored)
+#' against the scan the .sam describes (PP A: the image a quarter turn
+#' counter-clockwise; the outlines fit it to 6 um once turned the same way).
+#' Each of the 8 turns is scored by how bright the image is at the particles'
+#' centroids (3 x 3 px), against the median of the 32 px tile around each
+#' (LDIR images have tile banding): particles are bright on a dark filter.
+#'
+#' @param img Image array (rows x cols [x channels], values 0..1), as
+#'   read_image_any() returns it
+#' @param x_px,y_px Outline centroids of the .sam (0-based column, y from the
+#'   bottom), in a frame of the image's size (W x H), or H x W for a quarter turn
+#' @return list(deg, flip, score (per turn, named "deg/flip"), clear (the
+#'   best scores at least 3 times every other turn)): the turn that takes the
+#'   .sam positions (pixels about the frame centre, y up) onto the image
+.sam_image_turn <- function(img, x_px, y_px) {
+  d <- dim(img)
+  g <- if (length(d) == 3) {
+    k <- seq_len(min(3L, d[3]))
+    Reduce(`+`, lapply(k, function(i) img[, , i])) / length(k)
+  } else img
+  H <- nrow(g); W <- ncol(g)
+  # Background: the median of each 32 px tile, looked up per pixel
+  tl <- 32L
+  ti <- (seq_len(H) - 1L) %/% tl + 1L; tj <- (seq_len(W) - 1L) %/% tl + 1L
+  bgm <- matrix(NA_real_, max(ti), max(tj))
+  for (a in seq_len(max(ti))) for (b in seq_len(max(tj)))
+    bgm[a, b] <- stats::median(g[ti == a, tj == b])
+  val <- function(r, c) mean(g[max(1L, r - 1L):min(H, r + 1L), max(1L, c - 1L):min(W, c + 1L)]) -
+    bgm[ti[r], tj[c]]
+  cand <- expand.grid(deg = c(0L, 90L, 180L, 270L), flip = c(FALSE, TRUE))
+  score <- vapply(seq_len(nrow(cand)), function(i) {
+    quarter <- cand$deg[i] %in% c(90L, 270L)
+    fw <- if (quarter) H else W; fh <- if (quarter) W else H
+    # .sam frame (pixels about the frame centre, y up) -> turned -> image
+    q <- .turn_xy(x_px + 1 - fw / 2, y_px - fh / 2, cand$deg[i], cand$flip[i])
+    col <- round(q$x + W / 2); row <- round(H / 2 - q$y)
+    ok <- is.finite(col) & is.finite(row) & col >= 1 & col <= W & row >= 1 & row <= H
+    if (!any(ok)) return(0)
+    v <- mapply(val, row[ok], col[ok])
+    sum(v) / length(x_px)                             # a particle off the image adds 0
+  }, numeric(1))
+  names(score) <- paste0(cand$deg, "/", cand$flip)
+  b <- which.max(score)
+  other <- max(0, score[-b])
+  list(deg = cand$deg[b], flip = cand$flip[b], score = score,
+       clear = score[b] > 0 && score[b] >= 3 * other)
+}
+
 #' LDIR positions straight from the .sam outlines (no analysed image).
 #'
 #' Picks the particle analysis of the .sam whose IDs and areas match the
@@ -163,13 +224,19 @@ find_ldir_sam <- function(config) {
 #' @param sam read_ldir_sam_particles() result
 #' @param img_w,img_h LDIR image size (px)
 #' @param min_share rows that must be positioned for the result to be used
+#' @param img The LDIR image (read_image_any()), optional: when given, the
+#'   turn of the image against the .sam is measured (.sam_image_turn()) and
+#'   recorded in circle_info (image_turn_deg, image_flip_y: rotate the image
+#'   counter-clockwise by image_turn_deg, then mirror y, and it lies on the
+#'   positions). The positions are the .sam's either way; width and height in
+#'   circle_info are those of the .sam frame (swapped for a quarter turn).
 #' @return The table with x_um, y_um, coord_match_cost (0), coord_source
 #'   ("sam" / "none"), image_area_um2, image_feret_um, coord_join_warning; or
 #'   NULL when the file does not fit. Attributes: "outlines" (particle_id,
 #'   x_um, y_um), "particles" (one row per record of the group, the
 #'   02_joined/ldir_image_extracted.csv table), "circle_info" (frame and
 #'   scale, as the image paths record it), "scale_um_per_px"
-place_ldir_by_sam <- function(excel_df, sam, img_w, img_h, min_share = 0.95) {
+place_ldir_by_sam <- function(excel_df, sam, img_w, img_h, min_share = 0.95, img = NULL) {
   if (is.null(sam) || !nrow(sam) || !is.finite(img_w) || !is.finite(img_h)) return(NULL)
   bg <- .sam_best_group(excel_df, sam, min_share)
   if (is.null(bg)) return(NULL)
@@ -186,6 +253,24 @@ place_ldir_by_sam <- function(excel_df, sam, img_w, img_h, min_share = 0.95) {
     return(NULL)
   }
   um_px <- stats::median(r)
+  # The image's turn against the .sam frame; the frame has the image's size,
+  # with width and height swapped for a quarter turn
+  turn <- list(deg = 0L, flip = FALSE)
+  if (!is.null(img)) {
+    tt <- .sam_image_turn(img, s$x_px, s$y_px)
+    if (!tt$clear) {
+      log_message(sprintf(paste0("  Could not tell how the LDIR image is turned against the .sam ",
+                                 "(best: %d deg%s); taken as not turned"),
+                          tt$deg, if (tt$flip) " mirrored" else ""), level = "WARN")
+    } else if (tt$deg != 0L || tt$flip) {
+      turn <- tt
+      log_message(sprintf(paste0("  The LDIR image is turned %d deg counter-clockwise%s against the ",
+                                 ".sam: the positions are the .sam's (the alignment does not use ",
+                                 "the image); the viewer turns the image back"),
+                          tt$deg, if (tt$flip) " (mirrored first)" else ""), level = "WARN")
+    } else log_message("  LDIR image and .sam outlines line up (not turned)")
+  }
+  if (turn$deg %in% c(90L, 270L)) { tmp <- img_w; img_w <- img_h; img_h <- tmp }
   spread <- stats::mad(r) / um_px
   if (spread > 0.01)
     log_message(sprintf("  .sam pixel size varies between particles (median %.4f um/px, MAD %.1f%%)",
@@ -233,7 +318,8 @@ place_ldir_by_sam <- function(excel_df, sam, img_w, img_h, min_share = 0.95) {
   attr(out, "circle_info") <- list(
     cx_px = img_w / 2, cy_px = img_h / 2, radius_px = min(img_w, img_h) / 2,
     width = img_w, height = img_h, edge_gap_px = 0, export_type = "sam",
-    detected = TRUE, method = "sam", scale_um_per_px = um_px)
+    detected = TRUE, method = "sam", scale_um_per_px = um_px,
+    image_turn_deg = (360L - as.integer(turn$deg)) %% 360L, image_flip_y = isTRUE(turn$flip))
   attr(out, "scale_um_per_px") <- um_px
   log_message(sprintf(paste0("  LDIR positions from the .sam file: %d of %d rows placed by their own ",
                              "outline (analysis %d of %d), %.4f um/px from the file's areas"),

@@ -325,7 +325,11 @@ outline (log line "LDIR positions from the .sam file"). The pixel size comes
 from the file itself (Clarity's area of every particle is its outline area in
 pixels² times the pixel size squared; dataset A: 5.000 µm/px). The LDIR image
 (the normal export) only gives the frame's size and the viewer's backdrop:
-no analysed image and no image analysis (Python) are needed. When the `.sam`
+no analysed image and no image analysis (Python) are needed. An image
+exported turned or mirrored against the scan (seen on a field sample: a
+quarter turn) is detected from where the outlines fall on its bright
+particles; the log says "The LDIR image is turned … against the .sam", the
+positions stay the `.sam`'s and the viewer turns the image back. When the `.sam`
 does not fit the table (IDs and areas of the rows), the image is analysed as
 below.
 
