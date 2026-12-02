@@ -242,3 +242,24 @@ test_that("the plastics scope counts identified synthetic particles, matched on 
   expect_true(all(file.exists(f)))
   expect_true(file.exists(file.path(d, "repro_detection_consistency_plastics.png")))
 })
+
+# tools/reproducibility.R (Excel + image): the LDIR image placement and its
+# turn against the .sam reach reproducibility_meta.csv for the Multi-Run tab
+test_that("the LDIR tool records run 1's image placement in the meta", {
+  skip_if(nzchar(Sys.getenv("SKIP_E2E")), "SKIP_E2E set")
+  src <- file.path(REPO_ROOT, "examples", "dataset_A")
+  skip_if_not(file.exists(file.path(src, "LDIR_data.sam")))
+  d <- withr::local_tempdir()
+  xl <- file.path(src, "LDIR_data.xlsx"); im <- file.path(src, "LDIR_image.png")
+  out <- withr::with_dir(d, suppressWarnings(system2(
+    file.path(R.home("bin"), "Rscript"),
+    c(shQuote(file.path(REPO_ROOT, "tools", "reproducibility.R")), "ldir",
+      shQuote(xl), shQuote(im), shQuote(xl), shQuote(im)), stdout = TRUE, stderr = TRUE)))
+  meta_f <- list.files(file.path(d, "output", "reproducibility"), "reproducibility_meta.csv",
+                       recursive = TRUE, full.names = TRUE)
+  expect_length(meta_f, 1)
+  m <- utils::read.csv(meta_f)
+  expect_equal(c(m$ldir_cx_px, m$ldir_cy_px, m$ldir_scale_um_per_px), c(501, 501, 5))
+  expect_equal(m$ldir_image_turn_deg, 0)
+  expect_false(m$ldir_image_flip_y)
+})

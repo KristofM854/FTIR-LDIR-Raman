@@ -141,6 +141,13 @@ change results on existing data are marked **(results)**.
   "Polyester" -> PET (`test-material-families.R`).
 
 ### Fixed
+- Multi-Run tab, LDIR: the background was never placed from the LDIR image's
+  calibration, so an image turned against the `.sam` was not turned back
+  either. `tools/reproducibility.R` stored run 1's placement with `<<-`
+  (a global variable, not the run), so `reproducibility_meta.csv` had no
+  `ldir_*` columns and the viewer fitted the image to the particle extent.
+  Fixed; `--runs` mode now takes the placement (and the turn) from each
+  run's manifest.
 - Viewer, Summary tab without a run (or without `partner_status.csv`): the
   partner-status menu errored ("attempt to set an attribute on NULL"), and
   plotly still warned that the click source was not registered (the
