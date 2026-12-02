@@ -30,11 +30,13 @@
   d <- withr::local_tempdir(.local_envir = parent.frame())
   a <- file.path(REPO_ROOT, "examples", "dataset_A")
   map <- c(FTIR_perkin.csv = "t1.csv", FTIR_bruker.csv = "t2.csv", Raman_data.csv = "t3.csv",
-           LDIR_data.xlsx = "t4.xlsx", LDIR_coord_swaps.csv = "t5.csv",
+           LDIR_data.xlsx = "t4.xlsx",
            FTIR_image.png = "i1.png", LDIR_image.png = "i2.png",
            LDIR_image_analyzed.png = "i3.png", Raman_image_small.png = "i4.png",
            README.md = "notes.md")
   for (f in names(map)) file.copy(file.path(a, f), file.path(d, map[[f]]))
+  # A coordinate-swap table (dataset A has its .sam instead and no longer ships one)
+  writeLines(c("id_clarity,id_R,note", "A4,A3,", "A18,A17,"), file.path(d, "t5.csv"))
   d
 }
 

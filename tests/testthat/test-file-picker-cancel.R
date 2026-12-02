@@ -139,7 +139,7 @@ test_that("one dialog: every file recognised, questions only where needed, confi
   expect_equal(basename(r$env$ftir_file), "FTIR_perkin.csv")
   expect_equal(basename(r$env$ftir_bruker_file), "FTIR_bruker.csv")
   expect_equal(basename(r$env$ldir_image), "LDIR_image.png")
-  expect_equal(basename(r$env$.input_config$ldir_coord_swaps_path), "LDIR_coord_swaps.csv")
+  expect_equal(basename(r$env$.input_config$ldir_sam_path), "LDIR_data.sam")
   expect_match(r$shown, "LDIR analyzed image +LDIR_image_analyzed.png")
   expect_match(r$shown, "not used +README.md")
   # No at the confirmation, or no answer to a question, ends the run

@@ -339,10 +339,10 @@ it does not fit the table.
 > colour join places every row on a particle, but it can exchange particles of
 > similar size and the same colour class, and the join check does not see such
 > exchanges (it compares size ranks, which an exchange between similar
-> particles leaves unchanged). On the example dataset, which has no `.sam`
-> file, 16 of the 40 LDIR rows needed a manual correction
-> (`LDIR_coord_swaps.csv`, 10 rows); without it the join check reads the same
-> (size Spearman 0.97). Export the Clarity project file with the scan whenever
+> particles leaves unchanged). On the example dataset the size / shape join
+> puts 33 of the 40 LDIR rows on the right particle, as its `.sam`
+> (`examples/dataset_A/LDIR_data.sam`) shows, and its join check still reads
+> size Spearman 0.97. Export the Clarity project file with the scan whenever
 > possible; a run without it logs no "Exact LDIR join" line, and its LDIR
 > positions should be checked by eye in the viewer's LDIR tab before the LDIR
 > pairs are used.

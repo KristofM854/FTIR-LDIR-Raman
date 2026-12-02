@@ -26,7 +26,7 @@ ftir_bruker_image <- file.path(D, "FTIR_bruker_image.png")  # its OPUS placement
 raman_file        <- file.path(D, "Raman_data.csv")
 raman_image       <- file.path(D, "Raman_image_small.png")
 ldir_file         <- file.path(D, "LDIR_data.xlsx")
-ldir_image        <- file.path(D, "LDIR_image.png")   # LDIR_image_analyzed.png and
-                                                      # LDIR_coord_swaps.csv are found
-                                                      # next to it automatically
+ldir_image        <- file.path(D, "LDIR_image.png")   # LDIR_image_analyzed.png (next to
+                                                      # it) and LDIR_data.sam (next to the
+                                                      # table) are found automatically
 source("main.R")

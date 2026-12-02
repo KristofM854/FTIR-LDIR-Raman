@@ -28,6 +28,16 @@ change results on existing data are marked **(results)**.
   agreement rows (all earlier values unchanged).
 
 ### Changed
+- **(results)** Dataset A includes the particle records of its LDIR Clarity
+  project file (`examples/dataset_A/LDIR_data.sam`, 170 kB, stripped from
+  171.8 MB): the LDIR join is exact (40 of 40 rows by their own outline, median
+  outline-to-particle distance 0.0 px). The size/shape join had 33 of 40 rows
+  right; `LDIR_coord_swaps.csv` corrected 7 of them but exchanged 9 the join
+  had right (31 of 40) and is removed from the dataset. LDIR–Raman 32 pairs (was 31), FTIR (Bruker)–LDIR 18 (was 17); LDIR →
+  Raman scale 1.0381, −178.46°; LDIR size agreement tightens (LDIR / Raman 95%
+  limits of agreement 0.80–1.38, CCC 0.97); LDIR agreement at a 0.80 cutoff is
+  100% (the earlier 94–97% were exchanged rows). Only LDIR values of the
+  regression fingerprint change.
 - **(results)** LDIR's "area covered" (detection rates, partner status, the
   viewer's Match Details) is its scan circle (`ldir_scan_diameter_um`, about
   the image origin, the scan centre) clipped to its image, not the whole image
