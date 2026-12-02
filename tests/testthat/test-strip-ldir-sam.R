@@ -68,3 +68,25 @@ test_that("dataset A's stripped .sam strips to the same records again", {
   expect_true(any(grepl("^238 particle records kept, 0 not decodable", r$out)))
   expect_identical(read_ldir_sam_particles(src), read_ldir_sam_particles(file.path(d, "again.sam")))
 })
+
+test_that("tools/strip_ldir_sam.R writes the stripped file into every run folder", {
+  py <- .strip_python()
+  skip_if_not(nzchar(py), "no Python interpreter")
+  d <- withr::local_tempdir()
+  for (r in c("A", "B", "C")) dir.create(file.path(d, r))
+  src <- file.path(d, "A", "project.sam")
+  .synthetic_sam(src)
+  # The tool with its settings filled in, run from the repository root
+  code <- readLines(file.path(REPO_ROOT, "tools", "strip_ldir_sam.R"))
+  set <- function(code, name, value) sub(paste0("^", name, " <- .*"), paste(name, "<-", value), code)
+  code <- set(code, "src", deparse(src))
+  code <- set(code, "python_path", deparse(py))
+  i <- grep("^dirs <- c\\($", code); j <- i + which(code[-(1:i)] == ")")[1]
+  code <- c(code[1:(i - 1)], paste("dirs <-", paste(deparse(file.path(d, c("A", "B", "C"))), collapse = "")),
+            code[(j + 1):length(code)])
+  withr::with_dir(REPO_ROOT, suppressMessages(capture.output(eval(parse(text = code), new.env()))))
+  out <- file.path(d, c("A", "B", "C"), "LDIR_data.sam")
+  expect_true(all(file.exists(out)))
+  expect_identical(read_ldir_sam_particles(out[3]), read_ldir_sam_particles(src))
+  expect_equal(unname(tools::md5sum(out[1])), unname(tools::md5sum(out[2])))
+})

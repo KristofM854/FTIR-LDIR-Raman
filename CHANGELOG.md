@@ -6,6 +6,11 @@ change results on existing data are marked **(results)**.
 ## [Unreleased]
 
 ### Added
+- `tools/strip_ldir_sam.R`: strips a `.sam` from within R (runs
+  `tools/strip_ldir_sam.py` with the pipeline's Python) and copies the
+  stripped file into every run folder that shares the project file
+  (replicates A, B, C of one filter; each run uses its own analysis).
+  Settings at the top of the file. Test in `test-strip-ldir-sam.R`.
 - `run_tests.R` runs only some test files: by name
   (`Rscript run_tests.R ldir-sam`) or `--changed[=<commit>]`, the tests of
   the files changed since HEAD (or the commit): the test files that name a

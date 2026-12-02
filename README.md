@@ -370,6 +370,14 @@ it), in PowerShell with `&`, for example
 Keep the original as the raw data, and put only one `.sam` next to the LDIR
 table.
 
+From R, `tools/strip_ldir_sam.R` does the same and copies the stripped file
+into several run folders: edit `src` (the original), `dirs` (the run
+folders) and, if Python is not found, `python_path` at its top, then source
+it from the repository root. One project file often holds every replicate of
+a filter (A, B, C): the stripped file keeps all its analyses, and each run
+uses the one whose IDs and areas match its own LDIR table (log: "analysis k
+of n"), so one copy per folder serves them all.
+
 > **Without a `.sam` file the LDIR join is not exact.** The size / shape /
 > colour join places every row on a particle, but it can exchange particles of
 > similar size and the same colour class, and the join check does not see such
