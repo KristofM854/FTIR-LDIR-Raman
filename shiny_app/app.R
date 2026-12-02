@@ -1586,8 +1586,13 @@ server <- function(input, output, session) {
   })
   # Click on a segment: those particles highlighted in the overlay, with the
   # two instruments shown and every material visible
-  observeEvent(plotly::event_data("plotly_click", source = "partner_status"), {
-    ev <- plotly::event_data("plotly_click", source = "partner_status")
+  # The plot registers its clicks (plot_partner_status_plotly) only once it
+  # is drawn; until then (Summary tab not opened, or no partner_status.csv)
+  # plotly warns that the source is not registered: nothing to act on.
+  partner_status_click <- reactive(suppressWarnings(
+    plotly::event_data("plotly_click", source = "partner_status")))
+  observeEvent(partner_status_click(), {
+    ev <- partner_status_click()
     key <- ev$customdata
     if (is.null(key) || !length(key)) return()
     part <- strsplit(as.character(key[[1]]), "|", fixed = TRUE)[[1]]
@@ -6430,7 +6435,7 @@ server <- function(input, output, session) {
 
   # Polymer composition per run: one donut per run, faceted so it scales to
   # however many runs the reproducibility tool was given (not fixed at 3).
-  # Same family palette (.pie_palette) and Synthetic+Semi-synthetic filter as
+  # Same family colours (family_colour()) and Synthetic+Semi-synthetic filter as
   # the Summary tab's per-instrument pies, for a consistent "polymer
   # composition" definition app-wide. Unfiltered, like the counts bar chart.
   output$repro_composition_pies <- renderPlot({
@@ -6463,9 +6468,8 @@ server <- function(input, output, session) {
     agg$strip_lbl <- factor(strip_n[as.character(agg$run_lbl)],
                             levels = strip_n[.rlab(run_levels)])
 
-    fam_colors <- .pie_palette[sort(unique(as.character(agg$material)))]
-    fam_colors[is.na(fam_colors)] <- "#cccccc"
-    names(fam_colors) <- sort(unique(as.character(agg$material)))
+    fams <- sort(unique(as.character(agg$material)))
+    fam_colors <- stats::setNames(family_colour(fams), fams)
 
     ggplot2::ggplot(agg, ggplot2::aes(x = "", y = count, fill = material)) +
       ggplot2::geom_col(width = 1, colour = "white", linewidth = 0.3,
