@@ -6,6 +6,21 @@ change results on existing data are marked **(results)**.
 ## [Unreleased]
 
 ### Added
+- Viewer, Multi-Run tab: "Particles: Plastics / All particles" switch
+  (default plastics) for the overlay, the per-run counts, the composition
+  pies and the summary (the summary row of that scope). An output written
+  before the scopes shows all particles, with a note.
+- Reproducibility in two scopes (`R/reproducibility.R`: `REPRO_SCOPES`,
+  `repro_scope_keep()`): "all" particles, and "plastics" -- the particles at
+  least one run identified as a synthetic polymer (not semi-synthetic,
+  natural or unknown) above the quality cutoff. The runs are matched on all
+  particles first, and the scope only chooses which matched particles count
+  (filtering before matching would split a particle called PP in one run and
+  unknown in another). `reproducibility_summary.csv` has one row per scope
+  (`scope` column), the plots are written for both
+  (`repro_<plot>_plastics.png`), and the particle and point tables carry a
+  `plastic` flag. PP A–C (LDIR): all particles 78, in all 3 runs 27 (35%);
+  plastics 24, in all 3 runs 16 (67%).
 - `tools/strip_ldir_sam.R`: strips a `.sam` from within R (runs
   `tools/strip_ldir_sam.py` with the pipeline's Python) and copies the
   stripped file into every run folder that shares the project file
@@ -126,6 +141,19 @@ change results on existing data are marked **(results)**.
   "Polyester" -> PET (`test-material-families.R`).
 
 ### Fixed
+- Viewer, Summary tab without a run (or without `partner_status.csv`): the
+  partner-status menu errored ("attempt to set an attribute on NULL"), and
+  plotly still warned that the click source was not registered (the
+  `suppressWarnings` of the earlier fix does not reach it: plotly warns after
+  the call). The clicks are now read only once the plot has been drawn.
+- `tools/reproducibility.R` read LDIR replicates without their `.sam`: the
+  Excel + image path always analysed the image and joined the rows by size
+  and shape, even with the Clarity project file next to the Excel (PP A–C:
+  all 145 rows joined, none from the `.sam`). It now places the rows from the
+  `.sam` as the pipeline does (`ldir_place_from_sam()`), with the image's
+  turn recorded in `reproducibility_meta.csv` and turned back in the
+  Multi-Run tab; without a `.sam` (or with two) the image is analysed as
+  before.
 - LDIR image turned against the `.sam`: an exported LDIR image can be turned
   by a quarter turn (or mirrored) against the scan the `.sam` describes (PP A
   field sample: a quarter turn counter-clockwise; all 15 identified

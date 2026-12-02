@@ -116,3 +116,24 @@ test_that("an LDIR image turned or mirrored against the .sam is detected and rec
                  "Could not tell")
   expect_equal(attr(j, "circle_info")$image_turn_deg, 0L)
 })
+
+test_that("tools find the .sam next to the LDIR Excel (ldir_place_from_sam)", {
+  src <- file.path(REPO_ROOT, "examples", "dataset_A")
+  skip_if_not(file.exists(file.path(src, "LDIR_data.sam")))
+  d <- withr::local_tempdir()
+  file.copy(file.path(src, c("LDIR_data.xlsx", "LDIR_image.png", "LDIR_data.sam")), d)
+  ex <- suppressMessages(ingest_ldir(file.path(d, "LDIR_data.xlsx")))
+  j <- suppressMessages(ldir_place_from_sam(ex, file.path(d, "LDIR_image.png"),
+                                            list(ldir_path = file.path(d, "LDIR_data.xlsx"))))
+  expect_true(all(j$coord_source == "sam"))
+  expect_equal(attr(j, "scale_um_per_px"), 5, tolerance = 1e-4)
+  # no .sam, or two: not used (the tool falls back to the image)
+  file.copy(file.path(d, "LDIR_data.sam"), file.path(d, "other.sam"))
+  expect_message(j2 <- ldir_place_from_sam(ex, file.path(d, "LDIR_image.png"),
+                                           list(ldir_path = file.path(d, "LDIR_data.xlsx"))),
+                 "2 .sam files")
+  expect_null(j2)
+  unlink(file.path(d, c("LDIR_data.sam", "other.sam")))
+  expect_null(suppressMessages(ldir_place_from_sam(ex, file.path(d, "LDIR_image.png"),
+                                                   list(ldir_path = file.path(d, "LDIR_data.xlsx")))))
+})

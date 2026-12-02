@@ -9,7 +9,9 @@
 #   Rscript tools/reproducibility.R
 #   → a menu asks for instrument type, then file-picker dialogs collect
 #     replicate files one at a time; Cancel / Escape ends file selection.
-#     For LDIR, each data file is immediately followed by an image prompt.
+#     For LDIR, each data file (the Excel) is immediately followed by an image
+#     prompt; a Clarity project file (.sam) next to the Excel is used for the
+#     positions, as in the pipeline (else the image is analysed and joined).
 #     Finally a second menu picks the reference polymer(s) by number.
 #
 # Usage (batch / scripted — pass files on the command line):
@@ -314,12 +316,21 @@ get_run_particles <- function(instrument, file, image = NULL, config, table = FA
       raw <- ingest_ldir(file)
       if (is.null(image) || !nzchar(image) || !file.exists(image))
         stop("LDIR run needs a companion image with spatial coordinates: ", file)
+      # As in the pipeline: with the Clarity project file (.sam) next to the
+      # Excel, each row at its own outline (exact); the image gives only the
+      # frame's size and its turn. Else the image is analysed and joined.
+      placed <- ldir_place_from_sam(raw, image, list(ldir_path = file))
+      if (!is.null(placed)) {
+        ldir_circle <<- attr(placed, "circle_info")
+        placed
+      } else {
       diam   <- config$ldir_scan_diameter_um %||% 13000
       bounds <- list(x_min = 0, x_max = diam, y_min = 0, y_max = diam)
       ext <- extract_ldir_image_coords(image, scan_bounds = bounds,
                                        expected_count = nrow(raw), config = config)
       ldir_circle <<- ext$circle_info            # captured for image placement
       join_ldir_coords(raw, ext$particles, config = config)
+      }
     },
     stop("Unknown instrument: ", instrument))
   if (!all(c("x_um", "y_um") %in% names(df)))
@@ -404,8 +415,13 @@ dir.create(out, recursive = TRUE, showWarnings = FALSE)
 write.csv(res$consensus, file.path(out, "reproducibility_particles.csv"),
           row.names = FALSE)
 
-s <- res$summary
-summary_df <- data.frame(
+# One row per scope (R/reproducibility.R: REPRO_SCOPES): "all" particles, and
+# "plastics" -- those some run identified as a synthetic polymer above the
+# quality cutoff (the runs are matched on all particles either way)
+scope_row <- function(scope) {
+s <- res$summaries[[scope]]
+data.frame(
+  scope                 = scope,
   instrument            = CONFIG$instrument,
   n_runs                = s$n_runs,
   count_mean            = round(s$count_mean, 2),
@@ -435,7 +451,10 @@ summary_df <- data.frame(
   max_chance_share      = round(s$max_chance_share, 4),
   n_link_conflicts      = s$n_link_conflicts,
   stringsAsFactors = FALSE)
+}
+summary_df <- do.call(rbind, lapply(names(res$summaries), scope_row))
 write.csv(summary_df, file.path(out, "reproducibility_summary.csv"), row.names = FALSE)
+s <- res$summary
 if (!is.null(s$run_pairs))
   write.csv(s$run_pairs, file.path(out, "reproducibility_run_pairs.csv"), row.names = FALSE)
 # Material family of run 1 against each other run (two libraries: what B
@@ -503,6 +522,9 @@ if (identical(CONFIG$instrument, "ldir")) {
     meta$ldir_scale_um_per_px <- ci$scale_um_per_px %||% NA_real_
     meta$ldir_image_width_px  <- ci$width           %||% NA_real_
     meta$ldir_image_height_px <- ci$height          %||% NA_real_
+    # Image turned against the .sam (place_ldir_by_sam): the viewer turns it back
+    meta$ldir_image_turn_deg  <- ci$image_turn_deg  %||% 0L
+    meta$ldir_image_flip_y    <- isTRUE(ci$image_flip_y)
   }
   # Every run's own detected circle, so a scan-circle detection drift between
   # repeat runs (a candidate cause of spurious "particles don't match between
@@ -530,7 +552,8 @@ for (i in seq_along(res$runs)[-1]) {
 }
 write.csv(meta, file.path(out, "reproducibility_meta.csv"), row.names = FALSE)
 
-plots <- repro_plots(res, out, title_prefix = CONFIG$instrument)
+plots <- unlist(lapply(names(res$summaries), function(sc)
+  repro_plots(res, out, title_prefix = CONFIG$instrument, scope = sc)))
 
 # --- console overview --------------------------------------------------------
 log_message(strrep("=", 60))
@@ -553,6 +576,12 @@ log_message("  Above the cutoff (", q_cut, ") in every run: ", s$n_all_pass, " p
 if (!is.na(s$accuracy_vs_reference))
   log_message("  Accuracy vs {", paste(CONFIG$reference_material, collapse = ", "), "}: ",
               round(100 * s$accuracy_vs_reference, 1), "%")
+sp <- res$summaries$plastics
+if (!is.null(sp))
+  log_message("  Plastics only:        ", sp$n_consensus, " particles (identified as a synthetic ",
+              "polymer above the cutoff in some run), in all runs: ", sp$detected_in_all,
+              " (", round(100 * sp$detected_in_all_frac, 1), "%), counts ",
+              paste(sp$counts_per_run, collapse = ", "))
 log_message("  Median Feret CV:      ", round(100 * s$median_feret_cv, 1), "%")
 log_message("  Median jitter:        ", round(s$median_pos_jitter_um, 1), " um")
 if (!is.null(s$run_pairs))

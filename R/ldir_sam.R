@@ -326,3 +326,34 @@ place_ldir_by_sam <- function(excel_df, sam, img_w, img_h, min_share = 0.95, img
                       sum(good), nrow(excel_df), bg$group, bg$n_groups, um_px))
   out
 }
+
+#' LDIR positions from the .sam next to the table, for tools that read an
+#' Excel and its image directly (tools/reproducibility.R): finds the .sam
+#' (find_ldir_sam()), reads it, and places the rows (place_ldir_by_sam(), the
+#' image giving the frame's size and its turn).
+#'
+#' @param excel_df ingest_ldir() result
+#' @param image_path The LDIR image
+#' @param config list with ldir_path (the Excel) and optionally ldir_sam_path
+#' @return place_ldir_by_sam() result, or NULL (no .sam, or it does not fit)
+ldir_place_from_sam <- function(excel_df, image_path, config) {
+  sam_path <- find_ldir_sam(config)
+  if (is.null(sam_path)) {
+    n <- length(list.files(dirname(config$ldir_path %||% "."), "\\.sam$", ignore.case = TRUE))
+    if (n > 1)
+      log_message("  ", n, " .sam files next to ", basename(config$ldir_path),
+                  ": none used (keep one, or set ldir_sam_path)", level = "WARN")
+    return(NULL)
+  }
+  log_message("  LDIR outlines from ", basename(sam_path))
+  sam <- tryCatch(read_ldir_sam_particles(sam_path), error = function(e) {
+    log_message("  Could not read ", basename(sam_path), ": ", conditionMessage(e), level = "WARN")
+    NULL })
+  if (is.null(sam)) return(NULL)
+  img <- read_image_any(image_path, verbose = FALSE)
+  if (is.null(img) || length(dim(img)) < 2) {
+    log_message("  LDIR image could not be read: the .sam is not used", level = "WARN")
+    return(NULL)
+  }
+  place_ldir_by_sam(excel_df, sam, img_w = dim(img)[2], img_h = dim(img)[1], img = img)
+}
