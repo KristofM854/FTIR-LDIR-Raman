@@ -141,6 +141,10 @@ change results on existing data are marked **(results)**.
   "Polyester" -> PET (`test-material-families.R`).
 
 ### Fixed
+- Multi-Run tab: the quality slider started at the lowest quality in the
+  data, so it showed every particle while the single-instrument tabs start at
+  their cutoff. It now uses the single tabs' scale and default (FTIR 0.7,
+  Raman HQI 70, LDIR 0.85).
 - Multi-Run tab, LDIR: the background was never placed from the LDIR image's
   calibration, so an image turned against the `.sam` was not turned back
   either. `tools/reproducibility.R` stored run 1's placement with `<<-`
