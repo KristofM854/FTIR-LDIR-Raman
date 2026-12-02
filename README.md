@@ -308,7 +308,20 @@ sample this tells whether the pairs can be interpreted at all.
 
 ### LDIR coordinate extraction
 
-Since the Agilent 8700 LDIR does not export particle coordinates, the pipeline extracts them from the companion PNG image:
+The Agilent 8700 LDIR does not export particle coordinates.
+
+**With the Clarity project file (`.sam`)** — the only `.sam` next to the LDIR
+Excel, or `ldir_sam_path` in the config — every row is placed exactly: the
+file stores each particle's ID and outline, so each row is put at its own
+outline (log line "LDIR positions from the .sam file"). The pixel size comes
+from the file itself (Clarity's area of every particle is its outline area in
+pixels² times the pixel size squared; dataset A: 5.000 µm/px). The LDIR image
+(the normal export) only gives the frame's size and the viewer's backdrop:
+no analysed image and no image analysis (Python) are needed. When the `.sam`
+does not fit the table (IDs and areas of the rows), the image is analysed as
+below.
+
+**Without a `.sam`** the pipeline extracts positions from the companion PNG image:
 
 **Detection (Python, required)**:
 - Per-tile iterative sigma-clipping background correction (4×4 grid, scipy Gaussian)
@@ -324,16 +337,11 @@ is therefore 100 % by construction and says nothing about join correctness.
 When the LDIR software's processed overlay (`<image>_analyzed.<ext>`) is
 present, its coloured blobs are segmented in R instead (the machine's own
 segmentation), and its scale is calibrated so the blob areas sum to the Excel
-areas. Python is required for every LDIR image run. The overlay colours each
+areas. Python is required for every LDIR image analysis. The overlay colours each
 particle by its identification class; the join keeps every row on a particle
 of its own colour class (colours matched to the classes by count).
 
-With the Clarity project file (`.sam`, the only one next to the LDIR Excel, or
-`ldir_sam_path` in the config) the join is exact: the file stores every
-particle's ID and outline in pixels of the analyzed overlay, so each row takes
-the particle its own outline covers (log line "Exact LDIR join from the .sam
-file"). The size / shape / colour join is used when there is no `.sam` file or
-it does not fit the table. The `.sam` holds the scan's images and spectra too
+The `.sam` holds the scan's images and spectra too
 (dataset A: 172 MB); `tools/strip_ldir_sam.py` copies only the particle records
 the pipeline reads into a small file it reads identically (dataset A: 170 kB),
 with the original's name and MD5 in its first line. It needs only the Python
@@ -358,7 +366,7 @@ table.
 > puts 33 of the 40 LDIR rows on the right particle, as its `.sam`
 > (`examples/dataset_A/LDIR_data.sam`) shows, and its join check still reads
 > size Spearman 0.97. Export the Clarity project file with the scan whenever
-> possible; a run without it logs no "Exact LDIR join" line, and its LDIR
+> possible; a run without it logs no "LDIR positions from the .sam file" line, and its LDIR
 > positions should be checked by eye in the viewer's LDIR tab before the LDIR
 > pairs are used.
 

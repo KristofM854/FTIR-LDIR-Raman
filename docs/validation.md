@@ -27,7 +27,7 @@ Raman frame.)
 |---|---|---|---|
 | FTIR (PerkinElmer) → Raman | −178.69° | 0.9965 | landmarks (18 pairs; 0.33 expected by chance) |
 | FTIR (Bruker) → Raman | +1.61° | 1.0020 | landmarks (16; 0.28) |
-| LDIR → Raman | −178.46° | 1.0381 | landmarks (18; 0.32) |
+| LDIR → Raman | −178.46° | 1.0000 | landmarks (19; 0.32) |
 
 Without a transform no FTIR particle matches its Raman partner (0 pairs): the
 instruments' frames differ by ~180° and millimetres of offset. ICP then
@@ -43,11 +43,12 @@ y' = 1.0006 y + 29.3 µm; 38 of 42 particles on an image spot): the offsets
 absorb the 5 / 32 µm by which the annotation origin differs from the origin
 the particles fit best.
 
-The LDIR scale (+3.8%) reflects the LDIR overlay's scale calibration from the
-Excel areas; a < 5% size discrepancy is accepted for LDIR. The Clarity project
-file confirms it: its particle outlines imply 5.0 µm per pixel of the overlay,
-3.8% more than the 4.816 µm/px the Excel areas give, so the alignment's scale
-corrects the calibration rather than an instrument difference.
+The LDIR scale is 1.0000: LDIR's pixel size comes from its Clarity project
+file (5.000 µm/px, from the file's own particle areas), and the alignment
+confirms it to 10⁻⁵. Calibrating the analysed overlay so its blob areas sum
+to the Excel areas instead gives 4.816 µm/px, which the alignment would have
+to absorb as a 3.8% scale; that calibration is used only without a `.sam`
+(a < 5% size discrepancy is accepted for LDIR).
 
 **Stability** (`tools/validation.R`, one parameter changed at a time, every
 pair re-aligned): landmark tier on/off (forcing RANSAC vs global
@@ -85,7 +86,7 @@ the reference 3σ of the LDIR positional error fitted to that run's alignment
 (within 10–50 µm; 20 µm without a fit), wider for large particles (0.15 ×
 major axis). The fit uses the nearest-neighbour distances (a true-pair peak
 with a 2-D normal error plus chance neighbours at the reference density):
-σ = 7.9 µm on dataset A (gate 24 µm), 7.3 µm on field sample A with the
+σ = 7.7 µm on dataset A (gate 23 µm), 7.3 µm on field sample A with the
 image-blob join, and 3.0 µm with the LDIR software's analysed image (gate
 10 µm). A pair of two aligned instruments (neither the
 reference) carries both alignment errors and takes the wider gate, 50 µm. The cost is the centre distance in µm plus unitless size
@@ -116,10 +117,10 @@ breaking near-ties. For the paper (Methods):
 |---|---|---|
 | FTIR (PerkinElmer)–Raman | 33 | 8.7 / 42.8 / 112.0 |
 | FTIR (Bruker)–Raman | 20 | 17.3 / 44.3 / 56.2 |
-| LDIR–Raman | 32 | 9.5 / 44.5 / 113.1 |
-| LDIR–FTIR (PerkinElmer) | 31 | 6.4 / 10.9 / 20.9 |
+| LDIR–Raman | 32 | 9.2 / 44.2 / 112.9 |
+| LDIR–FTIR (PerkinElmer) | 31 | 6.4 / 10.8 / 20.9 |
 | FTIR (Bruker)–FTIR (PerkinElmer) | 17 | 20.4 / 40.6 / 55.0 |
-| FTIR (Bruker)–LDIR | 18 | 17.7 / 51.3 / 53.9 |
+| FTIR (Bruker)–LDIR | 19 | 19.4 / 50.5 / 54.1 |
 
 (Distances above the base gate are large particles: the gate widens to
 0.15 × their major axis, and the extent rule pairs two particles of similar
@@ -188,21 +189,22 @@ of 36 Raman particles, Raman 100% (90–100%) of 33 PerkinElmer particles;
 FTIR (Bruker) 53% (37–68%) of 38 Raman particles, Raman 80% (61–91%) of 25
 Bruker particles.
 
-## 3. LDIR image join
+## 3. LDIR positions
 
 LDIR exports no coordinates. With the Clarity project file (`.sam`) next to
-the LDIR table, each Excel row is placed exactly: the file stores every
-particle's ID and outline, and the row takes the analysed-image particle its
-own outline covers (`R/ldir_sam.R`). Without it, the pipeline attaches each
-row to an image particle by size and shape.
+the LDIR table, each Excel row is placed exactly at its own outline: the file
+stores every particle's ID and outline, and its areas give the pixel size
+(`R/ldir_sam.R`); the LDIR image only gives the frame. Without it, the
+pipeline analyses the LDIR image and attaches each row to an image particle
+by size and shape.
 Each run checks the join against Raman (`R/ldir_join_check.R`): for each LDIR
 particle matched to Raman, the LDIR table's size and family are compared with
 the Raman partner's, against the same with the LDIR rows randomly re-assigned
 (1000 permutations).
 
 Dataset A uses its `.sam` (`LDIR_data.sam`, the particle records stripped
-from the 172 MB project file): all 40 rows placed by their own outline,
-median outline-to-particle distance 0.0 px. Against it, the size/shape join
+from the 172 MB project file): all 40 rows placed at their own outline, at
+5.000 µm/px for every particle. Against it, the size/shape join
 alone puts 33 of the 40 rows on the right particle. Manual corrections of the
 join are no longer supported: the file the dataset carried corrected 7 rows but
 exchanged 9 that the join had right (A6/A7, A19/A29, A20/A28, A37/A38/A39);
@@ -365,7 +367,7 @@ detected as proportional bias; repeated runs give identical results.
 | LDIR / Raman | 32 | 1.05 (1.00–1.10) | 0.80–1.38 | 0.03 (−0.05 to 0.11) | 0.97 (0.93–0.99) |
 | LDIR / FTIR (PerkinElmer) | 31 | 0.90 (0.87–0.94) | 0.73–1.11 | 0.01 (−0.06 to 0.07) | 0.97 (0.94–0.99) |
 | FTIR (Bruker) / FTIR (PerkinElmer) | 17 | 0.62 (0.55–0.70) | 0.40–0.97 | 0.12 (−0.14 to 0.38) | 0.59 (0.39–0.72) |
-| FTIR (Bruker) / LDIR | 18 | 0.68 (0.61–0.77) | 0.43–1.09 | −0.01 (−0.27 to 0.25) | 0.68 (0.44–0.83) |
+| FTIR (Bruker) / LDIR | 19 | 0.71 (0.62–0.81) | 0.42–1.20 | −0.13 (−0.38 to 0.13) | 0.72 (0.51–0.85) |
 
 PerkinElmer, LDIR and Raman agree within about 20% on average (CCC ≥ 0.95);
 the Bruker FTIR reports Feret max about 30–40% smaller than the other three,
@@ -401,7 +403,7 @@ changed.
   ingest; the tool reapplies that at the shifted cutoff from
   `identification_raw`.
 - **Check**: the unshifted baseline reproduces the run's pairs and logs it
-  (dataset A: 33 / 20 / 32 / 31 / 17 / 18).
+  (dataset A: 33 / 20 / 32 / 31 / 17 / 19).
 - Output `07_diagnostics/quality_sensitivity.csv`: per scenario and pair the
   pairs, scored pairs, family (Exact + Family) and exact agreement, and the
   identified detection rate both ways.
@@ -434,9 +436,9 @@ doi:[10.1016/j.apr.2025.102715](https://doi.org/10.1016/j.apr.2025.102715)
   warns when the gate is well below 3σ.
 - **LDIR scan circle**: the detector overestimates the circle radius (~12% on
   a synthetic disk) and only works when the circle covers < 20% of the
-  image; the radius sets µm/px on optical LDIR images. Dataset A uses the
-  analyzed overlay instead, so its results are unaffected. Not yet tested on
-  a real image with a visible circle.
+  image; the radius sets µm/px on optical LDIR images without a `.sam`.
+  Dataset A takes its scale from its `.sam`, so its results are unaffected.
+  Not yet tested on a real image with a visible circle.
 - **Raman spectral-library index** (trade-name resolution) is used when the
   licensed library listings are present and recorded in the manifest; not
   part of the public deposit.

@@ -52,7 +52,8 @@ image_provenances <- c(
   "scan_circle",           # LDIR scan circle detected in the image
   "processed_full_image",  # LDIR processed overlay: whole image = scan field
   "excel_area_scale",      # LDIR overlay scaled so blob areas match the table
-  "particle_extent_approx" # approximate: fitted to the particle extent
+  "particle_extent_approx", # approximate: fitted to the particle extent
+  "sam"                     # LDIR: pixel size from the Clarity project file's outlines
 )
 
 

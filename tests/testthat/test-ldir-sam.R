@@ -38,38 +38,45 @@ test_that("the .sam reader decodes ID, outline and sizes; repeated IDs start a n
   expect_equal(s$y_px[1], 1902, tolerance = 0.01)
 })
 
-test_that("the exact join places each row on the blob of its own outline", {
+test_that("each row is placed at its own outline, scaled by the file's areas", {
   set.seed(2)
-  H <- 2605
-  sam <- data.frame(group = 1L, particle_id = c("A1", "A2", "A3"), x_px = c(402, 1606, 900),
-                    y_px = c(1902, 2132, 400), area_um2 = c(39300, 30437, 2000))
-  ex <- data.frame(particle_id = c("A1", "A2", "A3"), area_um2 = c(39300, 30437, 2000))
-  # Blobs in 1-based column / row from the top, shuffled, plus a decoy of A2's size
-  img <- data.frame(centroid_px_x = c(1607, 403, 901, 1200), centroid_px_y = H - c(2132, 1902, 400, 1000),
-                    area_um2 = c(31000, 41000, 2100, 30000), feret_max_um = 1)
-  img$x_um <- img$centroid_px_x * 5; img$y_um <- -img$centroid_px_y * 5
-  j <- suppressMessages(join_ldir_by_sam(ex, sam, img, H))
-  expect_equal(j$x_um, c(403, 1607, 901) * 5)
+  W <- 1000; H <- 800
+  # Three particles as rectangles of known pixel area, 5 um/px (area um^2 = 25 x px^2);
+  # a second analysis with other areas (a later re-analysis of the scan)
+  r <- list(A1 = .rect(100, 139, 600, 619), A2 = .rect(500, 529, 100, 149), A3 = .rect(800, 809, 400, 409))
+  px_area <- function(q) { x <- q$x; y <- q$y; abs(sum(x * c(y[-1], y[1]) - c(x[-1], x[1]) * y)) / 2 }
+  recs <- unlist(lapply(names(r), function(id)
+    list(.sam_record(id, r[[id]]$x, r[[id]]$y, 25 * px_area(r[[id]]), 1, 1))), recursive = FALSE)
+  recs2 <- unlist(lapply(names(r), function(id)
+    list(.sam_record(id, r[[id]]$x, r[[id]]$y, 3 * 25 * px_area(r[[id]]), 1, 1))), recursive = FALSE)
+  f <- withr::local_tempfile(fileext = ".sam")
+  writeBin(c(as.raw(sample(0:255, 300, TRUE)), unlist(recs2), unlist(recs)), f)
+  sam <- read_ldir_sam_particles(f)
+  ex <- data.frame(particle_id = c("A3", "A1", "A2"),
+                   area_um2 = 25 * sapply(r[c("A3", "A1", "A2")], px_area))
+  j <- suppressMessages(place_ldir_by_sam(ex, sam, img_w = W, img_h = H))
+  expect_equal(attr(j, "scale_um_per_px"), 5)
   expect_true(all(j$coord_source == "sam"))
-  # A .sam of another scan (areas do not match): not used
-  bad <- sam; bad$area_um2 <- bad$area_um2 * 3
-  expect_null(suppressMessages(join_ldir_by_sam(ex, bad, img, H)))
-})
-
-test_that("the exact join returns the outlines in the frame of x_um / y_um", {
-  set.seed(3)
-  H <- 2605
-  r1 <- .rect(337, 467, 1884, 1920)
-  b <- c(as.raw(sample(0:255, 200, TRUE)), .sam_record("A1", r1$x, r1$y, 39300, 650, 180))
-  f <- withr::local_tempfile(fileext = ".sam"); writeBin(b, f)
-  s <- read_ldir_sam_particles(f)
-  expect_equal(nrow(attr(s, "outlines")), length(r1$x))
-  # Blobs with a known pixel -> um map: x = 5 * col - 100, y = -5 * row + 7000
-  img <- data.frame(centroid_px_x = c(403, 1000, 2000), centroid_px_y = H - c(1902, 300, 1500),
-                    area_um2 = c(41000, 500, 500), feret_max_um = 1)
-  img$x_um <- 5 * img$centroid_px_x - 100; img$y_um <- -5 * img$centroid_px_y + 7000
-  j <- suppressMessages(join_ldir_by_sam(data.frame(particle_id = "A1", area_um2 = 39300), s, img, H))
+  # Frame of the image paths: 1-based column, row from the top, (0, 0) at the
+  # image centre, y up -> x = (x_px + 1 - W/2) * s, y = (y_px - H/2) * s
+  k <- match(ex$particle_id, sam$particle_id[sam$group == 2])
+  s2 <- sam[sam$group == 2, ]
+  expect_equal(j$x_um, (s2$x_px[k] + 1 - W / 2) * 5)
+  expect_equal(j$y_um, (s2$y_px[k] - H / 2) * 5)
+  expect_equal(j$image_area_um2, ex$area_um2)              # analysis 2 chosen (areas fit)
+  expect_equal(j$image_feret_um[2], sqrt(39^2 + 19^2) * 5) # A1: corner to corner
+  ci <- attr(j, "circle_info")
+  expect_equal(c(ci$cx_px, ci$cy_px, ci$width, ci$height, ci$scale_um_per_px), c(W / 2, H / 2, W, H, 5))
+  expect_true(ci$detected)
+  # The outlines in the same frame as x_um / y_um
   ol <- attr(j, "outlines")
-  expect_equal(range(ol$x_um), 5 * (c(337, 467) + 1) - 100)
-  expect_equal(range(ol$y_um), sort(-5 * (H - c(1920, 1884)) + 7000))
+  expect_equal(range(ol$x_um[ol$particle_id == "A1"]), (c(100, 139) + 1 - W / 2) * 5)
+  expect_equal(range(ol$y_um[ol$particle_id == "A1"]), (c(600, 619) - H / 2) * 5)
+  # The records for the viewer: one per particle of the chosen analysis
+  expect_equal(nrow(attr(j, "particles")), 3L)
+  # A .sam of another scan (areas do not match): not used
+  bad <- ex; bad$area_um2 <- bad$area_um2 * 7
+  expect_null(suppressMessages(place_ldir_by_sam(bad, sam, W, H)))
+  # Outlines outside the image: a warning (wrong image for this scan?)
+  expect_message(place_ldir_by_sam(ex, sam, img_w = 300, img_h = 300), "outside the 300 x 300 px")
 })

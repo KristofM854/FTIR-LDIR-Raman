@@ -4635,8 +4635,8 @@ SUPPORTING_FILES <- data.frame(
     "Places the Bruker image exactly; without it the image is registered on its particles",
     "Places the Lumos image exactly from the OPUS report (the export writes no placement); without it the image is registered on its particles, which often fails for the Lumos",
     "Places the Raman image exactly (width, height, top-left corner in um); without it the placement is estimated",
-    "Gives the LDIR particles positions (the LDIR table has none); without it the LDIR image is analysed directly",
-    "Exact LDIR join: each row's own outline (by particle ID) picks its particle; also the outlines drawn in the viewer"),
+    "Without a .sam: the LDIR rows are joined to the particles of this image (with a .sam it is not needed)",
+    "LDIR positions: each row placed at its own outline (particle ID), pixel size from the file; also the outlines drawn in the viewer"),
   stringsAsFactors = FALSE)
 
 #' Supporting files of a run: every kind for the run's instruments, with the

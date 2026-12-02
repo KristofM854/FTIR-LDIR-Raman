@@ -35,6 +35,16 @@ change results on existing data are marked **(results)**.
   agreement rows (all earlier values unchanged).
 
 ### Changed
+- **(results)** LDIR positions come from the Clarity project file alone when
+  it fits the table (`place_ldir_by_sam()`, `R/ldir_sam.R`): each row at its
+  own outline, with the pixel size the file's own areas give (dataset A:
+  5.000 µm/px for all 40 particles); the LDIR image only gives the frame and
+  the backdrop. No analysed image and no Python are needed. Before, the `.sam`
+  was read only with the analysed image and picked its blobs, whose
+  Excel-area calibration (4.816 µm/px) left a 3.8% scale for the alignment to
+  absorb: LDIR → Raman scale now 1.0000 (was 1.0381), landmarks 19, FTIR
+  (Bruker)–LDIR 19 pairs (was 18). Without a fitting `.sam` the image path is
+  unchanged. New image provenance "sam".
 - **(results)** Dataset A includes the particle records of its LDIR Clarity
   project file (`examples/dataset_A/LDIR_data.sam`, 170 kB, stripped from
   171.8 MB): the LDIR join is exact (40 of 40 rows by their own outline, median

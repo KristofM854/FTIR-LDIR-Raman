@@ -413,7 +413,7 @@ make_config <- function(ftir_path  = NULL,
     # between similar-sized particles; 0 switches the term off.
     ldir_join_weight_colour_class = 5,
     # Clarity project file (.sam) of the LDIR scan: its particle outlines give
-    # an exact join (join_ldir_by_sam()). NULL: the only .sam next to the LDIR
+    # exact positions (place_ldir_by_sam()). NULL: the only .sam next to the LDIR
     # table, if there is exactly one.
     ldir_sam_path = NULL,
     # ldir_processed_image_path: the analyzed image itself, when its name is
