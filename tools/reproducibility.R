@@ -441,7 +441,12 @@ res <- run_reproducibility(runs,
 # --- write outputs -----------------------------------------------------------
 # Each run goes in its own timestamped subfolder so results are never
 # overwritten and the Shiny Multi-Run tab can list them side by side.
-run_id <- paste0(CONFIG$instrument, "_", format(Sys.time(), "%Y%m%d_%H%M%S"))
+# Named <instrument>_<time>_<the input data's folder>: the last two folders
+# the runs' input files share, as the pipeline names its run folders
+# (default_sample_name()), e.g. ldir_20261203_095015_test-data_PP for PP/A-C
+src_folder <- default_sample_name(lapply(CONFIG$runs, function(r) r$src_file %||% r$raw_file %||% r$file))
+run_id <- paste0(CONFIG$instrument, "_", format(Sys.time(), "%Y%m%d_%H%M%S"),
+                 if (nzchar(src_folder)) paste0("_", src_folder) else "")
 out <- file.path(CONFIG$output_dir, run_id)
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
@@ -638,11 +643,13 @@ if (!is.null(CONFIG$run_dirs)) {
   des <- precision_design_from_runs(CONFIG$run_dirs)
   tool_role <- c(ftir = "ftir_perkin", ftir_bruker = "ftir_bruker", raman = "raman", ldir = "ldir")
   img_key <- c(ftir = "ftir", ftir_bruker = "ftir_bruker", raman = "raman", ldir = "ldir")
-  raw_path <- function(run_dir, role) {
+  # The raw input file the run's manifest records (exists = FALSE: also when
+  # it has moved since, for naming the output by its folder)
+  raw_path <- function(run_dir, role, exists = TRUE) {
     mf <- file.path(run_dir, "00_manifest", "manifest.json")
     m <- tryCatch(jsonlite::fromJSON(mf, simplifyVector = FALSE), error = function(e) NULL)
     p <- m$inputs[[img_key[[role]]]]$path
-    if (is.null(p) || !file.exists(p)) NULL else p
+    if (is.null(p) || (exists && !file.exists(p))) NULL else p
   }
   for (role in intersect(names(tool_role), unique(des$instrument))) {
     rows <- which(des$instrument == role)
@@ -652,6 +659,7 @@ if (!is.null(CONFIG$run_dirs)) {
     C$runs <- lapply(rows, function(k) {
       img <- file.path(des$run_dir[k], "inputs", paste0(img_key[[role]], "_image_canonical.png"))
       list(file = des$file[k], table = TRUE, raw_file = raw_path(des$run_dir[k], role),
+           src_file = raw_path(des$run_dir[k], role, exists = FALSE),
            run_dir = des$run_dir[k],
            output_root = dirname(des$run_dir[k]),
            image = if (file.exists(img)) img else NULL)

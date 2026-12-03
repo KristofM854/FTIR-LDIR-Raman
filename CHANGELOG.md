@@ -6,6 +6,10 @@ change results on existing data are marked **(results)**.
 ## [Unreleased]
 
 ### Added
+- Reproducibility output folders carry the input data's folder after the
+  time stamp, as the pipeline's run folders do (the last two folders the
+  runs' input files share): `ldir_20261203_095015_test-data_PP` for PP/A-C.
+  From pipeline runs, the input files the runs' manifests record.
 - Viewer, Multi-Run tab: the hover table shows each run's identification
   quality (Raman HQI, FTIR AAU Quality, LDIR quality). The comparison message
   lists only instruments skipped or not compared, no longer the tool's

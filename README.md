@@ -516,7 +516,8 @@ for LDIR, which needs its image for coordinates), or from pipeline runs with
 or LDIR image extraction; the backdrop is each run's instrument image). The
 Multi-Run tab does the same from the viewer: select the runs under **New
 comparison from pipeline runs** and press **Compare**; one result per instrument
-is written to the reproducibility folder (`--out <folder>` on the command line)
+is written to the reproducibility folder (`--out <folder>` on the command line),
+named `<instrument>_<time>_<input folder>` (the last two folders the input files share),
 and the first is opened. A remount may turn the
 filter by any angle: the starting pose comes from the pipeline's landmark
 search on the largest particles; the links use the pipeline's matcher with a

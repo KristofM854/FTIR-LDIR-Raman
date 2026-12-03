@@ -274,7 +274,7 @@ test_that("the Multi-Run tab compares pipeline runs, one result per instrument",
   root <- withr::local_tempdir()
   set.seed(7); n <- 40
   x0 <- runif(n, 0, 4000); y0 <- runif(n, 0, 4000)
-  mk_run <- function(name, jitter, ftir = FALSE) {
+  mk_run <- function(name, jitter, ftir = FALSE, src) {
     d <- file.path(root, name)
     for (sub in c("00_manifest", "01_ingested")) dir.create(file.path(d, sub), recursive = TRUE)
     tab <- data.frame(particle_id = paste0("R_", seq_len(n)), x_um = x0 + jitter, y_um = y0 - jitter,
@@ -282,15 +282,17 @@ test_that("the Multi-Run tab compares pipeline runs, one result per instrument",
     utils::write.csv(tab, file.path(d, "01_ingested", "raman_ingested.csv"), row.names = FALSE)
     if (ftir) utils::write.csv(transform(tab, quality = 0.9),
                                file.path(d, "01_ingested", "ftir_perkin_ingested.csv"), row.names = FALSE)
-    jsonlite::write_json(list(), file.path(d, "00_manifest", "manifest.json"))
+    # The input file's path as recorded (since moved): it names the output
+    jsonlite::write_json(list(inputs = list(raman = list(path = file.path(root, "data", "PET", src, "raman.csv")))),
+                         file.path(d, "00_manifest", "manifest.json"), auto_unbox = TRUE)
     d
   }
-  runs <- c(mk_run("2026-10-01_1_PET_A", 0, ftir = TRUE), mk_run("2026-10-01_2_PET_B", 3))
+  runs <- c(mk_run("2026-10-01_1_PET_A", 0, ftir = TRUE, src = "A"), mk_run("2026-10-01_2_PET_B", 3, src = "B"))
   out <- file.path(root, "repro")
   r <- withr::with_dir(file.path(REPO_ROOT, "shiny_app"), env$repro_from_runs(runs, out))  # as the viewer runs
   expect_equal(r$status, 0L)
   expect_length(r$dirs, 1)                                   # Raman only: FTIR is in one run
-  expect_match(basename(r$dirs), "^raman_")
+  expect_match(basename(r$dirs), "^raman_\\d{8}_\\d{6}_data_PET$")   # + the input data's folder
   expect_true(any(grepl("ftir: in fewer than 2 runs, skipped", r$log)))
   s <- utils::read.csv(file.path(r$dirs, "reproducibility_summary.csv"))
   expect_equal(s$detected_in_all[s$scope == "all"], n)
