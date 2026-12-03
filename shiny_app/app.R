@@ -813,7 +813,17 @@ ui <- fluidPage(
           h4("Reproducibility (Multi-Run)"),
           p(class = "text-muted",
             "Overlay repeat runs of one filter on one instrument, produced by ",
-            code("tools/reproducibility.R"), "."),
+            code("tools/reproducibility.R"), " or below from pipeline runs."),
+          tags$p(tags$strong("New comparison from pipeline runs")),
+          tags$p(style = "font-size:11px; color:#888; margin-top:-6px;",
+                 "One run per replicate of the same filter; every instrument found in two or ",
+                 "more of the runs is compared (seconds to a minute)."),
+          selectizeInput("repro_runs", NULL, choices = NULL, multiple = TRUE,
+                         options = list(placeholder = "Select runs...",
+                                        plugins = list("remove_button"))),
+          actionButton("repro_compute", "Compare", class = "btn-sm btn-primary"),
+          uiOutput("repro_compute_msg"),
+          hr(),
           textInput("repro_base", "Reproducibility folder",
                     value = ""),
           div(style = "margin-bottom: 8px;",
@@ -5786,11 +5796,16 @@ server <- function(input, output, session) {
       write_report_pdf(precision_report_pages(r), file)
     })
 
+  .repro_base_dir <- function() {
+    base <- input$repro_base
+    project_path(if (is.null(base) || !nzchar(base)) "output/reproducibility" else base)
+  }
+  repro_rescan <- reactiveVal(0)
+  repro_pick <- reactiveVal(NULL)           # a folder to select after a comparison
   repro_scan <- reactive({
     input$repro_refresh                       # manual rescan trigger
-    base <- input$repro_base
-    if (is.null(base) || !nzchar(base)) base <- "output/reproducibility"
-    base <- project_path(base)
+    repro_rescan()
+    base <- .repro_base_dir()
     has_pts <- function(d) file.exists(file.path(d, "reproducibility_points.csv"))
     dirs <- character(0)
     if (has_pts(base)) dirs <- c(dirs, base)
@@ -5840,7 +5855,7 @@ server <- function(input, output, session) {
     }
     # Preserve current selection if it still exists after a rescan.
     all_dirs <- vapply(items, `[[`, character(1), "dir")
-    cur <- isolate(input$repro_run_select)
+    cur <- isolate(repro_pick()) %||% isolate(input$repro_run_select)
     sel <- if (!is.null(cur) && nzchar(cur) && cur %in% all_dirs) cur else items[[1]]$dir
     selectInput("repro_run_select", "Run",
                 choices = groups, selected = sel, width = "100%")
@@ -5849,6 +5864,47 @@ server <- function(input, output, session) {
   observeEvent(input$repro_run_select, {
     if (!is.null(input$repro_run_select) && nzchar(input$repro_run_select))
       repro_dir_r(input$repro_run_select)
+    repro_pick(NULL)
+  })
+
+  # A comparison from pipeline runs (tools/reproducibility.R --runs), written
+  # to the reproducibility folder above; the first result is opened
+  observe({
+    runs <- list_all_runs()
+    updateSelectizeInput(session, "repro_runs", choices = stats::setNames(unname(runs), names(runs)),
+                         selected = isolate(input$repro_runs), server = TRUE)
+  })
+  output$repro_compute_msg <- renderUI(NULL)
+  observeEvent(input$repro_compute, {
+    dirs <- input$repro_runs
+    if (length(dirs) < 2) {
+      output$repro_compute_msg <- renderUI(tags$p(class = "text-danger", "Select at least two runs."))
+      return()
+    }
+    msg <- tryCatch(withProgress(message = "Comparing the runs (one comparison per instrument)",
+                                 value = 0.3, {
+      r <- repro_from_runs(dirs, .repro_base_dir())
+      # The tool's warnings: instruments skipped or not compared
+      warn <- sub("^.*\\]\\s*", "", grep("skipped|not compared", r$log, value = TRUE))
+      if (!length(r$dirs)) {
+        tail_log <- utils::tail(r$log[nzchar(r$log)], 8)
+        tags$div(class = "text-danger", style = "font-size:12px;",
+                 tags$p("No comparison written", if (length(warn)) ":" else " (tool output below)."),
+                 if (length(warn)) tags$ul(lapply(warn, tags$li))
+                 else tags$pre(style = "font-size:10px; white-space:pre-wrap;",
+                               paste(tail_log, collapse = "\n")))
+      } else {
+        repro_pick(r$dirs[length(r$dirs)])
+        repro_rescan(repro_rescan() + 1)
+        repro_dir_r(r$dirs[length(r$dirs)])
+        inst <- vapply(r$dirs, function(d) sub("_\\d{8}_\\d{6}$", "", basename(d)), "")
+        tags$div(class = "text-success", style = "font-size:12px;",
+                 tags$p(sprintf("%d runs compared, one result per instrument: %s. The others are under Run.",
+                                length(dirs), paste(rev(inst), collapse = ", "))),
+                 if (length(warn)) tags$ul(class = "text-warning", lapply(warn, tags$li)))
+      }
+    }), error = function(e) tags$p(class = "text-danger", conditionMessage(e)))
+    output$repro_compute_msg <- renderUI(msg)
   })
 
   # Optional native folder picker — only when shinyFiles is installed; the

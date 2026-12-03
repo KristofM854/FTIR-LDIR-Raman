@@ -6,6 +6,12 @@ change results on existing data are marked **(results)**.
 ## [Unreleased]
 
 ### Added
+- Viewer, Multi-Run tab: "New comparison from pipeline runs". Select the
+  runs of one filter's replicates and press Compare: every instrument found in
+  two or more of them is compared (`tools/reproducibility.R --runs` in a
+  separate R process, `shiny_app/global.R: repro_from_runs()`), the results go
+  to the reproducibility folder and the first is opened. No separate tool run
+  for runs the pipeline already analysed. The tool takes `--out <folder>`.
 - File chooser: a PNG that no other rule claims is taken as the LDIR image
   (only Clarity exports PNG; a Bruker PNG keeps its OPUS pairing), so it is
   no longer asked about. With two such PNGs the question stays.

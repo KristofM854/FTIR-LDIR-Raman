@@ -3525,6 +3525,31 @@ precision_add_synthetic <- function(res) {
   res
 }
 
+#' Reproducibility from pipeline runs (Multi-Run tab): runs
+#' tools/reproducibility.R --runs in a separate R process (it loads the whole
+#' pipeline), one comparison per instrument found in two or more of the runs.
+#' @return list(dirs = the result folders written, newest first, log = the
+#'   tool's output lines, status = exit status)
+repro_from_runs <- function(run_dirs, out_base, rscript = file.path(R.home("bin"), "Rscript")) {
+  root <- dirname(normalizePath(.pipeline_r_dir, winslash = "/", mustWork = FALSE))
+  tool <- file.path(root, "tools", "reproducibility.R")
+  if (!file.exists(tool)) stop("tools/reproducibility.R not found in ", root)
+  dir.create(out_base, recursive = TRUE, showWarnings = FALSE)
+  out_base <- normalizePath(out_base, winslash = "/")
+  before <- list.dirs(out_base, recursive = FALSE)
+  args <- c(shQuote(tool), "--out", shQuote(out_base), "--runs",
+            shQuote(normalizePath(run_dirs, winslash = "/", mustWork = FALSE)))
+  # From the project folder: the tool's relative paths (output/, the runs'
+  # manifests) resolve as in a run from the command line
+  wd <- setwd(root); on.exit(setwd(wd), add = TRUE)
+  log <- suppressWarnings(system2(rscript, args, stdout = TRUE, stderr = TRUE))
+  status <- attr(log, "status"); if (is.null(status)) status <- 0L
+  new <- setdiff(list.dirs(out_base, recursive = FALSE), before)
+  new <- new[file.exists(file.path(new, "reproducibility_points.csv"))]
+  list(dirs = new[order(file.mtime(new), decreasing = TRUE)], log = as.character(log),
+       status = status)
+}
+
 #' Precision-study output folders under `base`, newest first
 list_precision_results <- function(base) {
   if (is.null(base) || !dir.exists(base)) return(character(0))
