@@ -5897,7 +5897,7 @@ server <- function(input, output, session) {
         repro_pick(r$dirs[length(r$dirs)])
         repro_rescan(repro_rescan() + 1)
         repro_dir_r(r$dirs[length(r$dirs)])
-        inst <- vapply(r$dirs, function(d) sub("_\\d{8}_\\d{6}$", "", basename(d)), "")
+        inst <- vapply(r$dirs, function(d) sub("_\\d{8}_\\d{6}.*$", "", basename(d)), "")
         tags$div(class = "text-success", style = "font-size:12px;",
                  tags$p(sprintf("%d runs compared, one result per instrument: %s. The others are under Run.",
                                 length(dirs), paste(rev(inst), collapse = ", "))),
