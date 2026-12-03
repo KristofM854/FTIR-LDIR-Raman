@@ -88,8 +88,9 @@ content (`R/00b_file_input.R`), not its name:
 | Raman table | `Particle Name`, `HQI`, `Visual Center Point X` (WITec) |
 | LDIR table | Excel `Particles` sheet (`Identification`, `Quality`) |
 | LDIR analyzed image | a few flat colours on black; paired with its LDIR image by name or size |
+| LDIR image | paired with the analyzed image; otherwise a PNG no other rule claims (only Clarity exports PNG; with two such PNGs you are asked) |
 | Bruker image | 32-bit BMP (Lumos camera); any image format (e.g. the lossless PNG copy of that BMP) with an OPUS placement `.txt` of the same name next to it, or named like the Bruker table |
-| Raman image | BMP mosaic without a resolution field, or the aspect ratio of the WITec `.txt` |
+| Raman image | BMP over 100 MB, BMP mosaic without a resolution field, or the aspect ratio of the WITec `.txt` |
 | Bruker OPUS values (`.txt`) | `PixelSizeX`, `Pos. X`, `Map Origin X`, … lines (see below) |
 | `.sam`, WITec `.txt`, FTIR placement `.txt` | their content (Clarity signature; `Width`/`Height`/`X`/`Y`; first line) |
 

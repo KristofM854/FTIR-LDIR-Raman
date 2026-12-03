@@ -6,6 +6,11 @@ change results on existing data are marked **(results)**.
 ## [Unreleased]
 
 ### Added
+- File chooser: a PNG that no other rule claims is taken as the LDIR image
+  (only Clarity exports PNG; a Bruker PNG keeps its OPUS pairing), so it is
+  no longer asked about. With two such PNGs the question stays.
+- File chooser: a BMP over 100 MB is taken as the Raman image (the WITec
+  mosaic), before its header is read.
 - Viewer, Multi-Run tab: "Particles: Plastics / All particles" switch
   (default plastics) for the overlay, the per-run counts, the composition
   pies and the summary (the summary row of that scope). An output written

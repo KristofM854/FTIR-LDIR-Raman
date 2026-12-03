@@ -30,6 +30,8 @@
 #                   resolution field (px/m 0); others by name or pairing
 #   Bruker image    also as PNG (the lossless copy of the Lumos BMP): an image
 #                   with an OPUS placement .txt of the same name next to it
+#   LDIR image      a PNG no other rule claims: only Clarity exports PNG
+#   Raman image     also any BMP over 100 MB (the WITec mosaic)
 # =============================================================================
 
 INPUT_ROLE_LABELS <- c(ftir = "FTIR (PerkinElmer)", ftir_bruker = "FTIR (Bruker)",
@@ -170,6 +172,9 @@ classify_input_file <- function(path) {
     if (ext == "bmp") {
       h <- .bmp_header(path)
       info <- if (is.null(h)) list() else h
+      # Over 100 MB: only the WITec Raman mosaic is that large
+      if (isTRUE(file.size(path) > 100e6))
+        return(out("image", "raman", "BMP over 100 MB (WITec mosaic)", info))
       if (!is.null(h) && h$bits == 32)
         return(out("image", "ftir_bruker", "32-bit BMP, as the Lumos camera writes", info))
       if (!is.null(h) && h$ppm_x == 0 && min(h$width, h$height) >= 10000)
@@ -380,6 +385,12 @@ assign_input_roles <- function(files, ask) {
       length(d$width) && length(d$height) && abs(d$width / d$height / asp - 1) < 0.02
     }, logical(1))]
     if (length(fit) == 1) { role[fit] <- "raman"; why[fit] <- paste0("aspect ratio of ", base(wt)) }
+  }
+  # A PNG still unclaimed is the LDIR image: Clarity is the only instrument
+  # exported as PNG (a Bruker PNG has its OPUS placement next to it, above)
+  if (!"ldir" %in% role[im]) {
+    png_i <- im[is.na(role[im]) & tolower(tools::file_ext(vapply(im, function(i) cls[[i]]$path, ""))) == "png"]
+    if (length(png_i) == 1) { role[png_i] <- "ldir"; why[png_i] <- "PNG: only LDIR exports PNG" }
   }
   for (r in names(slot_of)) {
     idx <- im[role[im] %in% r]
