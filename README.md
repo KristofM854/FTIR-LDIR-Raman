@@ -513,7 +513,11 @@ file pickers or arguments, or for every instrument of the same design with
 `Rscript tools/reproducibility.R --design design.csv` (plus an `image` column
 for LDIR, which needs its image for coordinates), or from pipeline runs with
 `Rscript tools/reproducibility.R --runs <run 1> <run 2> <run 3>` (no raw files
-or LDIR image extraction; the backdrop is each run's instrument image). A remount may turn the
+or LDIR image extraction; the backdrop is each run's instrument image). The
+Multi-Run tab does the same from the viewer: select the runs under **New
+comparison from pipeline runs** and press **Compare**; one result per instrument
+is written to the reproducibility folder (`--out <folder>` on the command line)
+and the first is opened. A remount may turn the
 filter by any angle: the starting pose comes from the pipeline's landmark
 search on the largest particles; the links use the pipeline's matcher with a
 gate of 3x the positional error fitted to each pair of runs (10-75 µm), and

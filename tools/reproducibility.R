@@ -23,6 +23,10 @@
 #   Rscript tools/reproducibility.R --runs <run folder> <run folder> ...
 #   Every instrument found in >= 2 of the runs, from the runs' particle
 #   tables (stitched PerkinElmer segments, LDIR with its image coordinates).
+#   Also from the viewer: Multi-Run tab, "New comparison from pipeline runs".
+#
+# Any mode: --out <folder> writes the result folders there (default
+# output/reproducibility).
 #
 # Usage (all instruments of a precision study at once):
 #   Rscript tools/reproducibility.R --design design.csv
@@ -274,6 +278,14 @@ collect_repro_inputs_interactive <- function() {
 
 # --- Command-line override (highest priority) --------------------------------
 .args <- commandArgs(trailingOnly = TRUE)
+# --out <folder>: where the result folders go (default CONFIG$output_dir);
+# the viewer's Multi-Run tab passes its reproducibility folder
+.o <- match("--out", .args)
+if (!is.na(.o)) {
+  if (.o == length(.args)) stop("--out needs a folder")
+  CONFIG$output_dir <- .args[.o + 1L]
+  .args <- .args[-c(.o, .o + 1L)]
+}
 if (length(.args) >= 2L && identical(.args[1], "--design")) {
   CONFIG$design <- .args[2]
 } else if (length(.args) >= 3L && identical(.args[1], "--runs")) {
