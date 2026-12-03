@@ -5885,7 +5885,7 @@ server <- function(input, output, session) {
                                  value = 0.3, {
       r <- repro_from_runs(dirs, .repro_base_dir())
       # The tool's warnings: instruments skipped or not compared
-      warn <- sub("^.*\\]\\s*", "", grep("skipped|not compared", r$log, value = TRUE))
+      warn <- sub("^.*\\]\\s*", "", grep("\\[WARN\\].*(runs, skipped|not compared)", r$log, value = TRUE))
       if (!length(r$dirs)) {
         tail_log <- utils::tail(r$log[nzchar(r$log)], 8)
         tags$div(class = "text-danger", style = "font-size:12px;",
@@ -6309,7 +6309,14 @@ server <- function(input, output, session) {
     has_major      <- "major_um"        %in% names(rows) && any(is.finite(rows$major_um))
     has_img_area   <- "image_area_um2"  %in% names(rows) && any(is.finite(rows$image_area_um2))
     has_img_feret  <- "image_feret_um"  %in% names(rows) && any(is.finite(rows$image_feret_um))
-    ncol <- 5L + has_area + has_major + has_img_area + has_img_feret + show_cost
+    # Identification quality, on the instrument's scale (Raman HQI 0-100,
+    # FTIR AAU and LDIR quality 0-1)
+    has_q <- "quality" %in% names(rows) && any(is.finite(rows$quality))
+    inst <- tolower(as.character(repro_data()$meta$instrument[1] %||% ""))
+    q_lbl <- switch(inst, raman = "HQI", ldir = "LDIR quality",
+                    ftir_perkin = , ftir_bruker = "AAU Quality", "Quality")
+    q_fmt <- function(q) if (!is.finite(q)) "\u2014" else if (inst == "raman") round(q, 1) else round(q, 3)
+    ncol <- 5L + has_q + has_area + has_major + has_img_area + has_img_feret + show_cost
 
     # Column header helper: label + small muted origin tag
     .th_orig <- function(label, origin) {
@@ -6323,6 +6330,7 @@ server <- function(input, output, session) {
     tags$table(class = "hover-tbl", style = "white-space: nowrap; min-width: 100%;",
       tags$tr(
         tags$th("Run"), tags$th("Particle ID"), tags$th("Material"),
+        if (has_q) tags$th(q_lbl),
         .th_orig("Feret Max",      "machine"),
         if (has_img_feret) .th_orig("Feret Max", "image"),
         if (has_major)     .th_orig("Diameter",  "machine"),
@@ -6336,6 +6344,7 @@ server <- function(input, output, session) {
           tags$td(tags$b(.rlab(r$run))),
           tags$td(r$particle_id),
           tags$td(r$material),
+          if (has_q) tags$td(q_fmt(r$quality)),
           tags$td(paste0(round(r$feret_max_um, 1), " µm")),
           if (has_img_feret) tags$td(
             if (is.finite(r$image_feret_um)) paste0(round(r$image_feret_um, 1), " µm") else "—"),
