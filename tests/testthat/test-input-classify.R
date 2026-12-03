@@ -279,6 +279,36 @@ test_that("the OPUS side file is read, recognised and given to the Bruker image"
   expect_true(any(grepl("^FTIR \\(Bruker\\) OPUS values .*lumos\\.txt", r$lines)))
 })
 
+test_that("a BMP over 100 MB is the Raman image, whatever its header", {
+  .load_classifier()
+  d <- withr::local_tempdir()
+  big <- file.path(d, "scan.bmp"); small <- file.path(d, "small.bmp")
+  .write_bmp_header(big, 2000, 2000, 32, 3780)     # a header that would say Bruker
+  .write_bmp_header(small, 2000, 2000, 32, 3780)
+  con <- file(big, "r+b"); seek(con, 100e6 + 1, rw = "write"); writeBin(as.raw(0), con); close(con)
+  expect_equal(classify_input_file(big)$role, "raman")
+  expect_match(classify_input_file(big)$reason, "100 MB")
+  expect_equal(classify_input_file(small)$role, "ftir_bruker")
+})
+
+test_that("a lone unclaimed PNG is the LDIR image (only Clarity exports PNG)", {
+  .load_classifier()
+  d <- .dataset_a_neutral()
+  file.remove(file.path(d, c("i1.png", "i3.png", "i4.png")))   # no analyzed image to pair it
+  a <- .asker(list("FTIR table t1.csv" = "FTIR (PerkinElmer)"))
+  r <- assign_input_roles(list.files(d, full.names = TRUE), a$ask)
+  expect_equal(basename(r$paths$ldir_image), "i2.png")
+  expect_true(any(grepl("^LDIR image +i2\\.png .*only LDIR exports PNG", r$lines)))
+  expect_false(any(grepl("i2.png", a$asked(), fixed = TRUE)))
+  # Two unclaimed PNGs: the rule cannot tell, the operator is asked
+  file.copy(file.path(REPO_ROOT, "examples", "dataset_A", "FTIR_image.png"), file.path(d, "i1.png"))
+  a2 <- .asker(list("FTIR table t1.csv" = "FTIR (PerkinElmer)", "image is i1.png" = "FTIR (PerkinElmer)",
+                    "image is i2.png" = "LDIR"))
+  r2 <- assign_input_roles(list.files(d, full.names = TRUE), a2$ask)
+  expect_true(any(grepl("image is i2.png", a2$asked(), fixed = TRUE)))
+  expect_equal(basename(r2$paths$ldir_image), "i2.png")
+})
+
 test_that("a Bruker image kept as PNG is found by the OPUS placement next to it", {
   .load_classifier()
   sys.source(file.path(REPO_ROOT, "R", "ftir_image_placement.R"), envir = globalenv())
