@@ -6,6 +6,10 @@ change results on existing data are marked **(results)**.
 ## [Unreleased]
 
 ### Added
+- Viewer, Multi-Run tab: the hover table shows each run's identification
+  quality (Raman HQI, FTIR AAU Quality, LDIR quality). The comparison message
+  lists only instruments skipped or not compared, no longer the tool's
+  "links skipped" counts.
 - Viewer, Multi-Run tab: "New comparison from pipeline runs". Select the
   runs of one filter's replicates and press Compare: every instrument found in
   two or more of them is compared (`tools/reproducibility.R --runs` in a
