@@ -209,7 +209,11 @@ make_config <- function(ftir_path  = NULL,
     # re-match. Recovers peripheral particles left unmatched by non-rigid
     # distortion the global transform can't capture; kept only if it increases
     # matches. No-op under ldir_force_complete_match.
-    ldir_tps_refine       = TRUE,
+    # OFF by default: every instrument is aligned by one similarity transform.
+    # The spline is fitted to the pairs it then re-matches, and kept whenever
+    # the pair count rises, which on a dense field can add chance pairs; on
+    # dataset A it adds none (32 vs 32). Set TRUE to use it.
+    ldir_tps_refine       = FALSE,
     ldir_tps_lambda       = 0.5,   # spline smoothing (normalized units);
                                    # larger = smoother/more conservative
     ldir_tps_min_controls = 6,     # min confident matches to attempt TPS
