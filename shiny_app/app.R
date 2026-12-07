@@ -757,6 +757,27 @@ ui <- fluidPage(
           ),
           hr(),
           div(class = "info-box",
+            h4("Size agreement"),
+            p(class = "text-muted",
+              "On the matched pairs: how the sizes two instruments report for the same ",
+              "particle compare (Bland\u2013Altman on the log size ratio). GMR: the typical ",
+              "ratio, first / second instrument (1 = no bias). 95% LoA: the range of the ",
+              "ratio for 95% of particles. Proportional bias: whether the ratio changes with ",
+              "size (slope 0 = no). CCC: Lin's concordance of the log sizes (1 = identical)."),
+            radioButtons("summary_sa_metric", NULL,
+                         choices = c("Feret max" = "feret_max",
+                                     "Circle-equivalent diameter" = "ce_diameter"),
+                         selected = "feret_max", inline = TRUE),
+            uiOutput("summary_size_agreement_table"),
+            uiOutput("summary_size_agreement_note"),
+            fluidRow(column(6, selectInput("summary_sa_pair", "Bland\u2013Altman plot (Feret max) for",
+                                           choices = character(0)))),
+            plotOutput("summary_size_agreement_plot", height = "380px"),
+            tags$details(tags$summary("By size class"),
+                         uiOutput("summary_size_agreement_classes"))
+          ),
+          hr(),
+          div(class = "info-box",
             h4("Detection Rates by Size (whole run)"),
             p(class = "text-muted",
               "For each instrument's particles (above its quality cutoff, \u2265 the minimum ",
@@ -1645,6 +1666,37 @@ server <- function(input, output, session) {
     ch <- summary_concordance_choices(selected_run_dir())
     updateSelectInput(session, "summary_concordance_pair", choices = ch,
                       selected = if (length(ch)) ch[[1]] else character(0))
+  })
+  # Size agreement (07_diagnostics/size_agreement.csv, R/size_agreement.R)
+  summary_sa <- reactive(read_size_agreement(selected_run_dir()))
+  output$summary_size_agreement_table <- renderUI(.html_df_table(
+    size_agreement_table(summary_sa(), input$summary_sa_metric %||% "feret_max"),
+    "No size_agreement.csv in this run (re-run the pipeline)."))
+  output$summary_size_agreement_classes <- renderUI(.html_df_table(
+    size_agreement_table(summary_sa(), input$summary_sa_metric %||% "feret_max", classes = TRUE),
+    "No size classes."))
+  output$summary_size_agreement_note <- renderUI({
+    lim <- summary_sa()$max_size_ratio[1]
+    if (is.null(lim) || !is.finite(lim)) return(NULL)
+    p(class = "text-muted", style = "font-size: 12px;",
+      "Pairs whose Feret max differ by more than a factor ", lim, " are never matched, so the ",
+      "limits of agreement cannot reach beyond that ratio. Primary pairs only; statistics ",
+      "need at least 3 pairs.")
+  })
+  observeEvent(summary_sa(), {
+    sa <- summary_sa()
+    st <- if (nrow(sa)) unique(sa[sa$metric == "feret_max", c("pair", "instrument_a", "instrument_b")]) else NULL
+    ch <- if (is.null(st) || !nrow(st)) character(0) else
+      stats::setNames(st$pair, paste(.role_label(st$instrument_a), "vs", .role_label(st$instrument_b)))
+    updateSelectInput(session, "summary_sa_pair", choices = ch,
+                      selected = if (length(ch)) ch[[1]] else character(0))
+  })
+  output$summary_size_agreement_plot <- renderPlot({
+    stem <- input$summary_sa_pair
+    shiny::validate(shiny::need(!is.null(stem) && nzchar(stem), "No pairs in this run."))
+    g <- size_agreement_pair_plot(selected_run_dir(), summary_sa(), stem)
+    shiny::validate(shiny::need(!is.null(g), "Too few pairs for a Bland\u2013Altman plot (at least 3)."))
+    g
   })
   output$summary_concordance_overview <- renderUI(.html_df_table(
     summary_concordance_overview(selected_run_dir()), "No pairs in this run."))

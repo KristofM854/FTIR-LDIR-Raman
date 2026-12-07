@@ -469,3 +469,27 @@ test_that("particle groups by polymer family and the interactive status chart", 
   expect_equal(env$partner_status_ids(run, "ldir", "raman", "partner_below_cutoff"), "A3")
   expect_length(env$partner_status_ids(run, "ldir", "raman", "this_below_cutoff"), 0)   # A4 below its cutoff
 })
+
+test_that("the size agreement table shows one row per pair, or per size class", {
+  env <- .load_report_helpers()
+  sa <- data.frame(pair = "ldir_raman", instrument_a = "ldir", instrument_b = "raman",
+                   metric = c("feret_max", "feret_max", "ce_diameter"),
+                   size_class = c("all sizes", "50-100", "all sizes"), n = c(31L, 6L, 31L),
+                   gmr = c(1.05, 1.1, 0.98), gmr_ci_low = c(1.0, 0.9, 0.93),
+                   gmr_ci_high = c(1.1, 1.3, 1.03), loa_low_ratio = c(0.8, 0.7, 0.75),
+                   loa_high_ratio = c(1.38, 1.6, 1.3), prop_slope = c(0.02, NA, 0.01),
+                   prop_slope_ci_low = c(-0.05, NA, -0.04), prop_slope_ci_high = c(0.09, NA, 0.06),
+                   prop_slope_p = c(0.5, NA, 0.7), ccc_log = c(0.97, NA, 0.96),
+                   ccc_ci_low = c(0.94, NA, 0.92), ccc_ci_high = c(0.99, NA, 0.98),
+                   max_size_ratio = 5, stringsAsFactors = FALSE)
+  t <- env$size_agreement_table(sa, "feret_max")
+  expect_equal(nrow(t), 1L)
+  expect_equal(t$Pair, "LDIR / Raman")
+  expect_equal(t[["95% LoA (ratio)"]], "0.80-1.38")
+  expect_equal(t[["CCC log (95% CI)"]], "0.97 (0.94 to 0.99)")
+  tc <- env$size_agreement_table(sa, "feret_max", classes = TRUE)
+  expect_equal(tc[["Size class (um)"]], "50-100")
+  expect_equal(tc[["Prop. bias slope (95% CI; p)"]], "-")
+  expect_equal(nrow(env$size_agreement_table(sa, "ce_diameter")), 1L)
+  expect_equal(nrow(env$size_agreement_table(data.frame())), 0L)
+})

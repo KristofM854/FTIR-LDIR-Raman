@@ -398,6 +398,12 @@ Pre-release audit and portability refactor (branch `audit/pre-release`).
   empty where an instrument found a particle below its cutoff.
 
 ### Added
+- Summary tab: **size agreement** in part 3 (from
+  `07_diagnostics/size_agreement.csv`): per pair the geometric mean ratio,
+  95% limits of agreement, proportional bias and Lin's CCC, for Feret max or
+  the circle-equivalent diameter; the Bland-Altman plot of a chosen pair; the
+  same by size class behind a toggle. The table is the report's
+  (`size_agreement_table()`); CCC intervals now read "a to b".
 - `opus_ftir_bruker_image` defaults again to the Faanui SW1L R4 A values
   (M-15 had made it `NULL`). Order: a side file next to the Lumos image wins
   over the default, values set for a run (`config_overrides`) win over the

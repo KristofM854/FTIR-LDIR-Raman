@@ -4502,6 +4502,42 @@ read_size_agreement <- function(run_dir) {
 #' Report pages for the size agreement: a table per pair and metric (all
 #' sizes), Feret max by size class, and one Bland-Altman plot per pair.
 #' @param tbl_page Table page builder of report_agreement_pages()
+#' The size agreement of a run as a display table: one row per pair (and
+#' size class with classes = TRUE) for one metric
+#' @param sa read_size_agreement() result
+#' @param metric "feret_max" or "ce_diameter"
+size_agreement_table <- function(sa, metric = "feret_max", classes = FALSE) {
+  if (is.null(sa) || !nrow(sa)) return(data.frame())
+  k <- sa$metric == metric & (if (classes) sa$size_class != "all sizes" else sa$size_class == "all sizes")
+  if (!any(k)) return(data.frame())
+  d <- sa[k, , drop = FALSE]
+  f2 <- function(x) ifelse(is.finite(x), sprintf("%.2f", x), "-")
+  out <- data.frame(
+    Pair = paste(.role_label(d$instrument_a), "/", .role_label(d$instrument_b)), n = d$n,
+    `GMR (95% CI)` = ifelse(is.finite(d$gmr), sprintf("%s (%s-%s)", f2(d$gmr),
+                            f2(d$gmr_ci_low), f2(d$gmr_ci_high)), "-"),
+    `95% LoA (ratio)` = ifelse(is.finite(d$gmr), sprintf("%s-%s", f2(d$loa_low_ratio),
+                               f2(d$loa_high_ratio)), "-"),
+    `Prop. bias slope (95% CI; p)` = ifelse(is.finite(d$prop_slope),
+      sprintf("%s (%s to %s; %s)", f2(d$prop_slope), f2(d$prop_slope_ci_low),
+              f2(d$prop_slope_ci_high), format.pval(d$prop_slope_p, digits = 2)), "-"),
+    `CCC log (95% CI)` = ifelse(is.finite(d$ccc_log), sprintf("%s (%s to %s)", f2(d$ccc_log),
+                                f2(d$ccc_ci_low), f2(d$ccc_ci_high)), "-"),
+    check.names = FALSE, stringsAsFactors = FALSE)
+  if (classes) out <- cbind(out[1], `Size class (um)` = d$size_class, out[-1])
+  out
+}
+
+#' Bland-Altman plot (Feret max) of one pair of a run, from its match file
+size_agreement_pair_plot <- function(run_dir, sa, stem) {
+  f <- file.path(run_dir %||% "", "05_matches", paste0("matched_", stem, ".csv"))
+  st <- sa[sa$pair == stem & sa$metric == "feret_max" & sa$size_class == "all sizes", , drop = FALSE]
+  if (is.null(run_dir) || !file.exists(f) || !nrow(st)) return(NULL)
+  tryCatch(plot_size_agreement(
+    size_pairs_from_matched(utils::read.csv(f, stringsAsFactors = FALSE)), st,
+    .role_label(c(st$instrument_a[1], st$instrument_b[1]))), error = function(e) NULL)
+}
+
 report_size_agreement_pages <- function(run_dir, tbl_page) {
   sa <- read_size_agreement(run_dir)
   if (!nrow(sa)) return(list())
@@ -4516,7 +4552,7 @@ report_size_agreement_pages <- function(run_dir, tbl_page) {
     `Prop. bias slope (95% CI; p)` = ifelse(is.finite(d$prop_slope),
       sprintf("%s (%s to %s; %s)", f2(d$prop_slope), f2(d$prop_slope_ci_low),
               f2(d$prop_slope_ci_high), format.pval(d$prop_slope_p, digits = 2)), "-"),
-    `CCC log (95% CI)` = ifelse(is.finite(d$ccc_log), sprintf("%s (%s-%s)", f2(d$ccc_log),
+    `CCC log (95% CI)` = ifelse(is.finite(d$ccc_log), sprintf("%s (%s to %s)", f2(d$ccc_log),
                                 f2(d$ccc_ci_low), f2(d$ccc_ci_high)), "-"),
     check.names = FALSE, stringsAsFactors = FALSE)
   lim <- sa$max_size_ratio[1]
