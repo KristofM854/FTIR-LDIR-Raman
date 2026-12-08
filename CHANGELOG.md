@@ -80,6 +80,12 @@ change results on existing data are marked **(results)**.
   agreement rows (all earlier values unchanged).
 
 ### Changed
+- The LDIR thin-plate-spline refinement is off by default
+  (`ldir_tps_refine = FALSE`): every instrument is now aligned by one
+  similarity transform. The spline stays available as an option. It is fitted
+  to the pairs it then re-matches and is kept whenever the pair count rises,
+  which on a dense field can add chance pairs. Dataset A is unchanged (32 LDIR
+  pairs with or without it).
 - Run folders carry the sample name after the date and the day's run number:
   `output/YYYY-MM-DD_N_<sample>` (`make_run_dir()`). The name is
   `config$sample_id`; `main.R` asks for it once after the files are confirmed,
